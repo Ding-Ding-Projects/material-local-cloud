@@ -307,7 +307,7 @@ public sealed partial class CloudFormationService : IAwsService, IBackgroundWork
         {
             var request = supplied.FirstOrDefault(p => p.Key == name);
             string? text = null;
-            if (request is { UsePrevious: true }) text = previousValues.GetValueOrDefault(name)?.Value;
+            if (request is { UsePrevious: true }) text = previousValues.TryGetValue(name, out var before) ? before.Value : null;
             else if (request?.Value is { } given) text = given;
             text ??= definition.Default is null ? null : Evaluator.Text(definition.Default);
             if (text is null) { missing.Add(name); continue; }
@@ -566,7 +566,7 @@ public sealed partial class CloudFormationService : IAwsService, IBackgroundWork
             foreach (var gone in d.Outputs.Where(o => o.ExportName is not null && !keptExports.Contains(o.ExportName)))
                 if (ImportersOf(s, gone.ExportName!, d.StackId) is { Count: > 0 } users) throw Bad($"Cannot update export {gone.ExportName} as it is in use by {string.Join(", ", users)}");
 
-            var changes = Preview(d, plan);
+            var changes = Preview(s, d, plan);
             if (changes.Count == 0 && changeSet is null) throw Bad("No updates are to be performed.");
 
             d.Previous = Snapshot(d);

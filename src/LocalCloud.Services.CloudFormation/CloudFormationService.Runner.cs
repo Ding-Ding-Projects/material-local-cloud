@@ -402,8 +402,7 @@ public sealed partial class CloudFormationService
         else
         {
             oldProps = OpenProps(d, res);
-            decision = Planner.Decide(res.Type, oldProps, def, props).Decision switch { Providers.Decision.None => "None", _ => "" } is { Length: > 0 } none ? none
-                : Planner.Decide(res.Type, oldProps, def, props).Decision == Providers.Decision.Update ? "Update" : "Replace";
+            decision = Planner.Decide(res.Type, oldProps, def, props).Decision switch { Decision.None => "None", Decision.Update => "Update", _ => "Replace" };
         }
         if (decision == "None")
         {
@@ -458,7 +457,7 @@ public sealed partial class CloudFormationService
         if (creating)
         {
             try { result = await provider.CreateAsync(context); }
-            catch (AwsException e) when (resumed && IsAlreadyThere(e)) { result = await provider.ReadAsync(context, hint, props) ?? throw; }
+            catch (AwsException e) when (resumed && IsAlreadyThere(e)) { result = await provider.ReadAsync(context, hint, props) ?? throw new AwsException(e.Code, e.Message, e.Status); }
         }
         else result = await provider.UpdateAsync(context, oldProps!, res.Physical!);
 
