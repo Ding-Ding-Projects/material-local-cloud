@@ -7,7 +7,7 @@ A tick means implemented and verified.
 
 ## 1. Workspace proof and design
 - [ ] dockview hosted in WPF with native panels (18 of 18 checks at 150% scale; other scales and screen-reader order open)
-- [ ] Reviewed design boards (20 drafts in design/canvas; review open)
+- [ ] Reviewed design boards (32 drafts in design/canvas; independent review open)
 
 ## 2. Platform
 - [x] Local gateway, protocol families, request signing checks
