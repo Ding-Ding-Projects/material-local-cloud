@@ -10,9 +10,9 @@ A tick means implemented and verified.
 - [ ] Reviewed design boards for the shell, Home and S3
 
 ## 2. Platform
-- [ ] Local gateway, protocol families, request signing checks
+- [x] Local gateway, protocol families, request signing checks
 - [ ] Storage, accounts, regions and snapshots
-- [ ] IAM and STS with policy evaluation
+- [x] IAM and STS with policy evaluation (first operation set, see docs/parity/iam.md)
 - [ ] Generated parity inventory
 - [ ] Build entrypoints and release workflow
 
