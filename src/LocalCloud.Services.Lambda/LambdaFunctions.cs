@@ -123,20 +123,12 @@ public sealed partial class LambdaService
             }
             else if (code.Text("S3Bucket") is { } bucket && code.Text("S3Key") is { } key)
             {
-                var source = _engine.Shared<ILambdaCodeSource>() ?? throw AwsException.NotBuilt("lambda", "code from S3: the S3 service is not connected to the function service");
-                var opened = await source.OpenAsync(c.Principal, c.AccountId, bucket, key, code.Text("S3ObjectVersion"), c.Cancel)
-                    ?? throw Invalid("Error occurred while GetObject. S3 Error Code: NoSuchKey. S3 Error Message: The specified key does not exist.");
-                var memory = new MemoryStream();
-                await using (opened)
-                {
-                    var buffer = new byte[81920];
-                    int count;
-                    while ((count = await opened.ReadAsync(buffer, c.Cancel)) > 0)
-                    {
-                        if (memory.Length + count > MaxZipBytes) throw new AwsException("CodeStorageExceededException", "The deployment package exceeds 50 MB.", 400);
-                        memory.Write(buffer, 0, count);
-                    }
-                }
+                var objects = _engine.Shared<IS3Objects>() ?? throw AwsException.NotBuilt("lambda", "code from S3: the S3 service is not connected to the function service");
+                byte[]? found;
+                try { found = await objects.ReadAsync(c.AccountId, bucket, key, code.Text("S3ObjectVersion"), c.Cancel, MaxZipBytes); }
+                catch (AwsException e) when (e.Code == "EntityTooLarge") { throw new AwsException("CodeStorageExceededException", "The deployment package exceeds 50 MB.", 400); }
+                var opened = found ?? throw Invalid("Error occurred while GetObject. S3 Error Code: NoSuchKey. S3 Error Message: The specified key does not exist.");
+                var memory = new MemoryStream(opened);
                 memory.Position = 0;
                 stream = memory;
             }

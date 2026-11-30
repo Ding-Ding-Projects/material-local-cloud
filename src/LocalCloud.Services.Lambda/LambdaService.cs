@@ -207,7 +207,7 @@ public sealed partial class LambdaService : IAwsService, IBackgroundWork, IDispo
         await StopMappingsAsync();
     }
 
-    private static Task Loop(CancellationToken stop, TimeSpan every, Action work) => LoopAsync(stop, every, () => { work(); return Task.CompletedTask; });
+    private Task Loop(CancellationToken stop, TimeSpan every, Action work) => LoopAsync(stop, every, () => { work(); return Task.CompletedTask; });
 
     private async Task LoopAsync(CancellationToken stop, TimeSpan every, Func<Task> work)
     {

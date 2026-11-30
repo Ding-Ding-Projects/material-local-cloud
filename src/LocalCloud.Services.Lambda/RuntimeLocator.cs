@@ -31,7 +31,7 @@ public sealed class RuntimeLocator
         "go1.x", "provided", "provided.al2", "provided.al2023",
     ];
 
-    public static IReadOnlyCollection<string> Identifiers => Supported.Keys;
+    public static IReadOnlyCollection<string> Identifiers => Supported.Keys.ToList();
 
     /// <summary>Returns the spec for a runtime name; unknown names are a validation error and known but unbuilt names are not built.</summary>
     public static RuntimeSpec Get(string runtime)

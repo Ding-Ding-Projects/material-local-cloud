@@ -1,3 +1,4 @@
+#pragma warning disable CA1416 // The engine ships for Windows only; job objects are how function trees are bounded.
 using System.Diagnostics;
 using System.Globalization;
 using System.Security.Cryptography;

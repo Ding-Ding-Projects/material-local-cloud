@@ -226,8 +226,8 @@ public sealed partial class LambdaService
         var group = outcome.Resolved.Config.LogGroup ?? "/aws/lambda/" + name;
         try
         {
-            if (_engine.Shared<ILambdaLogSink>() is { } sink)
-                sink.PutAsync(account, region, group, result.LogStream, lines.Select(m => new LambdaLogEvent(now, m)).ToList(), CancellationToken.None).GetAwaiter().GetResult();
+            if (_engine.Shared<ILogSink>() is { } sink)
+                sink.Write(account, region, group, result.LogStream, lines.Select(m => (now, m)).ToList());
             else
                 StoreOf(account, region).Write(s =>
                 {
@@ -245,15 +245,15 @@ public sealed partial class LambdaService
 
     private void PutMetrics(string account, string region, string name, string? qualifier, IEnumerable<(string Name, double Value, string Unit)> values)
     {
-        if (_engine.Shared<ILambdaMetricSink>() is not { } sink) return;
+        if (_engine.Shared<IMetricSink>() is not { } sink) return;
         var now = _engine.Clock.Now;
-        var metrics = new List<LambdaMetric>();
+        var metrics = new List<MetricPoint>();
         foreach (var (n, v, u) in values)
         {
-            metrics.Add(new LambdaMetric(n, v, u, now, new Dictionary<string, string> { ["FunctionName"] = name }));
-            if (!string.IsNullOrEmpty(qualifier)) metrics.Add(new LambdaMetric(n, v, u, now, new Dictionary<string, string> { ["FunctionName"] = name, ["Resource"] = name + ":" + qualifier }));
+            metrics.Add(new MetricPoint("AWS/Lambda", n, new Dictionary<string, string> { ["FunctionName"] = name }, v, u, now));
+            if (!string.IsNullOrEmpty(qualifier)) metrics.Add(new MetricPoint("AWS/Lambda", n, new Dictionary<string, string> { ["FunctionName"] = name, ["Resource"] = name + ":" + qualifier }, v, u, now));
         }
-        metrics.Add(new LambdaMetric("ConcurrentExecutions", _gate.Running(account, region, name), "Count", now, new Dictionary<string, string> { ["FunctionName"] = name }));
+        metrics.Add(new MetricPoint("AWS/Lambda", "ConcurrentExecutions", new Dictionary<string, string> { ["FunctionName"] = name }, _gate.Running(account, region, name), "Count", now));
         sink.Put(account, region, metrics);
     }
 
