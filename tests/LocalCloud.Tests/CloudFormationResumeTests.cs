@@ -113,4 +113,28 @@ public sealed class CloudFormationResumeTests : CloudFormationTestBase
         await DeleteAsync("ru");
         Assert.Empty(await QueuesAsync());
     }
+
+    [Theory]
+    [InlineData("A", false)]
+    [InlineData("A", true)]
+    [InlineData("B", true)]
+    [InlineData("C", true)]
+    public async Task Types_that_refuse_a_second_create_are_found_again_after_a_stop(string logical, bool after)
+    {
+        var template = Template(new JsonObject
+        {
+            ["A"] = Res("AWS::S3::Bucket", new JsonObject { ["BucketName"] = "resume-bucket" }),
+            ["B"] = Res("AWS::DynamoDB::Table", new JsonObject
+            {
+                ["TableName"] = "resume-table", ["BillingMode"] = "PAY_PER_REQUEST",
+                ["AttributeDefinitions"] = new JsonArray(new JsonObject { ["AttributeName"] = "id", ["AttributeType"] = "S" }),
+                ["KeySchema"] = new JsonArray(new JsonObject { ["AttributeName"] = "id", ["KeyType"] = "HASH" }),
+            }, ("DependsOn", "A")),
+            ["C"] = Res("AWS::IAM::Role", new JsonObject { ["RoleName"] = "resume-role", ["AssumeRolePolicyDocument"] = JsonNode.Parse("""{"Version":"2012-10-17","Statement":[]}""") }, ("DependsOn", "B")),
+        });
+        await StopAt("rm", logical, after, () => Cfn().CreateStackAsync(new CreateStackRequest { StackName = "rm", TemplateBody = template, Capabilities = ["CAPABILITY_NAMED_IAM"] }));
+        await WaitAsync("rm", "CREATE_COMPLETE");
+        Assert.Equal(3, (await Cfn().ListStackResourcesAsync(new ListStackResourcesRequest { StackName = "rm" })).StackResourceSummaries.Count);
+        await DeleteAsync("rm");
+    }
 }

@@ -196,9 +196,10 @@ public sealed class CloudFormationRulesTests : CloudFormationTestBase
     {
         await CreateAsync("cont", Template(new JsonObject { ["Q"] = Queue("cont-q", 30) }));
         var queue = await PhysicalAsync("cont", "Q");
+        var once = 0;
         CloudFormationService.BeforeResource = async (stack, logical, cancel) =>
         {
-            if (stack == "cont" && logical == "Bad") await Sqs().DeleteQueueAsync(new DeleteQueueRequest { QueueUrl = queue }, cancel);
+            if (stack == "cont" && logical == "Bad" && Interlocked.Increment(ref once) == 1) await Sqs().DeleteQueueAsync(new DeleteQueueRequest { QueueUrl = queue }, cancel);
         };
         await Cfn().UpdateStackAsync(new UpdateStackRequest { StackName = "cont", TemplateBody = Template(new JsonObject { ["Q"] = Queue("cont-q", 80), ["Bad"] = BadBucket().WithDependsOn("Q") }) });
         var failed = await WaitAsync("cont", "UPDATE_ROLLBACK_FAILED");

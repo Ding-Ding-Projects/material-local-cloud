@@ -460,7 +460,7 @@ public sealed partial class CloudFormationService
         if (creating)
         {
             try { result = await provider.CreateAsync(context); }
-            catch (AwsException e) when (resumed && IsAlreadyThere(e)) { result = await provider.ReadAsync(context, hint, props) ?? throw new AwsException(e.Code, e.Message, e.Status); }
+            catch (AwsException e) when (resumed && IsAlreadyThere(e)) { result = await provider.ReadAsync(context, provider.GuessPhysical(context), props) ?? throw new AwsException(e.Code, e.Message, e.Status); }
         }
         else result = await provider.UpdateAsync(context, oldProps!, res.Physical!);
         if (AfterResource is { } after) await after(d.Name, logical, _stop);
@@ -557,8 +557,8 @@ public sealed partial class CloudFormationService
             var physical = target.Physical;
             if (physical is null)
             {
-                try { physical = (await provider.ReadAsync(context, target.NameHint, props))?.Physical; }
-                catch (AwsException e) when (e.Code == "NotImplemented") { physical = null; }
+                try { physical = (await provider.ReadAsync(context, provider.GuessPhysical(context), props))?.Physical; }
+                catch (AwsException e) when (e.Code == "NotImplemented" || e.Status is 400 or 404) { physical = null; }
             }
             if (physical is not null) await provider.DeleteAsync(context, physical, props);
             if (AfterResource is { } after) await after(d.Name, logical, _stop);

@@ -461,6 +461,7 @@ public sealed class SsmParameterProvider : ResourceProvider
     public override string Type => "AWS::SSM::Parameter";
     public override IReadOnlyCollection<string> Attributes => ["Type", "Value"];
     public override IReadOnlyCollection<string> Sensitive => ["Value"];
+    public override string GuessPhysical(ProviderContext c) => c.Text("Name") ?? "/" + c.NameHint;
     public override IReadOnlyDictionary<string, Prop> Properties { get; } = Schema(P("Name", false, true), P("Type", true, true), P("Value", true), P("Description"), P("AllowedPattern"), P("Tier"), P("Tags"));
 
     private static ProviderResult Result(ProviderContext c, string name) => new() { Physical = name, Attributes = { ["Type"] = c.Text("Type") ?? "", ["Value"] = c.Text("Value") ?? "" } };

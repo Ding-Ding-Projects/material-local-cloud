@@ -61,6 +61,21 @@ public abstract class ResourceProvider
     /// <summary>Returns the attributes of an existing resource, or null when it does not exist. Used to resume interrupted work.</summary>
     public abstract Task<ProviderResult?> ReadAsync(ProviderContext c, string physical, JsonObject properties);
 
+    private static readonly string[] NameProperties =
+        ["BucketName", "TableName", "RoleName", "UserName", "GroupName", "InstanceProfileName", "ManagedPolicyName", "QueueName", "TopicName", "FunctionName", "LogGroupName",
+         "AliasName", "DashboardName", "AlarmName", "LayerName", "Name"];
+
+    /// <summary>
+    /// What an interrupted create may have made: the name the template chose, or the generated one. Used to find earlier work again,
+    /// so a resumed create never makes a second copy of something that refuses duplicates.
+    /// </summary>
+    public virtual string GuessPhysical(ProviderContext c)
+    {
+        foreach (var name in NameProperties)
+            if (Properties.ContainsKey(name) && c.Text(name) is { Length: > 0 } value) return value;
+        return c.NameHint;
+    }
+
     /// <summary>The live values of the properties drift detection can compare, or null when the type has none.</summary>
     public virtual Task<JsonObject?> ActualAsync(ProviderContext c, string physical, JsonObject properties) => Task.FromResult<JsonObject?>(null);
 
