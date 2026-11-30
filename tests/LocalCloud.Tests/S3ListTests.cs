@@ -50,8 +50,8 @@ public sealed class S3ListTests : S3TestBase
         do
         {
             var page = await s3.ListObjectsV2Async(new ListObjectsV2Request { BucketName = bucket, Delimiter = "/", MaxKeys = 2, ContinuationToken = token });
-            seen.AddRange(page.S3Objects.Select(o => o.Key));
-            seen.AddRange(page.CommonPrefixes);
+            seen.AddRange((page.S3Objects ?? []).Select(o => o.Key));
+            seen.AddRange(page.CommonPrefixes ?? []);
             token = page.IsTruncated == true ? page.NextContinuationToken : null;
             pages++;
         } while (token is not null);
@@ -71,7 +71,7 @@ public sealed class S3ListTests : S3TestBase
         {
             var page = await s3.ListObjectsV2Async(new ListObjectsV2Request { BucketName = bucket, MaxKeys = 7, ContinuationToken = token });
             Assert.True(page.S3Objects.Count <= 7);
-            seen.AddRange(page.S3Objects.Select(o => o.Key));
+            seen.AddRange((page.S3Objects ?? []).Select(o => o.Key));
             token = page.IsTruncated == true ? page.NextContinuationToken : null;
         } while (token is not null);
         Assert.Equal(keys, seen);

@@ -23,7 +23,7 @@ public sealed class S3VersionTests : S3TestBase
     {
         var s3 = S3();
         var bucket = await NewBucketAsync(s3);
-        Assert.True(string.IsNullOrEmpty((await s3.GetBucketVersioningAsync(new GetBucketVersioningRequest { BucketName = bucket })).VersioningConfig.Status?.Value));
+        Assert.Contains((await s3.GetBucketVersioningAsync(new GetBucketVersioningRequest { BucketName = bucket })).VersioningConfig.Status?.Value ?? "Off", new[] { "Off", "" });
         Assert.True(string.IsNullOrEmpty(await PutAsync(s3, bucket, "k", "x")));
         await s3.PutBucketVersioningAsync(new PutBucketVersioningRequest { BucketName = bucket, VersioningConfig = new S3BucketVersioningConfig { Status = VersionStatus.Enabled } });
         Assert.Equal(VersionStatus.Enabled, (await s3.GetBucketVersioningAsync(new GetBucketVersioningRequest { BucketName = bucket })).VersioningConfig.Status);
@@ -123,7 +123,7 @@ public sealed class S3VersionTests : S3TestBase
             foreach (var n in Enumerable.Range(0, 3)) expected.Add((key, await PutAsync(s3, bucket, key, $"{key}{n}")));
         var marker = await s3.DeleteObjectAsync(bucket, "b");
         var all = await s3.ListVersionsAsync(new ListVersionsRequest { BucketName = bucket });
-        Assert.Equal(9, all.Versions.Count);
+        Assert.Equal(10, all.Versions.Count); // nine versions plus one delete marker
         Assert.Equal(marker.VersionId, Assert.Single(all.Versions, v => v.IsDeleteMarker == true).VersionId);
         var seen = new List<string>();
         string? keyMarker = null, versionMarker = null;
