@@ -45,5 +45,23 @@ internal static class Scenarios
             s.Nav("tools"); s.Wait(); s.Type(s.L("kms.tools.input"), "attack at dawn"); s.Click(s.L("kms.tools.run")); s.Wait(900); s.Shot("tools-encrypt");
             s.Click(s.L("kms.tools.sign")); s.Wait(); s.Shot("tools-sign");
         }),
+        new("iam", s =>
+        {
+            s.Expect("alice", "the seeded user is listed"); s.Shot("users");
+            s.Click("alice"); s.Wait(); s.Shot("user-summary");
+            foreach (var tab in new[] { "iam.tab.permissions", "iam.tab.groups", "iam.tab.keys" }) { s.Click(s.L(tab), false); s.Wait(1200); s.Shot(tab.Split('.')[^1]); }
+            s.Click(s.L("iam.keys.create"), false); s.Wait(900); s.Shot("secret"); s.Click(s.L("super.close"), false);
+            s.Click(s.L("iam.create.users")); s.Wait(1200); s.Type(s.L("iam.col.name"), "carol"); s.Shot("wizard-1"); s.Click(s.L("wiz.next")); s.Wait(); s.Shot("wizard-2"); s.Click(s.L("wiz.next")); s.Wait(); s.Shot("wizard-3"); s.Click(s.L("wiz.cancel"));
+            s.Nav("groups"); s.Expect("admins", "groups"); s.Click("admins"); s.Wait(); s.Click(s.L("iam.tab.members"), false); s.Wait(1000); s.Shot("group");
+            s.Nav("roles"); s.Expect("deployer", "roles"); s.Click("deployer"); s.Wait(); s.Click(s.L("iam.tab.trust"), false); s.Wait(1000); s.Shot("role-trust");
+            s.Nav("policies"); s.Expect("s3-reader", "policies"); s.Click("s3-reader"); s.Wait(1200); s.Shot("policy"); s.Click(s.L("iam.tab.versions"), false); s.Wait(1000); s.Shot("versions");
+            s.Click(s.L("iam.create.policies")); s.Wait(); s.Type(s.L("iam.col.name"), "new-policy"); s.Click(s.L("wiz.next")); s.Wait(); s.Shot("policy-wizard"); s.Click(s.L("wiz.cancel"));
+            s.Nav("profiles"); s.Expect("deploy-profile", "profiles"); s.Click("deploy-profile"); s.Wait(1000); s.Shot("profile");
+        }),
+        new("simulator", s =>
+        {
+            s.Expect(s.L("sim.run"), "the form"); s.Shot("form");
+            s.Click(s.L("sim.run")); s.Wait(1500); s.ScrollEnd(); s.Shot("trace");
+        }),
     ];
 }

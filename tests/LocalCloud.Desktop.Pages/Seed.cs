@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using LocalCloud.Desktop.Pages.DynamoDb;
+using LocalCloud.Desktop.Pages.Iam;
 using LocalCloud.Desktop.Pages.Kms;
 using LocalCloud.Desktop.Pages.Sqs;
 
@@ -13,6 +14,7 @@ internal static class Seed
         await SqsAsync(run);
         await DynamoAsync(run);
         await KmsAsync(run);
+        await IamAsync(run);
     }
 
     private static async Task SqsAsync(EngineRun run)
@@ -48,5 +50,21 @@ internal static class Seed
         await ops.CreateAsync("Signs invoices", "ECC_NIST_P256", "SIGN_VERIFY", null, null, "invoice-signing");
         await ops.CreateAsync("Old key kept for reading", "SYMMETRIC_DEFAULT", "ENCRYPT_DECRYPT", null);
         await ops.CreateGrantAsync(key.Id, $"arn:aws:iam::{run.Connection.Account}:root", ["Encrypt", "Decrypt"], "console-grant");
+    }
+
+    private static async Task IamAsync(EngineRun run)
+    {
+        var ops = new IamOps(run.Root);
+        await ops.CreatePolicyAsync("s3-reader", IamOps.DefaultPolicy, "Reads objects");
+        await ops.CreatePolicyAsync("queue-sender", "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"sqs:SendMessage\",\"Resource\":\"*\"}]}");
+        var reader = (await ops.PoliciesAsync("Local")).First(p => p.Name == "s3-reader").Arn;
+        await ops.CreateUserAsync("alice"); await ops.CreateUserAsync("bob", "/team/");
+        await ops.CreateGroupAsync("admins"); await ops.AddToGroupAsync("alice", "admins");
+        await ops.AttachAsync(IamKind.User, "alice", reader);
+        await ops.PutInlineAsync(IamKind.User, "alice", "own-queue", "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"sqs:*\",\"Resource\":\"*\"}]}");
+        await ops.CreateAccessKeyAsync("alice");
+        await ops.SetTagsAsync(IamKind.User, "alice", [("team", "shop")]);
+        await ops.CreateRoleAsync("deployer", IamOps.ServiceTrust("ec2.amazonaws.com"), "Deploys the shop");
+        await ops.CreateInstanceProfileAsync("deploy-profile"); await ops.AddRoleToProfileAsync("deploy-profile", "deployer");
     }
 }

@@ -184,6 +184,8 @@ internal sealed class Stage
 
     public string L(string key, params object[] args) => Loc.T(key, args);
 
+    public void ScrollEnd() { foreach (var v in Visible<ScrollViewer>()) v.ScrollToEnd(); Pump(300); }
+
     public void Wait(int ms = 700) => Pump(ms);
 
     public bool WaitFor(string text, int seconds = 10) => Pump(() => Has(text), seconds);
