@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Shell;
+using LocalCloud.Desktop.Features;
 using LocalCloud.Desktop.Pages;
 using LocalCloud.Desktop.Services;
 using LocalCloud.Desktop.Theme;
@@ -63,8 +64,8 @@ public sealed partial class MainWindow
         var inner = new Grid();
         inner.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); inner.ColumnDefinitions.Add(new ColumnDefinition()); inner.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         inner.Children.Add(Ui.Icon(0xef7a, 18, "GbDim"));
-        var hint = Ui.Text(Loc.T("bar.search"), Tokens.Type.Body, "GbDim", wrap: false); hint.Margin = new Thickness(10, 0, 12, 0); Grid.SetColumn(hint, 1); inner.Children.Add(hint);
-        var key = Ui.Text("Alt+S", Tokens.Type.Caption, "GbDim", mono: true, wrap: false); Grid.SetColumn(key, 2); Literal(key); inner.Children.Add(key);
+        var hint = Ui.Text(_compactRail || Loc.Language == LocalCloud.Desktop.Services.Language.Both ? Loc.T("bar.searchShort") : Loc.T("bar.search"), Tokens.Type.Body, "GbDim", wrap: false); hint.Margin = new Thickness(10, 0, 12, 0); Grid.SetColumn(hint, 1); inner.Children.Add(hint);
+        var key = Ui.Text("Alt+S", Tokens.Type.Caption, "GbDim", mono: true, wrap: false); Grid.SetColumn(key, 2); Literal(key); if (!_compactRail) inner.Children.Add(key);
         search.Content = inner; AutomationProperties.SetName(search, Loc.T("bar.search"));
         Ui.Paint(search, BackgroundProperty, "GbHover");
         search.Click += (_, _) => ShowPalette();
@@ -73,6 +74,8 @@ public sealed partial class MainWindow
         Put(BuildEngineStrip(), 3);
         var tools = Ui.Row(Ui.BarIcon(0xeb8e, Loc.T("bar.terminal"), () => OpenPage("terminal")), BellButton(), Ui.BarIcon(0xe8b8, Loc.T("bar.settings"), () => OpenPage("settings")));
         Put(tools, 4);
+        var extra = _features.TitleItems();
+        if (extra.Count > 0) Put(Ui.Row([.. extra.Select(ShellButton)]), 7);
 
         var region = new Button { Style = (Style)FindResource("Bar"), Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(10, 0, 6, 0) };
         var regionText = Ui.Text(_engine.Region, Tokens.Type.Body, "GbTx", wrap: false); Literal(regionText);
@@ -91,6 +94,16 @@ public sealed partial class MainWindow
         var caption = Ui.Row(CaptionButton(0xe931, Loc.T("win.min"), () => WindowState = WindowState.Minimized), CaptionButton(0xe3c6, Loc.T("win.max"), () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized), CaptionButton(0xe5cd, Loc.T("win.close"), Close));
         Put(caption, 8);
         _titleHost.Child = grid;
+    }
+
+    private Button ShellButton(ShellItem item)
+    {
+        var b = new Button { Style = (Style)FindResource("Bar"), Padding = new Thickness(8, 0, 8, 0), ToolTip = item.Tooltip ?? item.Text };
+        var label = Ui.Text(item.Text, Tokens.Type.Body, "GbTx", wrap: false); label.Margin = new Thickness(item.Icon is null ? 0 : 6, 0, 0, 0); if (item.Literal) Literal(label);
+        b.Content = item.Icon is { } c ? Ui.Row(Ui.Icon(c, 18, "GbDim"), label) : label;
+        AutomationProperties.SetName(b, item.Tooltip ?? item.Text);
+        b.Click += (_, _) => item.Click?.Invoke();
+        return b;
     }
 
     private Button BellButton() => Ui.BarIcon(0xe7f5, Loc.T("notif.title") + (_notifications.Count > 0 ? $" ({_notifications.Count})" : ""), ShowNotifications);
@@ -138,6 +151,7 @@ public sealed partial class MainWindow
     private void OpenService(string id)
     {
         if (HasPage(id)) OpenPage(id);
+        else if (ServiceCatalogue.All.FirstOrDefault(s => s.Id == id) is { Engine: true } built) Notify(Loc.T("svc.pageSoon", built.Name), "info");
         else Notify(Loc.T("svc.unavailable") + ": " + NameOf(id), "warn");
     }
 
@@ -148,12 +162,12 @@ public sealed partial class MainWindow
         var list = new StackPanel();
         void Row(ServiceInfo svc)
         {
-            var available = HasPage(svc.Id);
+            var available = HasPage(svc.Id) || svc.Engine;
             var fav = Favourites().Contains(svc.Id);
             var grid = new Grid();
             grid.ColumnDefinitions.Add(new ColumnDefinition()); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var scratch = new MenuPanel();
-            var row = scratch.Item(svc.Name, svc.Icon, () => { if (popup is not null) popup.IsOpen = false; OpenService(svc.Id); }, available, available ? null : Loc.T("svc.unavailable"), literal: true);
+            var row = scratch.Item(svc.Name, svc.Icon, () => { if (popup is not null) popup.IsOpen = false; OpenService(svc.Id); }, available, HasPage(svc.Id) ? null : svc.Engine ? Loc.T("svc.engineOnly") : Loc.T("svc.unavailable"), literal: true);
             scratch.Children.Clear();
             grid.Children.Add(row);
             var star = Ui.IconButton(fav ? 0x2605 : 0x2606, Loc.T(fav ? "bar.favRemove" : "bar.favAdd", svc.Name), () => { ToggleFavourite(svc.Id); Render(); });
@@ -247,19 +261,20 @@ public sealed partial class MainWindow
     {
         var grid = new Grid { Margin = new Thickness(10, 0, 16, 0) };
         grid.ColumnDefinitions.Add(new ColumnDefinition()); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        var row = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
         var star = Ui.IconButton(0x2605, Loc.T("bar.favourite"), () => { if (_favStar is { } s) ShowServices(s); });
         star.Width = 30; star.Height = 30; star.MinHeight = 30; _favStar = star;
         row.Children.Add(star);
         foreach (var id in Favourites())
         {
-            var available = HasPage(id);
+            var available = HasPage(id) || ServiceCatalogue.All.Any(s => s.Id == id && s.Engine);
             var name = NameOf(id);
-            var b = new Button { Style = (Style)FindResource("Quiet"), Padding = new Thickness(8, 0, 10, 0), MinHeight = 28, Height = 28, IsEnabled = available };
+            var b = new Button { Style = (Style)FindResource("Quiet"), Padding = new Thickness(8, 0, 10, 0), MinHeight = 28, Height = 28, Margin = new Thickness(0, 1, 0, 1) };
             var label = Ui.Text(name, Tokens.Type.Label, available ? "Tx" : "Mut", wrap: false); label.Margin = new Thickness(6, 0, 0, 0);
             if (ServiceCatalogue.All.Any(s => s.Id == id)) Literal(label);
             b.Content = Ui.Row(Ui.Icon(IconOf(id), 16, available ? "Dim" : "Mut"), label);
             AutomationProperties.SetName(b, available ? name : name + ", " + Loc.T("svc.unavailable"));
+            if (!available) b.Opacity = 0.75;
             var captured = id; b.Click += (_, _) => OpenService(captured);
             row.Children.Add(b);
         }
@@ -360,14 +375,15 @@ public sealed partial class MainWindow
     private void BuildStatus()
     {
         var c = _engine.Connection;
-        var left = Ui.Row();
+        var left = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
         void Add(string text) { var t = Ui.Text(text, Tokens.Type.Caption, "Mut", wrap: false); t.Margin = new Thickness(0, 0, 18, 0); left.Children.Add(t); }
         Add(Loc.T("status.offline"));
         Add(Loc.T("status.account", c?.Account ?? "000000000000"));
         Add(Loc.T("status.region", _engine.Region));
         Add(Loc.T("status.iam", _engine.Health?["iam"]?.ToString() ?? _engine.IamMode));
         Add(Loc.T("status.affiliation"));
-        var grid = new Grid { Margin = new Thickness(16, 0, 8, 0) };
+        foreach (var item in _features.StatusItems()) { var t = Ui.Text(item.Text, Tokens.Type.Caption, "Mut", wrap: false); t.Margin = new Thickness(0, 0, 18, 0); t.ToolTip = item.Tooltip; if (item.Literal) Literal(t); left.Children.Add(t); }
+        var grid = new Grid { Margin = new Thickness(16, 2, 8, 2) };
         grid.ColumnDefinitions.Add(new ColumnDefinition());
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.Children.Add(left);

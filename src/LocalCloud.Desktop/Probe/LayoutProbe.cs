@@ -20,14 +20,13 @@ namespace LocalCloud.Desktop.Probe;
 /// </summary>
 internal static class LayoutProbe
 {
-    private sealed record Finding(string Kind, string Where, string Detail);
-
     public static int Run(Application app, Settings settings, string folder, string? wordingFile)
     {
         Directory.CreateDirectory(folder);
         var shots = Path.Combine(folder, "shots"); Directory.CreateDirectory(shots);
         var findings = new List<Finding>();
         var checks = new List<object>();
+        if (LaunchOptions.ProbeDock) return DockProbe.Run(app, settings, folder);
         var window = new MainWindow(settings, true) { Left = 0, Top = 0 };
         app.MainWindow = window;
         window.Show();
@@ -45,6 +44,7 @@ internal static class LayoutProbe
             window.Width = w; window.Height = h; window.WindowState = WindowState.Normal;
             settings.Set("lang", lang); settings.Set("theme", theme);
             window.ApplySettings(); Pump();
+            Detectors.DuplicateLabels(window, $"nav/{lang}", findings);
             foreach (var id in pages)
             {
                 window.OpenPage(id); Settle();
@@ -129,7 +129,7 @@ internal static class LayoutProbe
     }
 
     /// <summary>Waits for entrance motion, so a capture shows the page a person sees.</summary>
-    private static void Settle()
+    internal static void Settle()
     {
         Pump();
         var frame = new DispatcherFrame();
@@ -139,7 +139,7 @@ internal static class LayoutProbe
         Pump();
     }
 
-    private static void PumpUntil(Func<bool> done)
+    internal static void PumpUntil(Func<bool> done)
     {
         var frame = new DispatcherFrame();
         var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(40), DispatcherPriority.Background, (s, _) => { if (done()) { ((DispatcherTimer)s!).Stop(); frame.Continue = false; } }, Dispatcher.CurrentDispatcher);
@@ -147,9 +147,9 @@ internal static class LayoutProbe
         Dispatcher.PushFrame(frame);
     }
 
-    private static void Pump() => Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, () => { });
+    internal static void Pump() => Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, () => { });
 
-    private static void Save(Window window, string path)
+    internal static void Save(Window window, string path)
     {
         var w = (int)Math.Max(1, window.ActualWidth); var h = (int)Math.Max(1, window.ActualHeight);
         var bmp = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
@@ -178,7 +178,7 @@ internal static class LayoutProbe
         return false;
     }
 
-    private static void Analyse(Window window, string where, List<Finding> findings)
+    internal static void Analyse(Window window, string where, List<Finding> findings)
     {
         var bounds = new Rect(0, 0, window.ActualWidth, window.ActualHeight);
         // WPF turns a radius far above half the height into an ellipse across the whole width.
@@ -188,6 +188,10 @@ internal static class LayoutProbe
         foreach (var e in Descendants<FrameworkElement>(window))
             if (IsShown(e) && e.Opacity is > 0 and < 0.99 && e.IsEnabled && e is not System.Windows.Shapes.Shape && e.RenderTransform is TranslateTransform)
                 findings.Add(new("faded-after-entry", where, $"{e.GetType().Name} opacity {e.Opacity:0.00}"));
+        Detectors.Overlaps(window, where, findings);
+        Detectors.ChromeCut(window, where, findings);
+        Detectors.Contrast(window, where, findings);
+        Detectors.CutControls(window, where, findings);
         foreach (var tb in Descendants<TextBlock>(window))
         {
             if (!IsShown(tb) || string.IsNullOrWhiteSpace(tb.Text)) continue;

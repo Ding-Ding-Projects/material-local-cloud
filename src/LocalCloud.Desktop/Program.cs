@@ -11,6 +11,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        LaunchOptions.Parse(args);
         string? probe = null;
         string? wording = null;
         for (var i = 0; i < args.Length; i++)
@@ -20,7 +21,7 @@ internal static class Program
         }
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/MaterialLocalCloud;component/Theme/Styles.xaml") });
-        var folder = probe is not null ? Path.Combine(probe, "profile") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MaterialLocalCloud", "desktop");
+        var folder = LaunchOptions.Profile ?? (probe is not null ? Path.Combine(probe, "profile") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MaterialLocalCloud", "desktop"));
         var settings = new Settings(folder);
         // Fonts, tokens and wording are ready before the first window exists.
         Theme.Tokens.Apply(app.Resources, settings.GetString("theme", "light"), settings.GetString("accent", Theme.Tokens.DefaultAccent), false);

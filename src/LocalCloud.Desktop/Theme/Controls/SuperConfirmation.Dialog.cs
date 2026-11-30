@@ -152,7 +152,7 @@ public sealed partial class SuperConfirmation
             Canvas.SetLeft(slot, 50); Canvas.SetTop(slot, 32); canvas.Children.Add(slot);
             // The key: a head, a shaft and two teeth, drawn pointing down and turned a quarter to lie flat.
             var key = new Canvas { Width = 40, Height = 100, Opacity = 1 };
-            var colour = isA ? "Warn" : "Info";
+            var colour = isA ? "KeyA" : "KeyB";
             var head = new Ellipse { Width = 28, Height = 28, StrokeThickness = 5 }; Ui.Paint(head, Shape.StrokeProperty, colour); head.Fill = Brushes.Transparent;
             Canvas.SetLeft(head, 6); Canvas.SetTop(head, 0); key.Children.Add(head);
             var shaft = new Rectangle { Width = 6, Height = 60, RadiusX = 3, RadiusY = 3 }; Ui.Paint(shaft, Shape.FillProperty, colour);
@@ -187,7 +187,7 @@ public sealed partial class SuperConfirmation
         {
             var root = new Grid { Width = 250, Height = 250, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             var tone = _state.Phase == SuperPhase.Succeeded ? "Good" : _state.Phase == SuperPhase.Failed ? "Bad" : "Ln2";
-            var outer = new Ellipse { Width = 244, Height = 244, StrokeThickness = 12 }; Ui.Paint(outer, Shape.StrokeProperty, tone); Ui.Paint(outer, Shape.FillProperty, "GbHover");
+            var outer = new Ellipse { Width = 214, Height = 214, StrokeThickness = 12 }; Ui.Paint(outer, Shape.StrokeProperty, tone); Ui.Paint(outer, Shape.FillProperty, "GbHover");
             root.Children.Add(outer);
             var mid = new Ellipse { Width = 168, Height = 168, StrokeThickness = 4 }; Ui.Paint(mid, Shape.StrokeProperty, "Ln2"); root.Children.Add(mid);
             var wheel = new Canvas { Width = 250, Height = 250, RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new RotateTransform(_state.Slider * 180 + (_state.Phase == SuperPhase.Succeeded ? 180 : 0)) };
@@ -206,7 +206,7 @@ public sealed partial class SuperConfirmation
             root.Children.Add(wheel);
             var hub = new Ellipse { Width = 58, Height = 58, StrokeThickness = 3 }; Ui.Paint(hub, Shape.FillProperty, "GbHover"); Ui.Paint(hub, Shape.StrokeProperty, tone);
             root.Children.Add(hub);
-            foreach (var (x, y) in new[] { (0.0, -134.0), (0.0, 134.0), (-134.0, 0.0), (134.0, 0.0) })
+            foreach (var (x, y) in new[] { (0.0, -105.0), (0.0, 105.0), (-105.0, 0.0), (105.0, 0.0) })
             {
                 var bolt = new Border { Width = x == 0 ? 28 : 36, Height = x == 0 ? 36 : 28, CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(2), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, RenderTransform = new TranslateTransform(x, y) };
                 Ui.Paint(bolt, Border.BackgroundProperty, "GbHover"); Ui.Paint(bolt, Border.BorderBrushProperty, "Ln2");
@@ -214,7 +214,7 @@ public sealed partial class SuperConfirmation
             }
             if (_state.Phase == SuperPhase.Succeeded && !Motion.Reduced)
             {
-                var burst = new Ellipse { Width = 244, Height = 244, StrokeThickness = 4, IsHitTestVisible = false, RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new ScaleTransform(1, 1) };
+                var burst = new Ellipse { Width = 214, Height = 214, StrokeThickness = 4, IsHitTestVisible = false, RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new ScaleTransform(1, 1) };
                 Ui.Paint(burst, Shape.StrokeProperty, "Good");
                 root.Children.Add(burst);
                 var d = new Duration(TimeSpan.FromMilliseconds(900));
