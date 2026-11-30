@@ -3,6 +3,7 @@ using LocalCloud.Desktop.Pages.DynamoDb;
 using LocalCloud.Desktop.Pages.Iam;
 using LocalCloud.Desktop.Pages.Kms;
 using LocalCloud.Desktop.Pages.Logs;
+using LocalCloud.Desktop.Pages.S3;
 using LocalCloud.Desktop.Pages.Sqs;
 
 namespace LocalCloud.Desktop.PageChecks;
@@ -17,6 +18,7 @@ internal static class Seed
         await KmsAsync(run);
         await IamAsync(run);
         await LogsAsync(run);
+        await S3Async(run);
     }
 
     private static async Task SqsAsync(EngineRun run)
@@ -79,5 +81,27 @@ internal static class Seed
         await ops.WriteAsync("/app/orders", "web-2", "{\"level\":\"error\",\"latency\":340}", "{\"level\":\"info\",\"latency\":12}");
         await ops.PutMetricFilterAsync("/app/orders", new MetricFilterInfo("errors", "ERROR", "ErrorCount", "Shop", "1"));
         await ops.PutSubscriptionAsync("/app/orders", new SubscriptionInfo("to-sink", "ERROR", $"arn:aws:lambda:{run.Connection.Region}:{run.Connection.Account}:function:sink", ""));
+    }
+
+    private static async Task S3Async(EngineRun run)
+    {
+        var ops = new S3Ops(run.Root);
+        try { await ops.BucketsAsync(); } catch (LocalCloud.Client.EngineException) { return; }
+        var text = (string s) => System.Text.Encoding.UTF8.GetBytes(s);
+        await ops.CreateBucketAsync("orders-data", run.Connection.Region);
+        await ops.PutAsync("orders-data", "readme.txt", text("Orders export, November 2026."), "text/plain");
+        await ops.PutAsync("orders-data", "reports/2026/jan.csv", text("order,total" + (char)10 + "1001,12.5"), "text/csv");
+        await ops.PutAsync("orders-data", "reports/2026/feb.csv", text("order,total" + (char)10 + "1002,25"), "text/csv");
+        await ops.PutAsync("orders-data", "reports/summary.json", text("{" + (char)34 + "orders" + (char)34 + ":2}"), "application/json");
+        await ops.PutAsync("orders-data", "images/logo.png", Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="), "image/png");
+        await ops.CreateFolderAsync("orders-data", "archive");
+        await ops.SetTagsAsync("orders-data", null, [("team", "shop")]);
+        await ops.CreateBucketAsync("site-assets", run.Connection.Region);
+        await ops.SetVersioningAsync("site-assets", true);
+        await ops.PutAsync("site-assets", "index.html", text("<h1>one</h1>"), "text/html");
+        await ops.PutAsync("site-assets", "index.html", text("<h1>two</h1>"), "text/html");
+        await ops.SetLifecycleAsync("site-assets", [new LifecycleRule("expire-logs", "logs/", true, 30, 7, 3)]);
+        await ops.SetCorsAsync("site-assets", [new CorsRule(["https://example.test"], ["GET"], ["*"], [], 600)]);
+        await ops.SetPolicyAsync("site-assets", S3Ops.ReadOnlyPolicy("site-assets", run.Connection.Account));
     }
 }

@@ -58,7 +58,7 @@ internal sealed class EngineRun : IDisposable
 
     public static async Task<EngineRun> StartAsync(string? executable = null, string iam = "Enforce")
     {
-        executable ??= FindEngine() ?? throw new FileNotFoundException("mlc-engine.exe was not found beside the checks.");
+        executable ??= Environment.GetEnvironmentVariable("MLC_ENGINE") is { Length: > 0 } custom ? custom : FindEngine() ?? throw new FileNotFoundException("mlc-engine.exe was not found beside the checks.");
         var folder = Path.Combine(Path.GetTempPath(), "mlc-pages", Guid.NewGuid().ToString("N"));
         var result = await EngineProcess.StartAsync(executable, folder, ["--port", "0", "--iam", iam]);
         if (result.Connection is null) throw new InvalidOperationException("The engine did not start: " + result.Error);

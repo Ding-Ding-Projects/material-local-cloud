@@ -53,7 +53,7 @@ internal static class UiSmoke
         Stage.Pump(() => host.State == EngineState.Running, 15);
         if (host.State != EngineState.Running) { Console.WriteLine("FAIL the engine host did not reach Running"); return 1; }
 
-        Task.Run(() => Seed.RunAsync(engine)).GetAwaiter().GetResult();
+        try { Task.Run(() => Seed.RunAsync(engine)).GetAwaiter().GetResult(); } catch (Exception e) { findings.Add("seed failed: " + e.GetType().Name + ": " + e.Message); }
         var stage = new Stage(app, settings, host, folder, findings);
         foreach (var scenario in Scenarios.All.Where(s => wanted.Count == 0 || wanted.Contains(s.Page)))
         {

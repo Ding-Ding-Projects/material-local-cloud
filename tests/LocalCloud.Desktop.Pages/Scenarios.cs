@@ -72,5 +72,20 @@ internal static class Scenarios
             s.Nav("events"); s.Wait(1500); s.Shot("events"); s.Type(s.L("logs.filter.pattern"), "ERROR"); s.Click(s.L("logs.events.run")); s.Wait(1200); s.Shot("events-filtered");
             s.Nav("insights"); s.Wait(); s.Type(s.L("logs.insights.query"), "stats count(*) as events by @logStream"); s.Click(s.L("logs.insights.run")); s.Wait(1500); s.ScrollEnd(); s.Shot("insights");
         }),
+        new("s3", s =>
+        {
+            s.Expect("orders-data", "the seeded bucket is listed"); s.Shot("buckets");
+            s.Click("orders-data"); s.Wait(); s.Shot("bucket-details");
+            s.Click(s.L("s3.create")); s.Wait(); s.Type(s.L("s3.col.name"), "new-bucket"); s.Shot("wizard-1"); s.Click(s.L("wiz.next")); s.Wait(); s.Shot("wizard-2"); s.Click(s.L("wiz.next")); s.Wait(); s.Shot("wizard-3"); s.Click(s.L("wiz.cancel"));
+            s.Click(s.L("s3.act.open"), false); s.Wait(1500); s.Shot("objects");
+            s.Click("reports"); s.Wait(1500); s.Shot("folder");
+            s.Click("summary.json"); s.Wait(1500); s.Shot("preview");
+            var file = Path.Combine(Path.GetTempPath(), "mlc-upload-" + Guid.NewGuid().ToString("N") + ".txt"); File.WriteAllText(file, new string('x', 5000));
+            ((LocalCloud.Desktop.Pages.S3.S3Page)s.Page).Enqueue([(file, "reports/uploaded.txt")]); s.Wait(1800); s.Shot("uploaded");
+            s.Nav("b.versions"); s.Wait(1200); s.Shot("versions");
+            s.Nav("b.properties"); s.Wait(1500); s.Shot("properties");
+            s.Nav("b.permissions"); s.Wait(1500); s.Shot("permissions");
+            s.Nav("b.management"); s.Wait(1500); s.Shot("management");
+        }),
     ];
 }
