@@ -16,6 +16,7 @@
     <ProjectReference Include="..\LocalCloud.Client\LocalCloud.Client.csproj" />
     <ProjectReference Include="..\LocalCloud.Workspace\LocalCloud.Workspace.csproj" />
     <ProjectReference Include="..\LocalCloud.Host\LocalCloud.Host.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\LocalCloud.Guard\LocalCloud.Guard.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\Fonts\*.ttf" />
@@ -29,5 +30,12 @@
       <EngineBuild Include="..\LocalCloud.Host\bin\$(Configuration)\net10.0\**\*" />
     </ItemGroup>
     <Copy SourceFiles="@(EngineBuild)" DestinationFiles="@(EngineBuild->'$(OutDir)engine\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <!-- The guard ships beside the desktop app at guard\mlc-guard.exe. -->
+  <Target Name="CopyGuard" AfterTargets="Build">
+    <ItemGroup>
+      <GuardBuild Include="..\LocalCloud.Guard\bin\$(Configuration)\net10.0\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(GuardBuild)" DestinationFiles="@(GuardBuild->'$(OutDir)guard\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
 </Project>
