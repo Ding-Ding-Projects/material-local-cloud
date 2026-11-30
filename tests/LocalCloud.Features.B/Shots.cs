@@ -109,6 +109,13 @@ public static class Shots
             window.OpenPage("palette"); window.OpenPage("support-desk"); Pump(); Pump();
             Shot("support-desk");
         });
+        Scene("tour", () =>
+        {
+            window.OpenPage("home"); Pump();
+            TourFeature.State.Resume(1); TourFeature.Show(); Pump(); Pump(); Pump();
+            Shot("tour-search-step");
+            TourFeature.Skip();
+        });
         foreach (var scene in Scenes) Scene(scene.Name, () => scene.Run(window, ctx, Shot, Pump));
         window.Close();
         return failures;
