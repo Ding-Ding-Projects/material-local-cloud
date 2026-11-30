@@ -35,8 +35,19 @@ public sealed record ProcessIdentity(int Pid, long StartUtcTicks, string Exe)
     /// <summary>Ends the process, but only after proving it is still the one this identity names.</summary>
     public bool Kill()
     {
-        if (!Matches()) return false;
-        try { using var p = Process.GetProcessById(Pid); p.Kill(); p.WaitForExit(5000); return true; }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException or Win32Exception) { return false; }
+        try
+        {
+            // One handle is checked and ended. While it is open the id cannot pass to another process.
+            using var p = Process.GetProcessById(Pid);
+            _ = p.SafeHandle;
+            if (p.HasExited) return false;
+            if (Math.Abs(p.StartTime.ToUniversalTime().Ticks - StartUtcTicks) > TimeSpan.TicksPerSecond) return false;
+            var exe = p.MainModule?.FileName;
+            if (Exe.Length == 0 || exe is null || !string.Equals(Path.GetFullPath(exe), Path.GetFullPath(Exe), StringComparison.OrdinalIgnoreCase)) return false;
+            p.Kill();
+            p.WaitForExit(5000);
+            return true;
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or Win32Exception or NotSupportedException) { return false; }
     }
 }
