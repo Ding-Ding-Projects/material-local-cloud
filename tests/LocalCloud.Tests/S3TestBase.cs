@@ -46,6 +46,9 @@ public abstract class S3TestBase : IAsyncLifetime
 
     protected static string Allow(string action, string resource = "*") => $$"""{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":{{System.Text.Json.JsonSerializer.Serialize(action.Split(','))}},"Resource":"{{resource}}"}]}""";
 
+    protected static string AllowMany(string actions, params string[] resources) =>
+        $$"""{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":{{System.Text.Json.JsonSerializer.Serialize(actions.Split(','))}},"Resource":{{System.Text.Json.JsonSerializer.Serialize(resources)}}}]}""";
+
     private int _counter;
     protected string NewName(string prefix = "bucket") => $"{prefix}-{Interlocked.Increment(ref _counter)}-{Guid.NewGuid():N}"[..Math.Min(40, prefix.Length + 40)];
 
@@ -178,4 +181,31 @@ public sealed class RawS3(EngineFixture engine, AWSCredentials credentials)
     }
 
     private static int Find(ReadOnlySpan<byte> data, ReadOnlySpan<byte> pattern) => data.IndexOf(pattern);
+}
+
+
+/// <summary>Bitwise reference checksums, written independently of the service so a shared mistake cannot hide.</summary>
+public static class TestHashes
+{
+    public static string Crc(string algorithm, byte[] data)
+    {
+        var (width, polynomial) = algorithm switch
+        {
+            "crc32" => (32, 0xEDB88320UL),
+            "crc32c" => (32, 0x82F63B78UL),
+            "crc64nvme" => (64, 0x9A6C9329AC4BC9B5UL),
+            _ => throw new ArgumentException(algorithm),
+        };
+        var value = width == 32 ? 0xFFFFFFFFUL : ulong.MaxValue;
+        foreach (var b in data)
+        {
+            value ^= b;
+            for (var i = 0; i < 8; i++) value = (value & 1) != 0 ? (value >> 1) ^ polynomial : value >> 1;
+        }
+        value = ~value;
+        if (width == 32) value &= 0xFFFFFFFFUL;
+        var bytes = new byte[width / 8];
+        for (var i = 0; i < bytes.Length; i++) bytes[i] = (byte)(value >> (8 * (bytes.Length - 1 - i)));
+        return Convert.ToBase64String(bytes);
+    }
 }
