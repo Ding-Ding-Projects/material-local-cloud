@@ -108,7 +108,11 @@ public sealed partial class S3Service
         task = Task.Run(async () =>
         {
             try { await _engine.Targets.SendAsync(delivery, _disposed.Token); }
-            catch (Exception e) when (e is not OutOfMemoryException) { }
+            catch (Exception e) when (e is not OutOfMemoryException)
+            {
+                // A failed delivery never changes the write that caused it, but it must not vanish either.
+                _engine.Log.Add(new RequestRecord(Guid.NewGuid().ToString(), _engine.Clock.Now, "s3", "NotificationDelivery", "", "", "", "", "", 500, 0, 0, e.GetType().Name + ": " + e.Message + " (" + delivery.TargetArn + ")", []));
+            }
             finally { if (task is not null) _deliveries.TryRemove(task, out _); }
         });
         _deliveries[task] = 0;
