@@ -19,6 +19,8 @@ var executable = Environment.GetEnvironmentVariable("MLC_ENGINE") is { Length: >
     ("kms", KmsChecks.Run),
     ("iam", IamChecks.Run),
     ("logs", LogsChecks.Run),
+    ("cloudwatch", CloudWatchChecks.Run),
+    ("events", EventsChecks.Run),
     ("s3", S3Checks.Run),
     ("topology", TopologyChecks.Run),
 ];

@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using LocalCloud.Core;
+using LocalCloud.Schedules;
 
 namespace LocalCloud.Services.Events;
 
@@ -292,7 +293,7 @@ public sealed partial class EventsService
                             Enqueue(s, account, region, rule, Envelope(account, region, "aws.events", "Scheduled Event", new JsonObject(), [arn], slot), 0, now.ToUnixTimeMilliseconds(), counts);
                             fired++;
                         }
-                        else if (Schedule.Interval(schedule) is { } every)
+                        else if (schedule.Interval is { } every)
                         {
                             // Slots older than the catch-up window are dropped without visiting each one.
                             var behind = (long)Math.Ceiling(((now - slot).TotalMilliseconds - StaleSlotMs) / every.TotalMilliseconds);

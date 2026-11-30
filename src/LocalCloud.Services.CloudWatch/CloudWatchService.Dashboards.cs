@@ -51,7 +51,8 @@ public sealed partial class CloudWatchService
         var problems = ValidateDashboard(body);
         if (problems.Count > 0)
         {
-            var e = new AwsException("DashboardInvalidInputError", "The dashboard body is not valid.") { TypePrefix = c.Protocol == WireProtocol.Query ? "" : "com.amazonaws.cloudwatch#" };
+            var where = string.Join("; ", problems.Take(3).Select(m => $"{m?["DataPath"]}: {m?["Message"]}"));
+            var e = new AwsException("DashboardInvalidInputError", "The dashboard body is not valid. " + where) { TypePrefix = c.Protocol == WireProtocol.Query ? "" : "com.amazonaws.cloudwatch#" };
             e.JsonDetails["dashboardValidationMessages"] = problems.DeepClone();
             throw e;
         }

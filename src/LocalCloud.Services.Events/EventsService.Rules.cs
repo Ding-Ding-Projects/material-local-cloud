@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using LocalCloud.Core;
+using LocalCloud.Schedules;
 
 namespace LocalCloud.Services.Events;
 
@@ -36,7 +37,7 @@ public sealed partial class EventsService
         if (pattern is null && schedule is null) throw Req.Invalid("Parameter(s) EventPattern or ScheduleExpression must be specified.");
         if (pattern is not null && schedule is not null) throw Req.Invalid("Parameter(s) EventPattern and ScheduleExpression cannot both be specified.");
         if (pattern is not null) Compile(pattern);
-        Schedule? parsed = null;
+        ScheduleExpression? parsed = null;
         if (schedule is not null)
         {
             if (bus != "default") throw Req.Invalid("ScheduleExpression is supported only on the default event bus.");
