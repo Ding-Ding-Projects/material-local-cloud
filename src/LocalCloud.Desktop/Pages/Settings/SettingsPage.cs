@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using LocalCloud.Desktop.Features;
 using LocalCloud.Desktop.Services;
 using LocalCloud.Desktop.Theme;
 using Microsoft.Win32;
@@ -94,6 +95,13 @@ public sealed class SettingsPage : PageBase
         page.Children.Add(Section("set.feedback",
             Ui.Switch(Loc.T("set.sounds"), s.GetBool("sounds", true), v => s.Set("sounds", v)),
             Ui.Action(Loc.T("set.reset"), () => { s.Reset(); Context.Notify(Loc.T("set.resetDone"), "good"); }, "Tonal", 0xf053)));
+
+        foreach (var section in FeatureHost.Current?.SettingsSections ?? [])
+        {
+            var card = Ui.Card(Ui.Column(12, Ui.Heading(Loc.T(section.TitleKey)), section.Build(Context)));
+            card.Margin = new Thickness(0, 0, 0, 16);
+            page.Children.Add(card);
+        }
 
         return Ui.PageFrame(Loc.T("set.title"), Loc.T("set.help"), page);
     }
