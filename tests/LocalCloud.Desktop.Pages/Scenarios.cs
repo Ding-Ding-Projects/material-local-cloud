@@ -127,6 +127,39 @@ internal static class Scenarios
             s.Nav("b.permissions"); s.Wait(1500); s.Shot("permissions");
             s.Nav("b.management"); s.Wait(1500); s.Shot("management");
         }),
+        new("cloudwatch", s =>
+        {
+            s.Expect("Latency", "the seeded metrics are listed"); s.Shot("metrics");
+            s.Click("Orders"); s.Wait(1800); s.Shot("chart");
+            s.Type(s.L("cw.expression"), "m1 * 2"); s.Click(s.L("cw.expression.apply")); s.Wait(1500); s.Shot("math");
+            s.Nav("alarms"); s.Wait(1500); s.Shot("alarms");
+            s.Click("latency-high"); s.Wait(2000); s.Shot("alarm-details");
+            s.Click(s.L("cw.tab.history"), false); s.Wait(1200); s.Shot("alarm-history");
+            s.Click(s.L("cw.tab.actions"), false); s.Wait(600); s.Shot("alarm-actions");
+            s.Click(s.L("cw.alarm.create")); s.Wait(); s.Shot("wizard-1"); s.Click(s.L("wiz.next"), false); s.Wait(); s.Shot("wizard-2"); s.Click(s.L("wiz.cancel"), false);
+            s.Click(s.L("cw.composite.create")); s.Wait(); s.Shot("composite"); s.Click(s.L("wiz.cancel"), false);
+            s.Nav("dashboards"); s.Wait(1500); s.Shot("dashboards");
+            s.Click("shop"); s.Wait(2500); s.Shot("dashboard-preview");
+            s.Click(s.L("cw.dash.source"), false); s.Wait(900); s.Shot("dashboard-source");
+        }),
+        new("eventbridge", s =>
+        {
+            s.Expect("heartbeat", "the seeded rules are listed"); s.Shot("rules");
+            s.Nav("buses"); s.Wait(1200); s.Shot("buses");
+            s.Click("orders"); s.Wait(); s.Shot("bus-details");
+            s.Nav("rules"); s.Wait(1200); s.Shot("rules-default");
+            s.Click("heartbeat"); s.Wait(1500); s.Shot("rule-schedule");
+            s.Click(s.L("ev.rule.create")); s.Wait(1500); s.Shot("create-rule"); s.Click(s.L("wiz.cancel"), false);
+            s.Nav("schedules"); s.Wait(1500); s.Shot("schedules");
+            s.Click("nightly-report"); s.Wait(); s.Shot("schedule-runs");
+            s.Click(s.L("ev.schedule.create")); s.Wait(); s.Shot("create-schedule"); s.Click(s.L("wiz.cancel"), false);
+            s.Nav("lab"); s.Wait(2200); s.Shot("lab-match");
+            s.Type(s.L("ev.lab.pattern"), "{\"detail\":{\"state\":[\"Open\"]}}"); s.Wait(1600); s.Shot("lab-nomatch");
+            s.Type(s.L("ev.lab.pattern"), "{\"source\":\"broken\"}"); s.Wait(1600); s.Shot("lab-invalid");
+            s.Nav("archives"); s.Wait(1500); s.Shot("archives");
+            s.Click("orders-log"); s.Wait(); s.Shot("archive-details");
+            s.Nav("replays"); s.Wait(1500); s.Shot("replays");
+        }),
         new("topology", s =>
         {
             s.Wait(2500); s.Shot("map");

@@ -1,5 +1,7 @@
 using System.Text.Json.Nodes;
+using LocalCloud.Desktop.Pages.CloudWatch;
 using LocalCloud.Desktop.Pages.DynamoDb;
+using LocalCloud.Desktop.Pages.Events;
 using LocalCloud.Desktop.Pages.Iam;
 using LocalCloud.Desktop.Pages.Kms;
 using LocalCloud.Desktop.Pages.Logs;
@@ -23,6 +25,8 @@ internal static class Seed
         await SecretsAsync(run);
         await ParametersAsync(run);
         await LogsAsync(run);
+        await CloudWatchAsync(run);
+        await EventsAsync(run);
         await S3Async(run);
         await SnsAsync(run);
     }
@@ -162,5 +166,48 @@ internal static class Seed
         var target = (await sqs.ListAsync()).First(q => q.Name == "orders");
         await sqs.SetAttributesAsync(target.Url, new Dictionary<string, string> { ["Policy"] = "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"sqs:SendMessage\",\"Resource\":\"" + target.Arn + "\"}]}" });
         await ops.SetNotificationsAsync("orders-data", [new NotificationRule("new-csv", "Queue", target.Arn, ["s3:ObjectCreated:*"], "reports/", ".csv")]);
+    }
+
+    private static async Task CloudWatchAsync(EngineRun run)
+    {
+        var ops = new CloudWatchOps(run.Root);
+        var now = DateTimeOffset.UtcNow;
+        for (var i = 36; i >= 0; i--)
+        {
+            var at = now.AddMinutes(-5 * i);
+            await ops.PutDataAsync("Custom/Shop", "Orders", 12 + 8 * Math.Sin(i / 4.0) + i % 3, [], "Count", at);
+            await ops.PutDataAsync("Custom/Shop", "Latency", 120 + 40 * Math.Cos(i / 5.0) + (i == 9 || i == 8 ? 190 : 0), [("Host", "web-1")], "Milliseconds", at);
+            await ops.PutDataAsync("Custom/Shop", "Latency", 100 + 30 * Math.Sin(i / 6.0), [("Host", "web-2")], "Milliseconds", at);
+        }
+        var web1 = new MetricRef("Custom/Shop", "Latency", [("Host", "web-1")]);
+        await ops.PutAlarmAsync(new AlarmDraft("latency-high", "web-1 is slow", "Custom/Shop", "Latency", web1.Dimensions, "Average", 300, 3, 2, 250, "GreaterThanThreshold", "notBreaching", [], [], true));
+        await ops.PutAlarmAsync(new AlarmDraft("orders-quiet", "Orders dried up", "Custom/Shop", "Orders", [], "Sum", 300, 2, 2, 5, "LessThanThreshold", "missing", [], [], true));
+        await ops.PutCompositeAsync("shop-trouble", "ALARM(\"latency-high\") OR ALARM(\"orders-quiet\")", "Either alarm", []);
+        await ops.SetStateAsync("latency-high", "ALARM", "Seeded for the capture");
+        await ops.SetStateAsync("latency-high", "OK", "Recovered");
+        await ops.SetStateAsync("latency-high", "ALARM", "Slow again");
+        await ops.SetStateAsync("orders-quiet", "OK", "Seeded for the capture");
+        var body = "{\"widgets\":[]}";
+        body = CloudWatchPage.AppendWidget(body, CloudWatchPage.MetricWidget("Orders every 5 minutes", new MetricRef("Custom/Shop", "Orders", []), "Sum", 300, 0, 0))!;
+        body = CloudWatchPage.AppendWidget(body, CloudWatchPage.MetricWidget("Latency of web-1", web1, "Average", 300, 0, 0))!;
+        await ops.PutDashboardAsync("shop", body);
+        await ops.PutDashboardAsync("empty", "{\"widgets\":[]}");
+    }
+
+    private static async Task EventsAsync(EngineRun run)
+    {
+        var ops = new EventsOps(run.Root);
+        await ops.CreateBusAsync("orders", "Order events", [("team", "shop")]);
+        var queue = (await new SqsOps(run.Root).ListAsync()).FirstOrDefault(q => q.Name == "orders");
+        await ops.PutRuleAsync("orders", "big-orders", "{\"source\":[\"shop.orders\"],\"detail\":{\"amount\":[{\"numeric\":[\">\",100]}]}}", null, true, "Orders over 100");
+        await ops.PutRuleAsync("orders", "all-refunds", "{\"detail-type\":[\"Refund\"]}", null, false, "Paused while refunds are reviewed");
+        if (queue is not null) await ops.PutTargetAsync("orders", "big-orders", new TargetInfo("to-queue", queue.Arn, "", "", "Order <id> for <amount>", new Dictionary<string, string> { ["id"] = "$.detail.id", ["amount"] = "$.detail.amount" }, "", 3, ""));
+        await ops.PutRuleAsync("default", "heartbeat", null, "rate(5 minutes)", true, "Every five minutes");
+        await ops.PutRuleAsync("default", "nightly-report", null, "cron(0 2 * * ? *)", true, "Every night at 02:00 UTC");
+        var busArn = $"arn:aws:events:{run.Connection.Region}:{run.Connection.Account}:event-bus/orders";
+        await ops.CreateArchiveAsync("orders-log", busArn, null, 30);
+        foreach (var amount in new[] { 20, 150, 75, 240 })
+            await ops.PutEventAsync("orders", "shop.orders", "Order Placed", "{\"id\":\"" + (1000 + amount) + "\",\"amount\":" + amount + ",\"state\":\"Paid\"}");
+        await ops.StartReplayAsync("replay-first", $"arn:aws:events:{run.Connection.Region}:{run.Connection.Account}:archive/orders-log", busArn, DateTimeOffset.UtcNow.AddHours(-1), DateTimeOffset.UtcNow.AddMinutes(1));
     }
 }

@@ -23,6 +23,10 @@
     <ProjectReference Include="..\LocalCloud.Guard\LocalCloud.Guard.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The schedule expression reader is shared with the engine, so the console shows exactly the times the engine will run. -->
+    <Compile Include="..\LocalCloud.Services.Events\ScheduleExpression.cs" Link="Pages\Events\ScheduleExpression.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <Resource Include="Assets\Fonts\*.ttf" />
     <EmbeddedResource Include="..\..\docs\parity\product-features.json" LogicalName="product-features.json" />
     <!-- The offline documentation and the changelog ship beside the app, so the Documentation and Changelog pages read them with no checkout. -->
