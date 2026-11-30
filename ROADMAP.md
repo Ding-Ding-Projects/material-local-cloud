@@ -43,8 +43,20 @@ A tick means implemented and verified.
 - [ ] Documentation site, PDF edition, wiki and Postman collections
 - [ ] Fresh-Windows verification
 
+## First preview (2026-12-01)
+- [ ] A working desktop application with the first services running fully on this computer
+- [ ] Shared product features, each marked built only after a real check
+- [ ] Local wording import that applies to every displayed string
+
 ## 8. Breadth
+
+Full service parity is a standing goal with no end date. Waves continue after the preview, in this
+order, and every service and operation stays in the parity inventory until it is proved.
+
 - [ ] Every remaining shared product feature
-- [ ] API Gateway, Step Functions, Kinesis, Cognito, Route 53, ACM, ECR
-- [ ] EC2, EBS, VPC, RDS, ElastiCache, load balancing
-- [ ] ECS, EKS, OpenSearch, EMR, Athena, Glue and the remaining services
+- [ ] Wave 2: API Gateway, Step Functions, Kinesis, Firehose, Cognito, Route 53, ACM, ECR, SES, X-Ray
+- [ ] Wave 3: EC2, EBS, VPC, load balancing, RDS, Aurora, ElastiCache, EFS, Auto Scaling, Backup
+- [ ] Wave 4: ECS, EKS, Batch, App Runner, OpenSearch, MSK, MQ, Redshift, Athena, Glue, EMR
+- [ ] Wave 5: Bedrock-shaped local models, SageMaker, Transcribe, Polly, Rekognition, Textract, Comprehend, Translate equivalents
+- [ ] Wave 6: Organizations, Config, CloudTrail, WAF, GuardDuty, Inspector, Macie, Systems Manager, Service Catalog
+- [ ] Wave 7: every remaining service in the published catalogue
