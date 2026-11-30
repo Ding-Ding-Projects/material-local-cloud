@@ -17,5 +17,6 @@ internal static class Groups
         ("ollama", OllamaChecks.Run),
         ("updates", UpdatesChecks.Run),
         ("appearance", AppearanceChecks.Run),
+        ("disks", VirtualDiskChecks.Run),
     ];
 }

@@ -82,5 +82,11 @@
     "state": "partial",
     "gap": "Feed reader, update-coming-soon (off by default, api.github.com only), success and failure takeovers built and tested. Takeovers shown only by preview buttons until the shell calls UpdateTakeover.Show with a real result; no per-stage progress; no sounds. Updates page probed clean on hidden desktop.",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- updates"
+  },
+  {
+    "id": "virtual-disks",
+    "state": "partial",
+    "gap": "Header inspection and real VHD/VHDX creation verified by test; ISO/VHD parsing; super-confirmed delete built. Attach/detach through the elevation prompt not exercised (consent is the person's). No resize/convert/differencing; not probed on hidden desktop.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- disks"
   }
 ]
