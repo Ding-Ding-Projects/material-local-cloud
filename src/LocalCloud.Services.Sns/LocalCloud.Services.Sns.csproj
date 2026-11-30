@@ -8,5 +8,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\LocalCloud.Core\LocalCloud.Core.csproj" />
+    <InternalsVisibleTo Include="LocalCloud.Tests" />
+    <InternalsVisibleTo Include="LocalCloud.Desktop.Pages" />
   </ItemGroup>
 </Project>
