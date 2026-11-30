@@ -22,6 +22,7 @@ public static class InfoIcon
         var b = new Button { Content = Ui.Icon(0xe88e, 16, "Mut"), Style = (Style)Application.Current.FindResource("Quiet"), Padding = new Thickness(0), Width = 28, Height = 28, MinHeight = 28, MinWidth = 28, ToolTip = name, VerticalAlignment = VerticalAlignment.Center };
         AutomationProperties.SetName(b, name);
         AutomationProperties.SetHelpText(b, Long(helpKey));
+        if (!(FeatureRuntime.Settings?.GetBool("info.icons", true) ?? true)) b.Visibility = Visibility.Collapsed;
         b.Click += (_, _) =>
         {
             var text = Ui.Text(Long(helpKey), Tokens.Type.Body, "Tx"); text.MaxWidth = 300;

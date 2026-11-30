@@ -2,8 +2,18 @@ using LocalCloud.Desktop.Features.Checks;
 
 // Plain checks for the account-level features. Exit code 1 when any check fails.
 var c = new Checker();
-NotificationChecks.Run(c);
-return c.Finish();
+var code = 1;
+var shots = Array.IndexOf(args, "--shots");
+var thread = new Thread(() =>
+{
+    if (shots >= 0) { code = LocalCloud.Desktop.Features.Checks.Shots.Run(Path.GetFullPath(args[shots + 1])); return; }
+    NotificationChecks.Run(c);
+    PaletteChecks.Run(c);
+    code = c.Finish();
+});
+thread.SetApartmentState(ApartmentState.STA);
+thread.Start(); thread.Join();
+return code;
 
 namespace LocalCloud.Desktop.Features.Checks
 {
