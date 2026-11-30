@@ -27,6 +27,8 @@ public sealed class DockHost : Grid
     public event Action<string?>? ActiveChanged;
     public event Action<string>? LayoutChanged;
     public event Action<bool, IReadOnlyList<string>>? Restored;
+    /// <summary>A file dropped over the web layer: its bytes, or null when it was over the size limit.</summary>
+    public event Action<byte[]?>? FileDropped;
 
     /// <summary>Creates content for a panel id when a saved layout brings it back.</summary>
     public Func<string, FrameworkElement?>? ContentFactory { get; set; }
@@ -123,6 +125,9 @@ public sealed class DockHost : Grid
                 // Native panes stop taking input and fade, so drop targets underneath stay visible.
                 _layer.IsHitTestVisible = !IsInteracting;
                 _layer.Opacity = IsInteracting ? 0.35 : 1;
+                break;
+            case "fileDrop":
+                FileDropped?.Invoke(root.TryGetProperty("base64", out var b64) ? Convert.FromBase64String(b64.GetString()!) : null);
                 break;
             case "closeRequest":
                 CloseRequested?.Invoke(root.GetProperty("id").GetString()!);

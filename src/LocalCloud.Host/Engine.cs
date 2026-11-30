@@ -36,6 +36,7 @@ public sealed class Engine : IAsyncDisposable
         };
         var services = Discover().Select(t => (IAwsService)Activator.CreateInstance(t, Services)!).ToList();
         Gateway = new Gateway(Services, services);
+        Services.Share(new InProcessCaller(Services, Gateway.Services));
 
         var builder = WebApplication.CreateSlimBuilder();
         builder.Logging.ClearProviders();
@@ -70,10 +71,20 @@ public sealed class Engine : IAsyncDisposable
         {
             "/health" => new { status = "running", services = Gateway.Services.Select(s => s.Name).Order().ToList(), iam = Services.Options.IamMode.ToString(), now = Services.Clock.Now },
             "/requests" => Services.Log.Recent(int.TryParse(http.Request.Query["count"], out var n) ? Math.Clamp(n, 1, 2000) : 200),
+            "/stop" => Stopping(),
             _ => new { error = "unknown" },
         };
         await http.Response.WriteAsJsonAsync(body, JsonSerializerOptions.Web);
     });
+
+    /// <summary>Raised when the console asks the engine to stop.</summary>
+    public event Action? StopRequested;
+
+    private object Stopping()
+    {
+        _ = Task.Run(async () => { await Task.Delay(100); StopRequested?.Invoke(); });
+        return new { status = "stopping" };
+    }
 
     public string ControlToken { get; } = Convert.ToHexStringLower(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
 

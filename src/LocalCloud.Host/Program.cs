@@ -42,6 +42,7 @@ await using (engine)
     await File.WriteAllTextAsync(connection, JsonSerializer.Serialize(new { endpoint = options.BaseUrl, region = options.DefaultRegion, account = options.DefaultAccount, accessKeyId = root.Id, secretAccessKey = root.Secret, controlToken = engine.ControlToken, pid = Environment.ProcessId }));
     Console.WriteLine($"Material Local Cloud engine listening on {options.BaseUrl}");
     var done = new TaskCompletionSource();
+    engine.StopRequested += () => done.TrySetResult();
     Console.CancelKeyPress += (_, e) => { e.Cancel = true; done.TrySetResult(); };
     AppDomain.CurrentDomain.ProcessExit += (_, _) => done.TrySetResult();
     await done.Task;

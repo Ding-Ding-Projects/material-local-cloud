@@ -1,0 +1,604 @@
+[
+ {
+  "id": "job-experience-document-label",
+  "name": "Job experience document label",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "language",
+  "name": "Language",
+  "state": "partial",
+  "gap": "English, Cantonese and bilingual modes work in the shell and every page; the funny variants exist for only a few strings.",
+  "check": "probe: pages in three language modes, no clipped text"
+ },
+ {
+  "id": "funny-emoji",
+  "name": "Funny emoji",
+  "state": "partial",
+  "gap": "The funny level and emoji switch are stored and applied, but few strings have playful variants and emoji are not yet shown in dialogs.",
+  "check": "settings persist; no dedicated check"
+ },
+ {
+  "id": "personal-vocabulary",
+  "name": "Personal vocabulary",
+  "state": "partial",
+  "gap": "Phrase replacement inside every displayed string, sealed local storage, upload, clear and school-mode suspension are built and checked; the real file at its full size was not tried.",
+  "check": "tests/LocalCloud.Desktop.Checks (validation, whole word, longest first, suspend, clear) and probe wording seam over every page; both watched failing under mutation"
+ },
+ {
+  "id": "vocabulary-drop-apply",
+  "name": "Vocabulary drop apply",
+  "state": "partial",
+  "gap": "Drop on the window and over the web layer is wired; the drop path was not exercised by a real drag in a capture, and the celebration was not captured.",
+  "check": "none yet"
+ },
+ {
+  "id": "school-mode",
+  "name": "School mode",
+  "state": "partial",
+  "gap": "A switch suspends personal wording only; the rest of school mode is not built.",
+  "check": "none yet"
+ },
+ {
+  "id": "narration",
+  "name": "Narration",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "action-sound-effects",
+  "name": "Action sound effects",
+  "state": "partial",
+  "gap": "Only the vocabulary success and refusal cues exist; no other actions play sounds.",
+  "check": "none yet"
+ },
+ {
+  "id": "scheduled-settings",
+  "name": "Scheduled settings",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "display-name",
+  "name": "Display name",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "adhd-modes",
+  "name": "Adhd modes",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "dim-sum",
+  "name": "Dim sum",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "dim-sum-photo-source",
+  "name": "Dim sum photo source",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "material-design",
+  "name": "Material design",
+  "state": "partial",
+  "gap": "Colour, shape and type tokens come from the design boards; the web fonts are not vendored, so system fallbacks are used.",
+  "check": "probe captures only"
+ },
+ {
+  "id": "workflow-navigation",
+  "name": "Workflow navigation",
+  "state": "partial",
+  "gap": "Rail, palette, catalogue and breadcrumbs-free navigation exist; breadcrumbs and favourites are not built.",
+  "check": "none yet"
+ },
+ {
+  "id": "motion",
+  "name": "Motion",
+  "state": "partial",
+  "gap": "A motion service with reduced-motion handling, page entry and list stagger exists; most element kinds have no animation yet and graphics with a cause are not drawn.",
+  "check": "probe: every motion kind has a mapping and honours reduced motion"
+ },
+ {
+  "id": "live-charts",
+  "name": "Live charts",
+  "state": "partial",
+  "gap": "Home draws a live request chart from the engine; no other live chart exists.",
+  "check": "none yet"
+ },
+ {
+  "id": "update-coming-soon",
+  "name": "Update coming soon",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "appearance-editor",
+  "name": "Appearance editor",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "color-picker",
+  "name": "Color picker",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "logo-customization",
+  "name": "Logo customization",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "overlay-panels",
+  "name": "Overlay panels",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "collapse-filters",
+  "name": "Collapse filters",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "accessibility-sizing",
+  "name": "Accessibility sizing",
+  "state": "partial",
+  "gap": "Controls carry accessible names and probes check minimum size 960x720; 200 percent scale was not probed.",
+  "check": "probe: missing names and clipping"
+ },
+ {
+  "id": "functional-ui",
+  "name": "Functional ui",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "onboarding-wizard",
+  "name": "Onboarding wizard",
+  "state": "partial",
+  "gap": "Five real steps: data folder, port and permission mode, start engine, signed test call, finish; sample data is not available.",
+  "check": "none yet"
+ },
+ {
+  "id": "extension-support",
+  "name": "Extension support",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "tabs",
+  "name": "Tabs",
+  "state": "partial",
+  "gap": "Tabs open, close, reopen, focus and persist; tab groups, search and tab text close buttons beyond the dock layer are not built.",
+  "check": "probe: pages open as tabs"
+ },
+ {
+  "id": "regex-search",
+  "name": "Regex search",
+  "state": "partial",
+  "gap": "Each search field has regex and case switches with bounded execution; the full builder is not built.",
+  "check": "none yet"
+ },
+ {
+  "id": "command-palette",
+  "name": "Command palette",
+  "state": "partial",
+  "gap": "Ctrl+K and Ctrl+Shift+F open a palette of destinations and engine commands; live lines and descriptions are not built.",
+  "check": "none yet"
+ },
+ {
+  "id": "context-menus",
+  "name": "Context menus",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "menu-shortcuts",
+  "name": "Menu shortcuts",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "rich-controls",
+  "name": "Rich controls",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "guided-forms",
+  "name": "Guided forms",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "info-icon-guidance",
+  "name": "Info icon guidance",
+  "state": "partial",
+  "gap": "Help text sits under page titles; per-control info icons are not built.",
+  "check": "none yet"
+ },
+ {
+  "id": "settings-explanations",
+  "name": "Settings explanations",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "settings-quick-add",
+  "name": "Settings quick add",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "data-folder-choice",
+  "name": "Data folder choice",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "blank-editors",
+  "name": "Blank editors",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "super-confirmation",
+  "name": "Super confirmation",
+  "state": "partial",
+  "gap": "The state machine (two keys, full slider, cancel, Escape, lost window, failure) is built and checked. The anchored drawing, key-turn graphics, SuperConfirmation.ShowAsync and use on destructive actions are not built.",
+  "check": "tests/LocalCloud.Desktop.Checks; mutation (action runs with one key) goes red"
+ },
+ {
+  "id": "element-locks",
+  "name": "Element locks",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "support-tickets",
+  "name": "Support tickets",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "unlock-ladder",
+  "name": "Unlock ladder",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "authenticator",
+  "name": "Authenticator",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "qr-pairing",
+  "name": "Qr pairing",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "honest-monetization",
+  "name": "Honest monetization",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "first-account-owner",
+  "name": "First account owner",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "local-history",
+  "name": "Local history",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "exports",
+  "name": "Exports",
+  "state": "partial",
+  "gap": "Settings can be exported in memory only; no export formats are built.",
+  "check": "none yet"
+ },
+ {
+  "id": "bulk-actions",
+  "name": "Bulk actions",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "changelog",
+  "name": "Changelog",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "offline-docs",
+  "name": "Offline docs",
+  "state": "partial",
+  "gap": "No documentation browser yet.",
+  "check": "none"
+ },
+ {
+  "id": "rendered-provider-text",
+  "name": "Rendered provider text",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "notifications",
+  "name": "Notifications",
+  "state": "partial",
+  "gap": "Toasts and a notification list exist; a full centre with history and actions is not built.",
+  "check": "none yet"
+ },
+ {
+  "id": "dockview-workspace",
+  "name": "Dockview workspace",
+  "state": "partial",
+  "gap": "The dock host hosts native pages and restores layouts; drag layouts are not exercised in a capture yet.",
+  "check": "workspace probe from the earlier lane"
+ },
+ {
+  "id": "rich-text-editor",
+  "name": "Rich text editor",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "file-converter",
+  "name": "File converter",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "base64-tools",
+  "name": "Base64 tools",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "quicktype-studio",
+  "name": "Quicktype studio",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "virtual-disk-manager",
+  "name": "Virtual disk manager",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "minecraft-server-manager",
+  "name": "Minecraft server manager",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "minecraft-world-generator",
+  "name": "Minecraft world generator",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "ollama-suite",
+  "name": "Ollama suite",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "external-editor",
+  "name": "External editor",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "download-handoff",
+  "name": "Download handoff",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "forge-publishing",
+  "name": "Forge publishing",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "progress-recovery",
+  "name": "Progress recovery",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "drawesome-drawing",
+  "name": "Drawesome drawing",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "completeness-parity",
+  "name": "Completeness parity",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "front-provenance",
+  "name": "Front provenance",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "product-evidence",
+  "name": "Product evidence",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "screen-recording",
+  "name": "Screen recording",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "design-reference-parity",
+  "name": "Design reference parity",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "layout-clipping-matrix",
+  "name": "Layout clipping matrix",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "vendored-fonts",
+  "name": "Vendored fonts",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "vocabulary-unlock-boundary",
+  "name": "Vocabulary unlock boundary",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "status-hub",
+  "name": "Status hub",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "discord-status-bridge",
+  "name": "Discord status bridge",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "panic-webhooks",
+  "name": "Panic webhooks",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "tidbyt-displays",
+  "name": "Tidbyt displays",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "interactive-setup",
+  "name": "Interactive setup",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "bundled-dependencies",
+  "name": "Bundled dependencies",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "squirrel-installer",
+  "name": "Squirrel installer",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "auto-updates",
+  "name": "Auto updates",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ },
+ {
+  "id": "app-icon",
+  "name": "App icon",
+  "state": "partial",
+  "gap": "A placeholder icon is not wired; an original icon is not made yet.",
+  "check": "none"
+ },
+ {
+  "id": "dim-sum-code-names",
+  "name": "Dim sum code names",
+  "state": "unbuilt",
+  "gap": "Not built in the desktop app yet.",
+  "check": ""
+ }
+]

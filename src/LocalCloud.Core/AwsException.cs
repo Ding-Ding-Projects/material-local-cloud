@@ -12,6 +12,12 @@ public sealed class AwsException(string code, string message, int status = 400) 
     /// <summary>Response headers to keep on the error response, such as a delete-marker flag or CORS headers.</summary>
     public Dictionary<string, string> Headers { get; } = new();
 
+    /// <summary>Extra structured members for JSON errors, such as arrays or objects. Ignored by XML protocols.</summary>
+    public Dictionary<string, System.Text.Json.Nodes.JsonNode?> JsonDetails { get; } = new();
+
+    /// <summary>Namespace prefix and hash that precede the code in the JSON error type, for example <c>com.amazonaws.dynamodb.v20120810#</c>.</summary>
+    public string TypePrefix { get; set; } = "";
+
     public static AwsException NotBuilt(string service, string operation) =>
         new("NotImplemented", $"{service}:{operation} is not built in Material Local Cloud.", 501);
 
