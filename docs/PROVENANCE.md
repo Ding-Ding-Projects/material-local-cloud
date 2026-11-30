@@ -31,3 +31,26 @@ dependency on the source application.
 | `src/LocalCloud.Desktop/Features/Exports/TableExport.cs` | `UI/TableExport.cs` | MIT |
 | `src/LocalCloud.Desktop/Features/Changelog/ChangelogModel.cs` | `UI/ChangelogModel.cs` | MIT |
 | `src/LocalCloud.Desktop/Features/Updates/UpdateFeed.cs` | `UI/UpdateFeed.cs` | MIT |
+
+## Account-level features (features B)
+
+Copied from `material-docker-image` (same owner, MIT), commit `b0261decf091e8640b84d976de71b553372f0791`, with namespaces renamed
+and small adaptations (data folder lookup, localisation keys, an own identity constant). Everything else under `Features/` and
+`Pages/` for these features was written for this project.
+
+| File | Source file |
+| --- | --- |
+| `Features/Locks/Credentials.cs` | `UI/SettingsSafety.Credentials.cs` |
+| `Features/Locks/LockStore.cs`, `LockPolicies.cs`, `LockLadderKey.cs`, `PinKeypad.cs` | `UI/SettingsSafety.LockStore.cs`, `.LockPolicies.cs`, `.LockLadder.cs`, `.PinKeypad.cs` |
+| `Features/Locks/WindowsHello.cs` | `Services/WindowsHello.cs` |
+| `Features/SchoolMode/SchoolMode.cs`, `SchoolPasskey.cs` | `UI/SchoolMode.cs`, `UI/SchoolPasskey.cs` |
+| `Features/UnlockLadder/UnlockLadderGames.cs` | `UI/UnlockLadderGames.cs` |
+| `Features/SupportDesk/SupportTickets.cs` | `UI/SettingsSafety.SupportTickets.cs` |
+| `Features/Authenticator/Totp.cs`, `AuthenticatorAccounts.cs` | `UI/SettingsSafety.Totp.cs`, `UI/SettingsSafety.AuthenticatorAccounts.cs` (backup format name changed) |
+| `Features/QrPairing/Qr.cs`, `CameraQrScan.cs`, `OtpQrImport.cs` | `UI/SettingsSafety.Qr.cs`, `UI/CameraQrScan.cs`, `UI/OtpQrImport.cs` |
+| `Features/Schedules/ScheduleRules.cs`, `ScheduleSources.cs` | `UI/SettingsSafety.Schedule.cs`, `UI/SettingsSafety.ScheduleSources.cs` |
+| `Features/DimSum/DimSumRules.cs` | `UI/DimSumSurprise.cs` |
+| `Features/Sounds/ActionSounds.cs` (the `WavScaler` class) | `UI/SettingsSafety.Wav.cs` |
+
+New NuGet references for these features: LibGit2Sharp 0.32.0 (MIT) for version history, ZXing.Net 0.16.10 (Apache 2.0) to read QR pictures.
+QRCoder and Otp.NET were evaluated and not used.

@@ -93,10 +93,10 @@ public sealed partial class MainWindow : Window
         ApplySettings(first: true);
         PreviewKeyDown += OnKey;
         PreviewDragOver += (_, e) => { e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; };
-        Drop += (_, e) => { if (e.Data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files) HandleWording(ReadSmall(files[0])); };
+        Drop += (_, e) => { if (e.Data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files) OnDropFile(files[0]); };
         SizeChanged += (_, _) => { var compact = LogicalWidth < 1100; if (compact != _compactRail) { _compactRail = compact; BuildTitle(); BuildRail(); } };
         settings.Changed += key => { if (_ready && !key.StartsWith("workspace") && !key.StartsWith("onboarding") && !key.StartsWith("engine") && key != "onboarded" && key != "wording.loaded") Dispatcher.BeginInvoke(() => ApplySettings()); };
-        Loc.Changed += () => Dispatcher.BeginInvoke(() => RebuildAll());
+        Loc.Changed += () => Dispatcher.BeginInvoke(() => { RebuildAll(); PushDockTheme(); });
         _engine.Changed += () => Dispatcher.BeginInvoke(() => { BuildTitle(); BuildFavourites(); BuildStatus(); foreach (var (p, _) in _instances.Values) p.Refresh(); });
         Loaded += (_, _) => { _compactRail = LogicalWidth < 1100; BuildTitle(); BuildRail(); if (!_probe) _engine.Begin(); OpenInitialTabs(); _ready = true; };
         Closed += (_, _) => _engine.Dispose();
@@ -104,6 +104,14 @@ public sealed partial class MainWindow : Window
 
     /// <summary>The width layout decisions use: the content's own width, which a display scale or a probe transform does not change.</summary>
     private double LogicalWidth => (Content as FrameworkElement)?.ActualWidth is > 0 and var w ? w : ActualWidth;
+
+    /// <summary>The route a file dropped on the window takes: size check, validation, application, sound and celebration.</summary>
+    private void OnDropFile(string path) => HandleWording(ReadSmall(path));
+
+    internal void ProbeDropFile(string path) => OnDropFile(path);
+    internal void ProbeClearWording() => ClearWording();
+    /// <summary>Celebrations started, counted even when a probe skips the drawing.</summary>
+    internal static int Celebrations { get; private set; }
 
     private static byte[]? ReadSmall(string path)
     {
@@ -118,6 +126,7 @@ public sealed partial class MainWindow : Window
         AppLanguage lang = _settings.GetString("lang", "en") switch { "yue" => AppLanguage.Cantonese, "both" => AppLanguage.Both, _ => AppLanguage.English };
         Motion.UserReduced = _settings.GetBool("motion.reduced", false);
         Motion.Master = _settings.GetBool("motion.master", true);
+        Motion.Load(_settings);
         Motion.Speed = _settings.GetDouble("motion.speed", 1);
         Wording.Suspended = _settings.GetBool("school", false);
         Tokens.Apply(Application.Current.Resources, _settings.GetString("theme", "light"), _settings.GetString("accent", Tokens.DefaultAccent), _settings.GetBool("contrast", false));
@@ -129,6 +138,8 @@ public sealed partial class MainWindow : Window
     private void PushDockTheme()
     {
         if (_workspace is not DockWorkspace d) return;
+        // The close button of every tab is drawn by the web layer, so its words are sent from here in the current language and wording.
+        d.Dock.SetLabels(new Dictionary<string, string> { ["close"] = Loc.T("tabs.close", "{0}") });
         string Hex(string key) { var c = (Color)Application.Current.Resources[key + "Color"]; return $"#{c.R:X2}{c.G:X2}{c.B:X2}"; }
         d.Dock.SetTheme(new Dictionary<string, string> { ["surface"] = Hex("Bg"), ["tab"] = Hex("S0"), ["tab-active"] = Hex("S2"), ["on"] = Hex("Tx"), ["on-muted"] = Hex("Dim"), ["outline"] = Hex("Ln"), ["accent"] = Hex("Accent") });
     }
@@ -341,7 +352,7 @@ public sealed partial class MainWindow : Window
     {
         _inspected = content;
         BuildInspector();
-        if (content is not null && !_inspectorOpen) ToggleInspector();
+        if (content is not null && !_inspectorOpen) { ToggleInspector(); if (_inspectorHost.Child is FrameworkElement inner) Motion.Enter(inner, "sheet", 0, horizontal: true); }
     }
 
     // ---- keyboard -------------------------------------------------------------------------------------------
@@ -527,6 +538,7 @@ public sealed partial class MainWindow : Window
 
     public void Celebrate()
     {
+        Celebrations++;
         if (Motion.Reduced || _probe) return;
         var canvas = new Canvas { IsHitTestVisible = false };
         System.Windows.Controls.Panel.SetZIndex(canvas, 70);
