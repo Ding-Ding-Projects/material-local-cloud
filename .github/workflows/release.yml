@@ -1,0 +1,177 @@
+name: Windows build and release
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+permissions:
+  contents: write
+# Two pushes to one branch never race: the running build finishes and only the newest waiting run follows it.
+# Task branches cancel superseded runs (they never publish); main never cancels a running build so a release cannot be cut in half.
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_name != 'main' }}
+jobs:
+  release:
+    runs-on: windows-2025
+    env:
+      GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.ORG_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detect the desktop app
+        id: detect
+        shell: pwsh
+        run: |
+          # Until the desktop app is part of the source there is nothing installable to publish.
+          if (Test-Path src/LocalCloud.Desktop/LocalCloud.Desktop.csproj) {
+            "desktop=true" >> $env:GITHUB_OUTPUT
+          } else {
+            "desktop=false" >> $env:GITHUB_OUTPUT
+            Write-Host "::notice::src/LocalCloud.Desktop is not in this source yet, so no installer or release was produced."
+          }
+      - name: Record run identity
+        if: steps.detect.outputs.desktop == 'true'
+        shell: pwsh
+        run: |
+          $version = "0.$env:GITHUB_RUN_NUMBER.$env:GITHUB_RUN_ATTEMPT"
+          "BUILD_VERSION=$version" >> $env:GITHUB_ENV
+          "RELEASE_TAG=v$version" >> $env:GITHUB_ENV
+      - uses: actions/setup-node@v4
+        if: steps.detect.outputs.desktop == 'true'
+        with:
+          node-version: '22'
+      - name: Build genuine unsigned Squirrel installer
+        if: steps.detect.outputs.desktop == 'true'
+        shell: cmd
+        run: build-installer.bat /s -Version %BUILD_VERSION%
+      - name: Build the offline documentation and the phone-size PDF
+        if: steps.detect.outputs.desktop == 'true'
+        shell: pwsh
+        run: ./build/package-docs.ps1
+      - name: Build the portable companions
+        if: steps.detect.outputs.desktop == 'true'
+        shell: pwsh
+        run: ./build/publish-companions.ps1 -Version $env:BUILD_VERSION
+      - name: Count source lines
+        if: steps.detect.outputs.desktop == 'true'
+        shell: pwsh
+        run: node scripts/line-counts.mjs out/receipts/line-counts.json
+      - name: Note that task branches never publish
+        if: steps.detect.outputs.desktop == 'true' && github.ref_name != 'main'
+        shell: pwsh
+        run: Write-Host "::notice::Built $env:GITHUB_SHA on a task branch. Only main publishes a release, so none was created."
+      - name: Publish unique normal release
+        if: steps.detect.outputs.desktop == 'true' && github.ref_name == 'main'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $head = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $head -ne $env:GITHUB_SHA) { throw 'Checkout does not match the workflow source SHA.' }
+          git fetch origin main
+          if ($LASTEXITCODE -ne 0) { throw 'Main lineage could not be fetched.' }
+          $isMain = $env:GITHUB_REF_NAME -eq 'main'
+          if ($isMain) {
+            git merge-base --is-ancestor origin/main $env:GITHUB_SHA
+            if ($LASTEXITCODE -ne 0) {
+              # A newer commit reached main while this run was building: its own run releases it, so this one stops cleanly.
+              git merge-base --is-ancestor $env:GITHUB_SHA origin/main
+              if ($LASTEXITCODE -eq 0) { Write-Host "::notice::Superseded by a newer main commit; no release published for $env:GITHUB_SHA."; exit 0 }
+              throw 'Release source is outside the current main lineage.'
+            }
+          }
+          foreach ($receiptName in 'build', 'package', 'companions', 'docs') {
+            $receipt = Get-Content "out/receipts/$receiptName.json" -Raw | ConvertFrom-Json
+            if ($receipt.source -ne $env:GITHUB_SHA) { throw "The $receiptName receipt does not bind to the workflow source." }
+          }
+          $lines = Get-Content out/receipts/line-counts.json -Raw | ConvertFrom-Json
+          $completed = [DateTime]::UtcNow
+          $run = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or -not $run.run_started_at) { throw 'Workflow start timestamp unavailable.' }
+          $started = [DateTime]::Parse($run.run_started_at).ToUniversalTime()
+          $duration = ($completed - $started).ToString('hh\:mm\:ss')
+          $notes = @"
+          Source: $env:GITHUB_SHA
+          Version: $env:BUILD_VERSION
+          Target: Windows x64, self-contained .NET 10.
+          Also attached: MaterialLocalCloudBuild.exe, a portable build tool that carries the complete source and runs the repository's build.bat and build-installer.bat.
+          Also attached: MaterialLocalCloudDocs.exe, a portable offline documentation reader with every article.
+          Also attached: MaterialLocalCloudDocs.pdf, the documentation as a phone-size PDF with a tappable table of contents.
+
+          Steps skipped or failed in this run: none. A release is created only after every build step has succeeded.
+          Source lines in this build: $($lines.total) across $($lines.files) files.
+
+          The genuine Squirrel.Windows installer is unsigned and may trigger an unknown-publisher or SmartScreen warning.
+          This workflow builds and packages only. It runs no tests or lint; a published release does not imply those checks passed.
+          Material Local Cloud is in development. Its documentation shows which operations are built, partial or unbuilt.
+          Not affiliated with Amazon Web Services.
+
+          Workflow started: $($started.ToString('o'))
+          Workflow completed: $($completed.ToString('o'))
+          Workflow duration: $duration
+          "@
+          $notes | Set-Content out/release-notes.md
+          # Task branches and slower parallel runs never take the Latest badge from main.
+          gh release create $env:RELEASE_TAG --target $env:GITHUB_SHA --title "Material Local Cloud $env:BUILD_VERSION" --notes-file out/release-notes.md --latest=false out/releases/*
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($isMain) {
+            git fetch origin main
+            $mainTip = (git rev-parse origin/main).Trim()
+            if ($mainTip -eq $env:GITHUB_SHA) {
+              gh release edit $env:RELEASE_TAG --latest
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+          }
+          $published = [DateTime]::UtcNow
+          $finalDuration = ($published - $started).ToString('hh\:mm\:ss')
+          $notes = $notes.Replace($completed.ToString('o'), $published.ToString('o')).Replace("Workflow duration: $duration", "Workflow duration: $finalDuration")
+          $notes | Set-Content out/release-notes.md
+          gh release edit $env:RELEASE_TAG --notes-file out/release-notes.md
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $release = gh release view $env:RELEASE_TAG --json isDraft,isPrerelease,tagName,targetCommitish,assets,url | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $release.isDraft -or $release.isPrerelease) { throw 'Normal release readback failed.' }
+          if ($release.tagName -ne $env:RELEASE_TAG) { throw 'Release tag readback mismatch.' }
+          $tag = gh api "repos/$env:GITHUB_REPOSITORY/git/ref/tags/$env:RELEASE_TAG" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'Published tag ref readback failed.' }
+          $object = $tag.object
+          for ($depth = 0; $object.type -eq 'tag' -and $depth -lt 4; $depth++) {
+            $annotated = gh api "repos/$env:GITHUB_REPOSITORY/git/tags/$($object.sha)" | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0) { throw 'Annotated tag resolution failed.' }
+            $object = $annotated.object
+          }
+          if ($object.type -ne 'commit' -or $object.sha -ne $env:GITHUB_SHA) { throw 'Published tag does not resolve to the exact workflow source SHA.' }
+          foreach ($name in @('Setup.exe', 'RELEASES', "MaterialLocalCloud-$env:BUILD_VERSION-full.nupkg", 'build.json', 'package.json', 'MaterialLocalCloudBuild.exe', 'MaterialLocalCloudDocs.exe', 'MaterialLocalCloudDocs.pdf', 'companions.json', 'docs.json')) {
+            if ($name -notin $release.assets.name) { throw "Release asset missing: $name" }
+          }
+          $release | ConvertTo-Json -Depth 8 | Set-Content out/receipts/release.json
+      - name: Remove a half-published release
+        if: ${{ failure() && github.ref_name == 'main' && env.RELEASE_TAG != '' }}
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          # A release that exists without its verified readback receipt is incomplete: remove it and its tag so none is left half done.
+          if (-not (Test-Path out/receipts/release.json)) {
+            gh release view $env:RELEASE_TAG --json tagName 2>$null | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+              gh release delete $env:RELEASE_TAG --cleanup-tag --yes
+              Write-Host "::warning::Removed the incomplete release $env:RELEASE_TAG; the run failed before its readback passed."
+            }
+          }
+      - name: Collect safe build evidence
+        if: ${{ always() }}
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out/receipts | Out-Null
+          @{runId=$env:GITHUB_RUN_ID; source=$env:GITHUB_SHA; jobStatus='${{ job.status }}'; desktopPresent='${{ steps.detect.outputs.desktop }}'; runnerOS=$env:RUNNER_OS; runnerArch=$env:RUNNER_ARCH} | ConvertTo-Json | Set-Content out/receipts/workflow.json
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        continue-on-error: true
+        with:
+          name: windows-delivery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            out/releases/*
+            out/receipts/*
+            out/logs/*
+          if-no-files-found: warn
+          retention-days: 14

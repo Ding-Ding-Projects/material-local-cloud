@@ -1,0 +1,385 @@
+{
+  "info": {
+    "name": "Material Local Cloud, DynamoDB",
+    "description": "Example DynamoDB requests for the local endpoint. Which operations the engine implements is listed in docs/parity.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "endpoint",
+      "value": "",
+      "description": "Local endpoint printed by mlc env, for example http://127.0.0.1:port"
+    },
+    {
+      "key": "region",
+      "value": "",
+      "description": "Region from mlc env"
+    },
+    {
+      "key": "accessKeyId",
+      "value": "",
+      "description": "Dummy access key id from mlc env"
+    },
+    {
+      "key": "secretAccessKey",
+      "value": "",
+      "description": "Dummy secret from mlc env; never save a real secret here"
+    }
+  ],
+  "item": [
+    {
+      "name": "CreateTable",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "dynamodb",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-amz-json-1.0"
+          },
+          {
+            "key": "X-Amz-Target",
+            "value": "DynamoDB_20120810.CreateTable"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"TableName\": \"items\",\n  \"KeySchema\": [\n    {\n      \"AttributeName\": \"id\",\n      \"KeyType\": \"HASH\"\n    }\n  ],\n  \"AttributeDefinitions\": [\n    {\n      \"AttributeName\": \"id\",\n      \"AttributeType\": \"S\"\n    }\n  ],\n  \"BillingMode\": \"PAY_PER_REQUEST\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "ListTables",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "dynamodb",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-amz-json-1.0"
+          },
+          {
+            "key": "X-Amz-Target",
+            "value": "DynamoDB_20120810.ListTables"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PutItem",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "dynamodb",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-amz-json-1.0"
+          },
+          {
+            "key": "X-Amz-Target",
+            "value": "DynamoDB_20120810.PutItem"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"TableName\": \"items\",\n  \"Item\": {\n    \"id\": {\n      \"S\": \"1\"\n    },\n    \"name\": {\n      \"S\": \"first\"\n    }\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GetItem",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "dynamodb",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-amz-json-1.0"
+          },
+          {
+            "key": "X-Amz-Target",
+            "value": "DynamoDB_20120810.GetItem"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"TableName\": \"items\",\n  \"Key\": {\n    \"id\": {\n      \"S\": \"1\"\n    }\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Scan",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "dynamodb",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-amz-json-1.0"
+          },
+          {
+            "key": "X-Amz-Target",
+            "value": "DynamoDB_20120810.Scan"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"TableName\": \"items\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "DeleteTable",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "dynamodb",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-amz-json-1.0"
+          },
+          {
+            "key": "X-Amz-Target",
+            "value": "DynamoDB_20120810.DeleteTable"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"TableName\": \"items\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

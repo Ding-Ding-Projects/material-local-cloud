@@ -1,17 +1,17 @@
 # Handoff
 
-## On main (2026-11-30, afternoon)
-- Engine: IAM, STS, S3, SQS, DynamoDB, KMS, CloudWatch Logs.
-- Desktop: console shell, two-key confirmation, feature seam, close and crash guard, 34 product tools.
-- Checks: 564 engine tests pass, 2 skipped; desktop and feature checks pass; 17 guard process tests pass.
-- Known defects in the merged app: 186 layout findings (unstyled drop-down lists, swatch contrast), the guard file is
-  not copied beside a plain build, duplicate menu entry, plain feature pages, Home not yet to its design.
-- A data folder written before the S3 encryption change is not compatible.
+## On main (2026-11-30, evening)
+- Engine: IAM, STS, S3, SQS, SNS, DynamoDB, KMS, Secrets Manager, Parameter Store, CloudWatch, EventBridge. 964 tests pass, 2 skipped.
+- Desktop: console shell, a page for every built service, two-key confirmation, close and crash guard, product tools.
+- Delivery: build entrypoints, Squirrel installer, companions, documentation site, phone PDF and workflows.
+
+## Not proved
+Installation, update and uninstall on a real profile; sign-out handling; the live window and guard screens by eye;
+AWS CLI, JavaScript and Python clients; an independent review of signing, policy evaluation and expressions.
 
 ## On branches
-desktop (fixes in progress), pages (service pages), features-b, delivery (installer built, held), messaging (SNS empty),
-security (Secrets Manager and Parameter Store not written), observe (metrics and EventBridge not written), lambda and
-cloudformation (do not compile), ec2 (model), machines (drivers, no real machine proof).
+desktop (finishing defects), lambda, cloudformation (both in progress), ec2 (model), machines (drivers, no real machine proof).
+Machines will be stored in a folder on the D drive and need at least 8 GB of free memory.
 
 ## Next
-Fix the merged-app defects, merge the remaining pages and features, then the installer and first release.
+Merge desktop, lambda and cloudformation after their checks, then reviews, machines and EC2.

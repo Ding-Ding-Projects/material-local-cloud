@@ -7,3 +7,5 @@ out/
 *.suo
 .vs/
 node_modules/
+_site/
+docs/changelog.json

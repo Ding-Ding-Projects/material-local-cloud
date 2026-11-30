@@ -1,0 +1,356 @@
+{
+  "info": {
+    "name": "Material Local Cloud, IAM",
+    "description": "Example IAM requests for the local endpoint. Which operations the engine implements is listed in docs/parity.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "endpoint",
+      "value": "",
+      "description": "Local endpoint printed by mlc env, for example http://127.0.0.1:port"
+    },
+    {
+      "key": "region",
+      "value": "",
+      "description": "Region from mlc env"
+    },
+    {
+      "key": "accessKeyId",
+      "value": "",
+      "description": "Dummy access key id from mlc env"
+    },
+    {
+      "key": "secretAccessKey",
+      "value": "",
+      "description": "Dummy secret from mlc env; never save a real secret here"
+    }
+  ],
+  "item": [
+    {
+      "name": "CreateUser",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "iam",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "Action",
+              "value": "CreateUser",
+              "type": "text"
+            },
+            {
+              "key": "Version",
+              "value": "2010-05-08",
+              "type": "text"
+            },
+            {
+              "key": "UserName",
+              "value": "alice",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ListUsers",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "iam",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "Action",
+              "value": "ListUsers",
+              "type": "text"
+            },
+            {
+              "key": "Version",
+              "value": "2010-05-08",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "CreateRole",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "iam",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "Action",
+              "value": "CreateRole",
+              "type": "text"
+            },
+            {
+              "key": "Version",
+              "value": "2010-05-08",
+              "type": "text"
+            },
+            {
+              "key": "RoleName",
+              "value": "app",
+              "type": "text"
+            },
+            {
+              "key": "AssumeRolePolicyDocument",
+              "value": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"*\"},\"Action\":\"sts:AssumeRole\"}]}",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ListRoles",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "iam",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "Action",
+              "value": "ListRoles",
+              "type": "text"
+            },
+            {
+              "key": "Version",
+              "value": "2010-05-08",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "CreateAccessKey",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "iam",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "Action",
+              "value": "CreateAccessKey",
+              "type": "text"
+            },
+            {
+              "key": "Version",
+              "value": "2010-05-08",
+              "type": "text"
+            },
+            {
+              "key": "UserName",
+              "value": "alice",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

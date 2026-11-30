@@ -1,0 +1,34 @@
+name: Publication language check
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare the protected rule data
+        env:
+          PUBLICATION_LANGUAGE_DATA: ${{ secrets.PUBLICATION_LANGUAGE_DATA }}
+        run: |
+          set -e
+          if [ -z "$PUBLICATION_LANGUAGE_DATA" ]; then
+            echo "::error::The publication language rule data is not configured. The check cannot run and fails closed."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/scan-home"
+          node scripts/publication-language-data.mjs "$RUNNER_TEMP/scan-home"
+      - name: Scan every tracked file
+        run: |
+          HOME="$RUNNER_TEMP/scan-home" node scripts/scan-public.mjs
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            echo "::error::The publication language check did not pass (exit $status). See the file names above."
+            exit 1
+          fi
