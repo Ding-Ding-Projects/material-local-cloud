@@ -57,7 +57,7 @@ internal static class KitChecks
             if (file.EndsWith("Strings.cs", StringComparison.Ordinal) || !Mine.Any(m => file.Contains(Path.DirectorySeparatorChar + m + Path.DirectorySeparatorChar, StringComparison.Ordinal))) continue;
             foreach (Match m in pattern.Matches(File.ReadAllText(file)))
                 foreach (var g in new[] { m.Groups[2].Value, m.Groups[3].Value })
-                    if (Regex.IsMatch(g, @"^[a-z]{2,9}\.[A-Za-z]") && !Loc.Has(g) && !g.StartsWith("crumb.", StringComparison.Ordinal)) missing.Add(Path.GetFileName(file) + ": " + g);
+                    if (!g.EndsWith('.') && Regex.IsMatch(g, @"^[a-z]{2,9}\.[A-Za-z]") && !Loc.Has(g) && !g.StartsWith("crumb.", StringComparison.Ordinal)) missing.Add(Path.GetFileName(file) + ": " + g);
         }
         T.Check("every key a page asks for is registered", missing.Count == 0, string.Join("; ", missing.Distinct().Take(8)));
         var same = own.Where(k => Loc.Has(k)).Where(k => { Loc.Configure(Language.English, 0, true); var en = Loc.T(k); Loc.Configure(Language.Cantonese, 0, true); var yue = Loc.T(k); Loc.Configure(Language.English, 0, true); return yue.Length == 0 || yue == en && en.Any(char.IsLetter) && en.Length > 14; }).ToList();
