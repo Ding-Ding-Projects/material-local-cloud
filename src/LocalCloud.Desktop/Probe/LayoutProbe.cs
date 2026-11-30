@@ -20,8 +20,6 @@ namespace LocalCloud.Desktop.Probe;
 /// </summary>
 internal static class LayoutProbe
 {
-    private sealed record Finding(string Kind, string Where, string Detail);
-
     public static int Run(Application app, Settings settings, string folder, string? wordingFile)
     {
         Directory.CreateDirectory(folder);
@@ -45,6 +43,7 @@ internal static class LayoutProbe
             window.Width = w; window.Height = h; window.WindowState = WindowState.Normal;
             settings.Set("lang", lang); settings.Set("theme", theme);
             window.ApplySettings(); Pump();
+            Detectors.DuplicateLabels(window, $"nav/{lang}", findings);
             foreach (var id in pages)
             {
                 window.OpenPage(id); Settle();
@@ -188,6 +187,10 @@ internal static class LayoutProbe
         foreach (var e in Descendants<FrameworkElement>(window))
             if (IsShown(e) && e.Opacity is > 0 and < 0.99 && e.IsEnabled && e is not System.Windows.Shapes.Shape && e.RenderTransform is TranslateTransform)
                 findings.Add(new("faded-after-entry", where, $"{e.GetType().Name} opacity {e.Opacity:0.00}"));
+        Detectors.Overlaps(window, where, findings);
+        Detectors.ChromeCut(window, where, findings);
+        Detectors.Contrast(window, where, findings);
+        Detectors.CutControls(window, where, findings);
         foreach (var tb in Descendants<TextBlock>(window))
         {
             if (!IsShown(tb) || string.IsNullOrWhiteSpace(tb.Text)) continue;

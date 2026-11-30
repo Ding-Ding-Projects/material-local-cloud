@@ -268,7 +268,8 @@ public sealed class ResourceTable<T> : Border
         for (var p = first; p <= last; p++)
         {
             var index = p;
-            var b = new ToggleButton { Content = (p + 1).ToString(CultureInfo.InvariantCulture), IsChecked = p == _page, Style = (Style)Application.Current.FindResource("Row"), MinWidth = 32, MinHeight = 32, Padding = new Thickness(4, 0, 4, 0), HorizontalContentAlignment = HorizontalAlignment.Center, Margin = new Thickness(2, 0, 2, 0) };
+            var digit = Ui.Text((p + 1).ToString(CultureInfo.InvariantCulture), Tokens.Type.Body, "Tx", wrap: false); digit.HorizontalAlignment = HorizontalAlignment.Center; digit.Tag = "literal";
+            var b = new ToggleButton { Content = digit, IsChecked = p == _page, Style = (Style)Application.Current.FindResource("Row"), MinWidth = 36, Width = 36, Height = 32, MinHeight = 32, Padding = new Thickness(2, 0, 2, 0), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 2, 0) };
             AutomationProperties.SetName(b, Loc.T("tbl.page", p + 1));
             b.Click += (_, _) => { _page = index; Render(); };
             row.Children.Add(b);

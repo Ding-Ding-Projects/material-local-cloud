@@ -1,3 +1,4 @@
+using LocalCloud.Desktop.Features;
 using LocalCloud.Desktop.Services;
 
 // Plain checks for the desktop rules that have no drawing in them. Exit code 1 when any check fails.
@@ -58,6 +59,18 @@ void Check(string name, bool ok) { Console.WriteLine((ok ? "PASS " : "FAIL ") + 
     Wording.Clear(null); Check("clear restores original wording", Wording.Apply("bucket") == "bucket");
     var refused = Wording.Load(File("not json"), null);
     Check("refused file keeps nothing loaded", !refused.Ok && !Wording.Loaded);
+}
+
+// Feature seam.
+{
+    Check("shortcut Ctrl+Shift+L parses", Shortcut.TryParse("Ctrl+Shift+L", out var sc) && sc.Key == System.Windows.Input.Key.L && sc.Modifiers == (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift));
+    Check("shortcut F5 parses", Shortcut.TryParse("F5", out var f5) && f5.Key == System.Windows.Input.Key.F5 && f5.Modifiers == System.Windows.Input.ModifierKeys.None);
+    Check("shortcut with no key is refused", !Shortcut.TryParse("Ctrl+", out _));
+    Check("shortcut with an unknown key is refused", !Shortcut.TryParse("Ctrl+Banana", out _));
+    var types = FeatureHost.Discover();
+    var ids = types.Select(t => ((FeatureAttribute)Attribute.GetCustomAttribute(t, typeof(FeatureAttribute))!).Id).ToList();
+    Check("feature ids are unique", ids.Distinct(StringComparer.Ordinal).Count() == ids.Count);
+    Check("every discovered feature implements IFeature", types.All(t => typeof(IFeature).IsAssignableFrom(t)));
 }
 
 Console.WriteLine(failures == 0 ? "all checks passed" : failures + " checks failed");

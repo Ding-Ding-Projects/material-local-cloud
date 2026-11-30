@@ -83,11 +83,25 @@ public sealed class PlainWorkspace : IWorkspace
     {
         _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _root.RowDefinitions.Add(new RowDefinition());
-        var scroller = new ScrollViewer { Content = _strip, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, Padding = new Thickness(8, 6, 8, 2) };
+        var scroller = new ScrollViewer { Content = _strip, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, Padding = new Thickness(8, 6, 8, 2) };
         Ui.Paint(scroller, Control.BackgroundProperty, "S0");
-        _root.Children.Add(scroller);
+        AutomationProperties.SetAutomationId(scroller, "chrome.tabs");
+        var header = new Grid(); Grid.SetRow(header, 0);
+        header.ColumnDefinitions.Add(new ColumnDefinition()); header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        header.Children.Add(scroller);
+        Button? more = null; more = LocalCloud.Desktop.Theme.Ui.IconButton(0xe5d3, LocalCloud.Desktop.Services.Loc.T("tabs.overflow"), () => ShowAllTabs(more!));
+        Grid.SetColumn(more, 1); more.Margin = new Thickness(0, 4, 8, 0); header.Children.Add(more);
+        LocalCloud.Desktop.Theme.Ui.Paint(header, Panel.BackgroundProperty, "S0");
+        _root.Children.Add(header);
         Grid.SetRow(_content, 1);
         _root.Children.Add(_content);
+    }
+
+    private void ShowAllTabs(Button anchor)
+    {
+        var menu = new MenuPanel();
+        foreach (var (key, v) in _tabs) { var id = key; var title = v.Tab.Tag is TextBlock b ? b.Text : id; menu.Item(title, null, () => Activate(id), selected: id == ActiveId); }
+        Popups.Show(anchor, menu, 280, System.Windows.Controls.Primitives.PlacementMode.Bottom);
     }
 
     public FrameworkElement View => _root;
@@ -126,6 +140,7 @@ public sealed class PlainWorkspace : IWorkspace
         if (!_tabs.TryGetValue(id, out var t)) return;
         foreach (var (key, v) in _tabs) v.Tab.IsChecked = key == id;
         ActiveId = id;
+        t.Tab.BringIntoView();
         _content.Child = t.Content;
         ActiveChanged?.Invoke(id);
     }

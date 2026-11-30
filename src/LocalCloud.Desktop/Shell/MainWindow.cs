@@ -11,6 +11,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shell;
 using System.Windows.Shapes;
+using LocalCloud.Desktop.Features;
 using LocalCloud.Desktop.Pages;
 using LocalCloud.Desktop.Services;
 using LocalCloud.Desktop.Theme;
@@ -28,6 +29,7 @@ public sealed partial class MainWindow : Window
     private readonly IReadOnlyList<PageInfo> _pages;
     private readonly Dictionary<string, (PageBase Page, Border Holder)> _instances = new();
     private readonly PageContext _context;
+    private readonly FeatureHost _features = new();
     private readonly List<(DateTime At, string Kind, string Text)> _notifications = new();
     private readonly Grid _overlay = new() { Visibility = Visibility.Collapsed };
     private readonly StackPanel _toasts = new() { VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 20, 44) };
@@ -45,6 +47,7 @@ public sealed partial class MainWindow : Window
 
     public IWorkspace Workspace => _workspace;
     public IReadOnlyList<PageInfo> Pages => _pages;
+    public FeatureHost Features => _features;
     public EngineHost Engine => _engine;
     public string ActivePageId => _workspace.ActiveId ?? "";
 
@@ -65,6 +68,8 @@ public sealed partial class MainWindow : Window
             HideDialogAction = () => HideOverlay(true),
         };
         foreach (var info in _pages) Loc.Register(PageRegistry.Create(info, _context).Strings);
+        _features.ShellChanged = () => Dispatcher.BeginInvoke(() => { BuildTitle(); BuildStatus(); });
+        _features.Start(_context, Notify, OpenPage, Inspect);
 
         var asm = Assembly.GetExecutingAssembly();
         _version = asm.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "0.0.0";
@@ -273,20 +278,22 @@ public sealed partial class MainWindow : Window
         var root = new Grid();
         var body = new Grid();
         body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(44) });
-        body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(34) });
+        body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto, MinHeight = 34 });
         body.RowDefinitions.Add(new RowDefinition());
-        body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(28) });
+        body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto, MinHeight = 28 });
         var middle = new Grid();
         middle.ColumnDefinitions.Add(_railColumn);
         middle.ColumnDefinitions.Add(new ColumnDefinition());
         middle.ColumnDefinitions.Add(_inspectorColumn);
         Grid.SetColumn(_workspaceHost, 1); Grid.SetColumn(_inspectorHost, 2);
         middle.Children.Add(_railHost); middle.Children.Add(_workspaceHost); middle.Children.Add(_inspectorHost);
+        AutomationProperties.SetAutomationId(_titleHost, "chrome.title"); AutomationProperties.SetAutomationId(_favHost, "chrome.favourites"); AutomationProperties.SetAutomationId(_statusHost, "chrome.status");
         Ui.Paint(_railHost, Border.BackgroundProperty, "S1");
         Ui.Paint(_favHost, Border.BackgroundProperty, "S1");
         Ui.Paint(_railHost, Border.BorderBrushProperty, "Ln"); _railHost.BorderThickness = new Thickness(0, 0, 1, 0);
         Ui.Paint(_favHost, Border.BorderBrushProperty, "Ln"); _favHost.BorderThickness = new Thickness(0, 0, 0, 1);
         Ui.Paint(_inspectorHost, Border.BackgroundProperty, "S1");
+        _inspectorHost.ClipToBounds = true; _inspectorHost.Visibility = Visibility.Collapsed;
         Grid.SetRow(_favHost, 1); Grid.SetRow(middle, 2); Grid.SetRow(_statusHost, 3);
         Ui.Paint(_titleHost, Border.BackgroundProperty, "Gb");
         Ui.Paint(_statusHost, Border.BackgroundProperty, "S0");
@@ -324,6 +331,7 @@ public sealed partial class MainWindow : Window
     {
         _inspectorOpen = !_inspectorOpen;
         _inspectorColumn.Width = new GridLength(_inspectorOpen ? 320 : 0);
+        _inspectorHost.Visibility = _inspectorOpen ? Visibility.Visible : Visibility.Collapsed;
     }
 
     public void Inspect(FrameworkElement? content)
@@ -339,6 +347,7 @@ public sealed partial class MainWindow : Window
     {
         var ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
         var shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
+        if (_features.TryRunShortcut(e.Key == Key.System ? e.SystemKey : e.Key, Keyboard.Modifiers)) { e.Handled = true; return; }
         if (ctrl && (e.Key == Key.K || shift && e.Key == Key.F)) { ShowPalette(); e.Handled = true; }
         else if ((Keyboard.Modifiers & ModifierKeys.Alt) != 0 && e.SystemKey == Key.S) { ShowPalette(); e.Handled = true; }
         else if (ctrl && e.Key == Key.T) { ShowCatalog(); e.Handled = true; }
@@ -415,6 +424,7 @@ public sealed partial class MainWindow : Window
         list.Add(new("catalog", Loc.T("palette.catalog"), null, 0xe145, ShowCatalog));
         list.Add(new("openall", Loc.T("tabs.openAll"), null, 0xe145, OpenEveryTab));
         list.Add(new("layout", Loc.T("palette.layout"), null, 0xe9b0, ResetLayout));
+        foreach (var f in _features.Commands()) list.Add(new(f.Id, f.Title, f.Shortcut ?? f.Detail, f.Icon, f.Run));
         return list;
     }
 

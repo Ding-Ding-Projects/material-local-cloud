@@ -11,7 +11,7 @@ internal static class OnboardingStrings
 {
     public static IReadOnlyDictionary<string, Str> All { get; } = new Dictionary<string, Str>
     {
-        ["ob.title"] = new("Set up", "設定"),
+        ["ob.title"] = new("Set up", "首次設定"),
         ["ob.help"] = new("Five short steps. Your progress is saved, so you can leave and come back.", "五個簡短步驟。進度會自動儲存,可以隨時離開再回來。"),
         ["ob.step"] = new("Step {0} of {1}", "第 {0} 步,共 {1} 步"),
         ["ob.s0"] = new("Welcome", "歡迎"), ["ob.s1"] = new("Data folder", "資料夾"), ["ob.s2"] = new("Port and access", "連接埠與存取"),
