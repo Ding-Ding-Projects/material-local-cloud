@@ -92,10 +92,11 @@ public static class Motion
         if (Reduced || !k.On) { element.Opacity = 1; return; }
         Played.Add(kind);
         var group = new TransformGroup();
-        var translate = new TranslateTransform(horizontal ? k.Distance : 0, horizontal ? 0 : k.Distance);
+        // The base value is where the element rests; the animations carry it from the start offset and a stopped animation falls back to this value.
+        var translate = new TranslateTransform(0, 0);
         group.Children.Add(translate);
         ScaleTransform? scale = null;
-        if (k.Scale != 1) { scale = new ScaleTransform(k.Scale, k.Scale); group.Children.Add(scale); element.RenderTransformOrigin = new Point(0.5, 0.5); }
+        if (k.Scale != 1) { scale = new ScaleTransform(1, 1); group.Children.Add(scale); element.RenderTransformOrigin = new Point(0.5, 0.5); }
         element.RenderTransform = group;
         element.Opacity = 0;
         var begin = Begin(k, index);

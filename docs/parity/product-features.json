@@ -135,9 +135,9 @@
   {
     "id": "color-picker",
     "name": "Color picker",
-    "state": "unbuilt",
-    "gap": "Not built in the desktop app yet.",
-    "check": ""
+    "state": "partial",
+    "gap": "Sliders and text input, nine notations, contrast, palettes, saved colours built and tested; probe clean. No colour wheel, eyedropper or colour-blindness simulation.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- colour"
   },
   {
     "id": "logo-customization",
@@ -339,8 +339,8 @@
     "id": "exports",
     "name": "Exports",
     "state": "partial",
-    "gap": "Settings can be exported in memory only; no export formats are built.",
-    "check": "none yet"
+    "gap": "Exporter, Export button and Table exports page built and tested. Not yet wired into the service ResourceTables (Theme is not edited here). PDF is ASCII only. No hidden-desktop capture yet.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- exports"
   },
   {
     "id": "bulk-actions",
@@ -408,9 +408,9 @@
   {
     "id": "quicktype-studio",
     "name": "Quicktype studio",
-    "state": "unbuilt",
-    "gap": "Not built in the desktop app yet.",
-    "check": ""
+    "state": "partial",
+    "gap": "Own inference and nine targets plus tree editor built and tested. No date/enum/union detection. No hidden-desktop capture yet.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- quicktype"
   },
   {
     "id": "virtual-disk-manager",
@@ -436,9 +436,9 @@
   {
     "id": "ollama-suite",
     "name": "Ollama suite",
-    "state": "unbuilt",
-    "gap": "Not built in the desktop app yet.",
-    "check": ""
+    "state": "partial",
+    "gap": "Loopback-only client, list/show/unload/delete/pull/chat built and tested against a fake and a redirecting loopback server. Not run against a real Ollama (none installed here); no create-from-Modelfile Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- ollama"
   },
   {
     "id": "external-editor",
@@ -511,13 +511,6 @@
     "check": ""
   },
   {
-    "id": "layout-clipping-matrix",
-    "name": "Layout clipping matrix",
-    "state": "unbuilt",
-    "gap": "Not built in the desktop app yet.",
-    "check": ""
-  },
-  {
     "id": "vendored-fonts",
     "name": "Vendored fonts",
     "state": "unbuilt",
@@ -583,9 +576,9 @@
   {
     "id": "auto-updates",
     "name": "Auto updates",
-    "state": "unbuilt",
-    "gap": "Not built in the desktop app yet.",
-    "check": ""
+    "state": "partial",
+    "gap": "Feed reader, update-coming-soon (off by default, api.github.com only), success and failure takeovers built and tested. Takeovers shown only by preview buttons until the shell calls UpdateTakeover.Show with a real result; no per-stage progress; no sounds. Updates page probed clean on hidden desktop.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- updates"
   },
   {
     "id": "app-icon",
@@ -600,83 +593,6 @@
     "state": "unbuilt",
     "gap": "Not built in the desktop app yet.",
     "check": ""
-  },
-  {
-    "id": "regex-builder",
-    "name": "regex-builder",
-    "state": "partial",
-    "gap": "Attaches via RegexBuilderAttach.Wrap; not yet on every SearchBox until the Shell feature seam lands. Folder search and replacement-token editor have logic but no panel. Explanations English only. Layout probe clean on hidden desktop (all languages, themes, 2 sizes).",
-    "check": "dotnet run --project tests/LocalCloud.Features.A -- regex"
-  },
-  {
-    "id": "base64",
-    "name": "base64",
-    "state": "partial",
-    "gap": "Not yet captured on a hidden desktop; file tab dialogs untested in UI.",
-    "check": "dotnet run --project tests/LocalCloud.Features.A -- base64"
-  },
-  {
-    "id": "table-exports",
-    "name": "table-exports",
-    "state": "partial",
-    "gap": "Exporter, Export button and Table exports page built and tested. Not yet wired into the service ResourceTables (Theme is not edited here). PDF is ASCII only. No hidden-desktop capture yet.",
-    "check": "dotnet run --project tests/LocalCloud.Features.A -- exports"
-  },
-  {
-    "id": "json-types",
-    "name": "json-types",
-    "state": "partial",
-    "gap": "Own inference and nine targets plus tree editor built and tested. No date/enum/union detection. No hidden-desktop capture yet.",
-    "check": "dotnet run --project tests/LocalCloud.Features.A -- quicktype"
-  },
-  {
-    "id": "colour-picker",
-    "name": "colour-picker",
-    "state": "partial",
-    "gap": "Sliders and text input, nine notations, contrast, palettes, saved colours built and tested; probe clean. No colour wheel, eyedropper or colour-blindness simulation.",
-    "check": "dotnet run --project tests/LocalCloud.Features.A -- colour"
-  },
-  {
-    "id": "motion-editor",
-    "name": "motion-editor",
-    "state": "partial",
-    "gap": "Per-kind editor, profiles, import/export, persistence built and tested; probe clean. Shell must call MotionStore.Load at start; Scale not consumed by Motion service; no custom bezier.",
-    "check": "dotnet run --project tests/LocalCloud.Features.A -- motion"
-  },
-  {
-    "id": "ollama-manager",
-    "name": "ollama-manager",
-    "state": "partial",
-    "gap": "Loopback-only client, list/show/unload/delete/pull/chat built and tested against a fake and a redirecting loopback server. Not run against a real Ollama (none installed here); no create-from-Modelfile Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
-    "check": "dotnet run --project tests/LocalCloud.Features.A -- ollama"
-  },
-  {
-    "id": "updates-ui",
-    "name": "updates-ui",
-    "state": "partial",
-    "gap": "Feed reader, update-coming-soon (off by default, api.github.com only), success and failure takeovers built and tested. Takeovers shown only by preview buttons until the shell calls UpdateTakeover.Show with a real result; no per-stage progress; no sounds. Updates page probed clean on hidden desktop.",
-    "check": "dotnet run --project tests/LocalCloud.Features.A -- updates"
-  },
-  {
-    "id": "virtual-disks",
-    "name": "virtual-disks",
-    "state": "partial",
-    "gap": "Header inspection and real VHD/VHDX creation verified by test; ISO/VHD parsing; super-confirmed delete built. Attach/detach through the elevation prompt not exercised (consent is the person's). No resize/convert/differencing Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
-    "check": "dotnet run --project tests/LocalCloud.Features.A -- disks"
-  },
-  {
-    "id": "drawing",
-    "name": "drawing",
-    "state": "partial",
-    "gap": "Seven pens with width behaviour, partial eraser, Shift lock, shortcuts, shape-changing toolbar, SVG and PNG 1-3x export, persistence built and tested. Undo history not saved across restart; no pressure; not joined to history/export catalogue/element locks Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
-    "check": "dotnet run --project tests/LocalCloud.Features.A -- drawing"
-  },
-  {
-    "id": "logo-studio",
-    "name": "logo-studio",
-    "state": "partial",
-    "gap": "Presets, safe picture reading (signature, header, bomb, CRC, animated refused), framing, report, PNG sizes and icon, staged activation with rollback built and tested. Shell does not yet consume the activated logo; probe result recorded in the commit. Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
-    "check": "dotnet run --project tests/LocalCloud.Features.A -- logo"
   },
   {
     "id": "design-folder",
@@ -901,5 +817,12 @@
     "state": "partial",
     "gap": "Ten stops; none for pages owned by other branches. Own checks pass; the merged layout probe and a check in the installed app are open.",
     "check": "TourChecks.cs (9), capture tour-search-step"
+  },
+  {
+    "id": "layout-clipping-matrix",
+    "name": "Layout clipping matrix",
+    "state": "partial",
+    "gap": "The probe covers English, Cantonese and bilingual modes in light and dark at two window sizes with seeded engine data; the 100, 125, 150 and 200 percent display scales are not covered.",
+    "check": "probe: --probe-seed over every page; findings must be 0"
   }
 ]

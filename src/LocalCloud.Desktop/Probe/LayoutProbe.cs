@@ -31,6 +31,7 @@ internal static class LayoutProbe
         // The probe never uses the real engine folder or the default engine port.
         settings.Set("engine.data", Path.Combine(folder, "engine")); settings.Set("engine.port", FreePort());
         if (LaunchOptions.ProbeDock) return DockProbe.Run(app, settings, folder, wordingFile);
+        if (LaunchOptions.NoMotion) Motion.Master = false;
         var window = new MainWindow(settings, true) { Left = 0, Top = 0 };
         app.MainWindow = window;
         window.Show();
@@ -65,6 +66,7 @@ internal static class LayoutProbe
                 Analyse(window, where, findings);
                 Detectors.FloatingCover(window, where, findings);
                 Detectors.RailLength(window, where, findings);
+                Detectors.ResidualTransforms(window, where, findings);
                 if (shot++ % 1 == 0) Save(window, Path.Combine(shots, $"{id}-{lang}-{theme}-{w}x{h}.png"));
             }
         }

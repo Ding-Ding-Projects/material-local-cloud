@@ -87,6 +87,26 @@ internal static class Detectors
             }
     }
 
+    /// <summary>
+    /// An entrance animation that ends by snapping back to its start value leaves the element scaled or shifted for good, so cards
+    /// no longer line up. After the page has settled no shown element may keep a scale other than 1 or an offset,.
+    /// </summary>
+    public static void ResidualTransforms(Window window, string where, List<Finding> findings)
+    {
+        foreach (var e in Descendants<FrameworkElement>(window))
+        {
+            if (!IsShown(e) || e.RenderTransform is null || e.RenderTransform == Transform.Identity) continue;
+            var m = e.RenderTransform.Value;
+            if (e.RenderTransform is MatrixTransform && m.IsIdentity) continue;
+            if (Math.Abs(m.M11 - 1) > 0.001 || Math.Abs(m.M22 - 1) > 0.001 || Math.Abs(m.OffsetX) > 0.5 || Math.Abs(m.OffsetY) > 0.5)
+            {
+                // A transform set on purpose is held by a rotation or a deliberate zoom (the accessibility text size); only entrance leftovers count.
+                if (e.RenderTransform is TransformGroup || e.RenderTransform is TranslateTransform || e.RenderTransform is ScaleTransform)
+                    findings.Add(new("residual-transform", where, $"{e.GetType().Name} keeps scale {m.M11:0.00} offset {m.OffsetX:0},{m.OffsetY:0} after settling"));
+            }
+        }
+    }
+
     /// <summary>An icon whose code point the shipped symbol font does not carry draws as an empty box.</summary>
     public static void MissingGlyphs(Window window, string where, List<Finding> findings)
     {

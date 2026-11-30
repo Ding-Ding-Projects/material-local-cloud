@@ -16,6 +16,8 @@ public static class LaunchOptions
     /// <summary><c>--session-check &lt;write|verify&gt; &lt;result file&gt;</c>: the end-to-end session survival check.</summary>
     public static string? SessionPhase { get; private set; }
     public static string? SessionFile { get; private set; }
+    /// <summary><c>--no-motion</c>: the probe draws pages with entrance motion off, so a capture shows the settled layout.</summary>
+    public static bool NoMotion { get; private set; }
     public static bool ProbeSeed { get; private set; }
     private static string[] List(string v) => v.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     /// <summary>A profile folder chosen on the command line. When set nothing reads or writes the real per-user folder.</summary>
@@ -29,6 +31,7 @@ public static class LaunchOptions
             else if (args[i] == "--engine-data" && i + 1 < args.Length) EngineData = System.IO.Path.GetFullPath(args[++i]);
             else if (args[i] == "--probe-dock") ProbeDock = true;
             else if (args[i] == "--session-check" && i + 2 < args.Length) { SessionPhase = args[++i]; SessionFile = System.IO.Path.GetFullPath(args[++i]); }
+            else if (args[i] == "--no-motion") NoMotion = true;
             else if (args[i] == "--probe-seed") ProbeSeed = true;
             else if (args[i] == "--pages" && i + 1 < args.Length) Pages = List(args[++i]);
             else if (args[i] == "--langs" && i + 1 < args.Length) Langs = List(args[++i]);

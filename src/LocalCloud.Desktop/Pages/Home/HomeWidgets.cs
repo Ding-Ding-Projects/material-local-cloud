@@ -201,7 +201,7 @@ public sealed class HealthWidget : HomeWidget
         var names = d.Running ? d.Services : ServiceCatalogue.All.Where(s => s.Engine).Select(s => s.Id).ToList();
         foreach (var n in names)
         {
-            var row = new Grid { Margin = new Thickness(0, 4, 8, 4) };
+            var row = new Grid { Margin = new Thickness(0, 4, 28, 4) };
             row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.Children.Add(Literal(n, Tokens.Type.Body, "Tx"));
             var status = StatusIndicator.Create(d.Running ? "good" : "stopped", d.Running ? Loc.T("home.ready") : Loc.T("home.stoppedState"));
