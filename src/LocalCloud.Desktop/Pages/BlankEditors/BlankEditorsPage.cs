@@ -13,7 +13,7 @@ public sealed class BlankEditorsPage : PageBase
     public override FrameworkElement Build()
     {
         FeatureRuntime.Attach(Context);
-        var body = Ui.Column(0, [Ui.Muted(Loc.T("be.empty")), .. PresetEngine.Editors.Select(e => (UIElement)FeatureUi.Section(Loc.T(e.NameKey), PresetBar.Build(Context, e)))]);
+        var body = Ui.Column(0, [Ui.Muted(Loc.T("be.empty")), .. PresetEngine.Editors.Select(e => (UIElement)SettingKit.Section(Loc.T(e.NameKey), PresetBar.Build(Context, e)))]);
         return Ui.PageFrame(Loc.T("be.page"), Loc.T("be.help"), body);
     }
 }

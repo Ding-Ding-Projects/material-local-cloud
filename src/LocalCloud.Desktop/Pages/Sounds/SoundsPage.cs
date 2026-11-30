@@ -28,13 +28,13 @@ public sealed class SoundsPage : PageBase
             cues.Add(row);
         }
         var body = Ui.Column(0,
-            FeatureUi.Section(Loc.T("snd.page"),
-                FeatureUi.SwitchSetting("snd.master", "snd.master.help", s.GetBool("sounds", true), v => s.Set("sounds", v)),
-                FeatureUi.Setting("snd.volume", "snd.volume.help", volume),
-                FeatureUi.SwitchSetting("snd.quiet", "snd.quiet.help", s.GetBool("sounds.quiet", true), v => s.Set("sounds.quiet", v)),
-                FeatureUi.SwitchSetting("snd.low", "snd.low.help", s.GetBool("sounds.lowStimulation", false), v => s.Set("sounds.lowStimulation", v))),
-            FeatureUi.Section(Loc.T("snd.cues"), [.. cues, played,
-                FeatureUi.Reset("snd.reset", () => { foreach (var k in new[] { "sounds", "sounds.volume", "sounds.quiet", "sounds.lowStimulation" }.Concat(ActionSounds.Cues.Select(x => "sounds.cue." + x))) s.Remove(k); Context.Notify(Loc.T("snd.resetDone"), "good"); Context.Rebuild?.Invoke(); })]));
+            SettingKit.Section(Loc.T("snd.page"),
+                SettingKit.SwitchSetting("snd.master", "snd.master.help", s.GetBool("sounds", true), v => s.Set("sounds", v)),
+                SettingKit.Setting("snd.volume", "snd.volume.help", volume),
+                SettingKit.SwitchSetting("snd.quiet", "snd.quiet.help", s.GetBool("sounds.quiet", true), v => s.Set("sounds.quiet", v)),
+                SettingKit.SwitchSetting("snd.low", "snd.low.help", s.GetBool("sounds.lowStimulation", false), v => s.Set("sounds.lowStimulation", v))),
+            SettingKit.Section(Loc.T("snd.cues"), [.. cues, played,
+                SettingKit.Reset("snd.reset", () => { foreach (var k in new[] { "sounds", "sounds.volume", "sounds.quiet", "sounds.lowStimulation" }.Concat(ActionSounds.Cues.Select(x => "sounds.cue." + x))) s.Remove(k); Context.Notify(Loc.T("snd.resetDone"), "good"); Context.Rebuild?.Invoke(); })]));
         return Ui.PageFrame(Loc.T("snd.page"), Loc.T("snd.help"), body);
     }
 }

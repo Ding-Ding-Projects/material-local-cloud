@@ -15,10 +15,10 @@ public sealed class UnlockLadderPage : PageBase
         FeatureRuntime.Attach(Context);
         var left = LadderDialogs.Ladder.Ledger.SkipsLeft();
         var body = Ui.Column(0,
-            FeatureUi.Section(Loc.T("ladder.rules"), Ui.Text(Loc.T("ladder.rules.list")), Ui.Muted(Loc.T("ladder.honest")),
+            SettingKit.Section(Loc.T("ladder.rules"), Ui.Text(Loc.T("ladder.rules.list")), Ui.Muted(Loc.T("ladder.honest")),
                 SchoolModeFeature.Active ? Ui.Text(Loc.T("ladder.school"), Tokens.Type.Label, "Warn") : new System.Windows.Controls.Border(),
                 Ui.Text(Loc.T("ladder.status", left, LadderRules.SkipsPerHour), Tokens.Type.Body, "Tx", FontWeights.Medium)),
-            FeatureUi.Section(Loc.T("lock.page"), Ui.Muted(Loc.T("lock.help")), Ui.Row(Ui.Action(Loc.T("lock.page"), () => Context.Open("locks"), "Tonal", 0xe899), new System.Windows.Controls.Border { Width = 8 }, Ui.Action(Loc.T("support.page"), () => Context.Open("support-desk"), "Tonal", 0xe887))));
+            SettingKit.Section(Loc.T("lock.page"), Ui.Muted(Loc.T("lock.help")), Ui.Row(Ui.Action(Loc.T("lock.page"), () => Context.Open("locks"), "Tonal", 0xe899), new System.Windows.Controls.Border { Width = 8 }, Ui.Action(Loc.T("support.page"), () => Context.Open("support-desk"), "Tonal", 0xe887))));
         return Ui.PageFrame(Loc.T("ladder.page"), Loc.T("ladder.help"), body);
     }
 }

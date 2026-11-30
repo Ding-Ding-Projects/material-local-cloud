@@ -29,9 +29,9 @@ public sealed class TourPage : PageBase
         var start = Ui.Action(saved > 0 ? Loc.T("tour.resume", saved + 1) : Loc.T("tour.start"), () => TourFeature.Start(false), "Filled", 0xe887);
         var replay = Ui.Action(Loc.T("tour.replay"), () => TourFeature.Start(true), "Tonal", 0xf053);
         var body = Ui.Column(0,
-            FeatureUi.Section(Loc.T("tour.page"), Ui.Text(status, Tokens.Type.Body, "Tx", FontWeights.Medium), Ui.Row(start, new Border { Width = 8 }, replay),
-                FeatureUi.Reset("tour.reset", () => { s.Remove("tour.step"); s.Remove("tour.done"); Context.Notify(Loc.T("tour.resetDone"), "good"); Context.Rebuild?.Invoke(); })),
-            FeatureUi.Section(Loc.T("tour.steps"), steps));
+            SettingKit.Section(Loc.T("tour.page"), Ui.Text(status, Tokens.Type.Body, "Tx", FontWeights.Medium), Ui.Row(start, new Border { Width = 8 }, replay),
+                SettingKit.Reset("tour.reset", () => { s.Remove("tour.step"); s.Remove("tour.done"); Context.Notify(Loc.T("tour.resetDone"), "good"); Context.Rebuild?.Invoke(); })),
+            SettingKit.Section(Loc.T("tour.steps"), steps));
         return Ui.PageFrame(Loc.T("tour.page"), Loc.T("tour.help"), body);
     }
 }

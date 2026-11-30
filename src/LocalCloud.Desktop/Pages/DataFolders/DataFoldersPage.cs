@@ -83,8 +83,8 @@ public sealed class DataFoldersPage : PageBase
             }, "Quiet", 0xf053);
             var cur = Ui.Text(Loc.T("folder.current", current), Tokens.Type.Label, "Dim"); cur.Tag = "literal";
             var dft = Ui.Text(Loc.T("folder.default", profile ? "%LOCALAPPDATA%\\MaterialLocalCloud\\desktop" : "%USERPROFILE%\\Documents\\MaterialLocalCloud"), Tokens.Type.Label, "Mut"); dft.Tag = "literal";
-            return FeatureUi.Section(Loc.T(profile ? "folder.profile" : "folder.save"), Ui.Muted(Loc.T(profile ? "folder.profile.help" : "folder.save.help")), cur, dft, size,
-                Ui.Row(browse, new Border { Width = 8 }, reset), chosenText, FeatureUi.Setting("folder.mode", "folder.mode.help", modes), Ui.Row(apply), bar, message, removeNote, removeOld);
+            return SettingKit.Section(Loc.T(profile ? "folder.profile" : "folder.save"), Ui.Muted(Loc.T(profile ? "folder.profile.help" : "folder.save.help")), cur, dft, size,
+                Ui.Row(browse, new Border { Width = 8 }, reset), chosenText, SettingKit.Setting("folder.mode", "folder.mode.help", modes), Ui.Row(apply), bar, message, removeNote, removeOld);
         }
 
         rows.Add(Row(true)); rows.Add(Row(false));

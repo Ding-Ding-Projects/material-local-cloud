@@ -28,9 +28,9 @@ public sealed class DisplayNamePage : PageBase
         var current = Ui.Text(Loc.T("name.current", DisplayNameFeature.Current(s)), Tokens.Type.Body, "Tx", FontWeights.Medium); current.Tag = "literal";
         var shipped = Ui.Muted(Loc.T("name.shipped", AppIdentity.ShippedName)); shipped.Tag = "literal";
         var body = Ui.Column(0,
-            FeatureUi.Section(Loc.T("name.page"), current, shipped, FeatureUi.Setting("name.input", "name.input.help", box),
+            SettingKit.Section(Loc.T("name.page"), current, shipped, SettingKit.Setting("name.input", "name.input.help", box),
                 Ui.Row(Ui.Action(Loc.T("name.apply"), Apply, "Filled", 0xe3c9), new Border { Width = 8 }, Ui.Action(Loc.T("name.reset"), () => { DisplayNameFeature.Reset(s); box.Text = AppIdentity.ShippedName; Say(Loc.T("name.resetDone"), "Good"); }, "Tonal", 0xf053)), message),
-            FeatureUi.Section(Loc.T("name.unchanged"), Ui.Text(Loc.T("name.unchanged.list")),
+            SettingKit.Section(Loc.T("name.unchanged"), Ui.Text(Loc.T("name.unchanged.list")),
                 Ui.Text(Loc.T("name.data", FeaturePaths.DataDirectory), Tokens.Type.Label, "Mut", mono: true).Literal(), Ui.Text(Loc.T("name.diag", AppIdentity.DiagnosticsName), Tokens.Type.Label, "Mut", mono: true).Literal()));
         return Ui.PageFrame(Loc.T("name.page"), Loc.T("name.help"), body);
     }

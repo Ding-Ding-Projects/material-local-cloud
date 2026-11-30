@@ -58,17 +58,17 @@ public sealed class NotificationsPage : PageBase
         var quietNow = Ui.Text(Loc.T("notif.quietNow"), Tokens.Type.Label, "Warn");
         quietNow.Visibility = NotificationHub.InQuietHours(DateTime.Now) ? Visibility.Visible : Visibility.Collapsed;
 
-        var settingsCard = FeatureUi.Section(Loc.T("notif.settings"),
-            FeatureUi.SwitchSetting("notif.toasts", "notif.toasts.help", s.GetBool("notif.toasts", true), v => s.Set("notif.toasts", v)),
-            FeatureUi.Setting("notif.seconds", "notif.seconds.help", seconds),
-            FeatureUi.SwitchSetting("notif.quiet", "notif.quiet.help", s.GetBool("notif.quiet.on", false), v => { s.Set("notif.quiet.on", v); quietNow.Visibility = NotificationHub.InQuietHours(DateTime.Now) ? Visibility.Visible : Visibility.Collapsed; }),
-            FeatureUi.Setting("notif.quietStart", "notif.quietStart.help", TimeField("notif.quiet.start", "notif.quietStart", "22:00")),
-            FeatureUi.Setting("notif.quietEnd", "notif.quietEnd.help", TimeField("notif.quiet.end", "notif.quietEnd", "07:00")),
-            FeatureUi.SwitchSetting("notif.quietErrors", "notif.quietErrors.help", s.GetBool("notif.quiet.errors", true), v => s.Set("notif.quiet.errors", v)),
+        var settingsCard = SettingKit.Section(Loc.T("notif.settings"),
+            SettingKit.SwitchSetting("notif.toasts", "notif.toasts.help", s.GetBool("notif.toasts", true), v => s.Set("notif.toasts", v)),
+            SettingKit.Setting("notif.seconds", "notif.seconds.help", seconds),
+            SettingKit.SwitchSetting("notif.quiet", "notif.quiet.help", s.GetBool("notif.quiet.on", false), v => { s.Set("notif.quiet.on", v); quietNow.Visibility = NotificationHub.InQuietHours(DateTime.Now) ? Visibility.Visible : Visibility.Collapsed; }),
+            SettingKit.Setting("notif.quietStart", "notif.quietStart.help", TimeField("notif.quiet.start", "notif.quietStart", "22:00")),
+            SettingKit.Setting("notif.quietEnd", "notif.quietEnd.help", TimeField("notif.quiet.end", "notif.quietEnd", "07:00")),
+            SettingKit.SwitchSetting("notif.quietErrors", "notif.quietErrors.help", s.GetBool("notif.quiet.errors", true), v => s.Set("notif.quiet.errors", v)),
             quietNow, PresetBar.Build(Context, BlankEditorsFeature.Quiet),
-            FeatureUi.Setting("notif.capacity", "notif.capacity.help", capacity),
+            SettingKit.Setting("notif.capacity", "notif.capacity.help", capacity),
             Ui.Row(Ui.Action(Loc.T("notif.test"), () => NotificationHub.Post(Loc.T("notif.testText"), "info", "notifications"), "Tonal", 0xe7f5), new Border { Width = 8 },
-                FeatureUi.Reset("notif.reset", () => { foreach (var k in new[] { "notif.toasts", "notif.seconds", "notif.quiet.on", "notif.quiet.start", "notif.quiet.end", "notif.quiet.errors", "notif.capacity" }) s.Remove(k); Context.Notify(Loc.T("notif.resetDone"), "good"); Context.Rebuild?.Invoke(); })));
+                SettingKit.Reset("notif.reset", () => { foreach (var k in new[] { "notif.toasts", "notif.seconds", "notif.quiet.on", "notif.quiet.start", "notif.quiet.end", "notif.quiet.errors", "notif.capacity" }) s.Remove(k); Context.Notify(Loc.T("notif.resetDone"), "good"); Context.Rebuild?.Invoke(); })));
 
         if (_hubHandler is not null) NotificationHub.Changed -= _hubHandler;
         _hubHandler = () => Application.Current?.Dispatcher.BeginInvoke(Redraw);

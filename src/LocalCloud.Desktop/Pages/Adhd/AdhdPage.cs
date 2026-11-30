@@ -20,13 +20,13 @@ public sealed class AdhdPage : PageBase
         var one = Ui.Input(s.GetString("adhd.one.text", ""), Loc.T("adhd.one.ask")); one.MaxLength = 140; one.Tag = "literal";
         one.LostFocus += (_, _) => s.Set("adhd.one.text", AdhdModes.CleanAction(one.Text));
 
-        UIElement Mode(string id, params UIElement[] extra) => FeatureUi.Section(Loc.T("adhd." + id), [FeatureUi.SwitchSetting("adhd." + id, "adhd." + id + ".help", AdhdModes.On(s, id), v => s.Set(AdhdModes.Key(id), v)), .. extra]);
+        UIElement Mode(string id, params UIElement[] extra) => SettingKit.Section(Loc.T("adhd." + id), [SettingKit.SwitchSetting("adhd." + id, "adhd." + id + ".help", AdhdModes.On(s, id), v => s.Set(AdhdModes.Key(id), v)), .. extra]);
         var body = Ui.Column(0,
             Mode("focus"), Mode("low"), Mode("time"),
             Mode("one", one),
-            Mode("momentum", FeatureUi.Setting("adhd.momentum.minutes", "adhd.momentum.minutes.help", minutes)),
-            FeatureUi.Section(Loc.T("adhd.page"), Ui.Muted(Loc.T("adhd.school")),
-                FeatureUi.Reset("adhd.reset", () => { foreach (var id in AdhdModes.Ids) s.Remove(AdhdModes.Key(id)); Context.Notify(Loc.T("adhd.resetDone"), "good"); Context.Rebuild?.Invoke(); })));
+            Mode("momentum", SettingKit.Setting("adhd.momentum.minutes", "adhd.momentum.minutes.help", minutes)),
+            SettingKit.Section(Loc.T("adhd.page"), Ui.Muted(Loc.T("adhd.school")),
+                SettingKit.Reset("adhd.reset", () => { foreach (var id in AdhdModes.Ids) s.Remove(AdhdModes.Key(id)); Context.Notify(Loc.T("adhd.resetDone"), "good"); Context.Rebuild?.Invoke(); })));
         return Ui.PageFrame(Loc.T("adhd.page"), Loc.T("adhd.help"), body);
     }
 }

@@ -86,8 +86,8 @@ public sealed class ExtensionsPage : PageBase
         ExtensionsFeature.Changed += _handler;
         Render();
         var body = Ui.Column(0,
-            FeatureUi.Section(Loc.T("ext.installed"), count, Ui.Row(install, new Border { Width = 8 }, open), message, list),
-            FeatureUi.Section(Loc.T("ext.format"), Ui.Text(Loc.T("ext.format.text"))));
+            SettingKit.Section(Loc.T("ext.installed"), count, Ui.Row(install, new Border { Width = 8 }, open), message, list),
+            SettingKit.Section(Loc.T("ext.format"), Ui.Text(Loc.T("ext.format.text"))));
         return Ui.PageFrame(Loc.T("ext.page"), Loc.T("ext.help"), body);
     }
 }

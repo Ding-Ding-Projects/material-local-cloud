@@ -49,8 +49,8 @@ public sealed class GuidedFormsPage : PageBase
         }
         Render();
         var body = Ui.Column(0,
-            FeatureUi.Section(Loc.T("gf.example"), Ui.Muted(Loc.T("gf.example.note")), GuidedFormView.Build(Context, Spec(s, Render))),
-            FeatureUi.Section(Loc.T("gf.saved"), list));
+            SettingKit.Section(Loc.T("gf.example"), Ui.Muted(Loc.T("gf.example.note")), GuidedFormView.Build(Context, Spec(s, Render))),
+            SettingKit.Section(Loc.T("gf.saved"), list));
         return Ui.PageFrame(Loc.T("gf.page"), Loc.T("gf.help"), body);
     }
 }

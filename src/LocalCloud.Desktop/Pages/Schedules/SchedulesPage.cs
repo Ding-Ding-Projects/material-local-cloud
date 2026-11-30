@@ -118,12 +118,12 @@ public sealed class SchedulesPage : PageBase
         Render();
 
         var body = Ui.Column(0,
-            FeatureUi.Section(Loc.T("sched.now"), now, SchoolModeFeature.Active ? Ui.Text(Loc.T("sched.school"), Tokens.Type.Label, "Warn") : new Border()),
-            FeatureUi.Section(Loc.T("sched.rules"), count, list, ScheduleFeature.Load(s).Count == 0 ? PresetBar.Build(Context, BlankEditorsFeature.Schedules) : new Border(),
-                FeatureUi.Reset("sched.reset", () => { ScheduleFeature.Save(s, []); Context.Notify(Loc.T("sched.resetDone"), "good"); Render(); })),
-            FeatureUi.Section(Loc.T("sched.new"), label, Ui.Muted(Loc.T("sched.setting")), settingSeg, valueHost, Ui.Muted(Loc.T("sched.source")), sourceSeg, Ui.Muted(Loc.T("sched.source.note")),
+            SettingKit.Section(Loc.T("sched.now"), now, SchoolModeFeature.Active ? Ui.Text(Loc.T("sched.school"), Tokens.Type.Label, "Warn") : new Border()),
+            SettingKit.Section(Loc.T("sched.rules"), count, list, ScheduleFeature.Load(s).Count == 0 ? PresetBar.Build(Context, BlankEditorsFeature.Schedules) : new Border(),
+                SettingKit.Reset("sched.reset", () => { ScheduleFeature.Save(s, []); Context.Notify(Loc.T("sched.resetDone"), "good"); Render(); })),
+            SettingKit.Section(Loc.T("sched.new"), label, Ui.Muted(Loc.T("sched.setting")), settingSeg, valueHost, Ui.Muted(Loc.T("sched.source")), sourceSeg, Ui.Muted(Loc.T("sched.source.note")),
                 every, days, Ui.Row(start, new Border { Width = 8 }, end), Ui.Row(from, new Border { Width = 8 }, to), prio, Ui.Row(add), message),
-            FeatureUi.Section(Loc.T("sched.file"), Ui.Muted(Loc.T("sched.file.help")), Ui.Row(pick, new Border { Width = 8 }, clear), fileState));
+            SettingKit.Section(Loc.T("sched.file"), Ui.Muted(Loc.T("sched.file.help")), Ui.Row(pick, new Border { Width = 8 }, clear), fileState));
         return Ui.PageFrame(Loc.T("sched.page"), Loc.T("sched.help"), body);
     }
 }

@@ -68,12 +68,12 @@ public sealed class HistoryPage : PageBase
         Render();
         var err = Ui.Text(store.LastError is { } le ? Loc.T("hist.error", le) : "", Tokens.Type.Caption, "Bad");
         var body = Ui.Column(0,
-            FeatureUi.Section(Loc.T("hist.page"),
-                FeatureUi.SwitchSetting("hist.on", "hist.on.help", s.GetBool("history.on", true), v => s.Set("history.on", v)),
+            SettingKit.Section(Loc.T("hist.page"),
+                SettingKit.SwitchSetting("hist.on", "hist.on.help", s.GetBool("history.on", true), v => s.Set("history.on", v)),
                 Ui.Row(Ui.Action(Loc.T("hist.now"), () => Context.Notify(store.RecordSettled("manual", "recorded by hand") ? Loc.T("hist.now.done") : Loc.T("hist.now.none"), "info"), "Tonal", 0xe161)),
                 Ui.Muted(Loc.T("hist.excluded")), err,
-                FeatureUi.Reset("hist.reset", () => { s.Remove("history.on"); Context.Notify(Loc.T("hist.resetDone"), "good"); Context.Rebuild?.Invoke(); })),
-            FeatureUi.Section(Loc.T("hist.page"), search, kinds, count, list));
+                SettingKit.Reset("hist.reset", () => { s.Remove("history.on"); Context.Notify(Loc.T("hist.resetDone"), "good"); Context.Rebuild?.Invoke(); })),
+            SettingKit.Section(Loc.T("hist.page"), search, kinds, count, list));
         return Ui.PageFrame(Loc.T("hist.page"), Loc.T("hist.help"), body);
     }
 }

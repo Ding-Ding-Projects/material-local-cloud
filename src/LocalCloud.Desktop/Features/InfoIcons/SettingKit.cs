@@ -35,7 +35,7 @@ public static class InfoIcon
 }
 
 /// <summary>Shared layout for feature pages: titled cards and labelled settings with a description and an info icon.</summary>
-public static class FeatureUi
+public static class SettingKit
 {
     public static Border Section(string title, params UIElement[] rows)
     {

@@ -52,7 +52,7 @@ public sealed class QrPairingPage : PageBase
 
         var make = Ui.Action(Loc.T("qr.generate"), () => { _secret = Totp.NewSecret(); _reveal = false; message.Text = Loc.T("qr.generated"); Ui.Paint(message, TextBlock.ForegroundProperty, "Tx"); Show(); }, "Filled", 0xe3b4);
         Show();
-        var body = Ui.Column(0, FeatureUi.Section(Loc.T("qr.page"), Ui.Muted(Loc.T("qr.issuer")), issuer, Ui.Muted(Loc.T("qr.account")), account, Ui.Row(make), message, pairing));
+        var body = Ui.Column(0, SettingKit.Section(Loc.T("qr.page"), Ui.Muted(Loc.T("qr.issuer")), issuer, Ui.Muted(Loc.T("qr.account")), account, Ui.Row(make), message, pairing));
         return Ui.PageFrame(Loc.T("qr.page"), Loc.T("qr.help"), body);
     }
 }

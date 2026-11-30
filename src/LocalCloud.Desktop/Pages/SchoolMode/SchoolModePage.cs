@@ -55,7 +55,7 @@ public sealed class SchoolModePage : PageBase
         var turnOff = Ui.Action(Loc.T("school.turnOff"), () => _ = TurnOffAsync(false), "Tonal", 0xe898); turnOff.IsEnabled = store.Enabled;
         entry.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter && store.Enabled) _ = TurnOffAsync(false); };
         var hello = Ui.Action(Loc.T("school.hello.turnOff"), () => _ = TurnOffAsync(true), "Tonal", 0xe898); hello.IsEnabled = store.Enabled && store.Method == SchoolOffMethod.Passkey;
-        var statusCard = FeatureUi.Section(name, Ui.Row(Ui.Text(Loc.T("school.page"), Tokens.Type.Body, "Dim"), new Border { Width = 10 }, state), Ui.Muted(Loc.T("school.disclosure")),
+        var statusCard = SettingKit.Section(name, Ui.Row(Ui.Text(Loc.T("school.page"), Tokens.Type.Body, "Dim"), new Border { Width = 10 }, state), Ui.Muted(Loc.T("school.disclosure")),
             Ui.Row(turnOn), store.HasSecret ? entry : new Border(), Ui.Row(turnOff, new Border { Width = 8 }, hello), message);
 
         var nameBox = Ui.Input(store.Name, Loc.T("school.name")); nameBox.Width = 260; nameBox.HorizontalAlignment = HorizontalAlignment.Left; nameBox.Tag = "literal";
@@ -110,17 +110,17 @@ public sealed class SchoolModePage : PageBase
 
         var body = Ui.Column(0,
             statusCard,
-            FeatureUi.Section(Loc.T("school.effects"), Ui.Text(Loc.T("school.effects.list"))),
-            FeatureUi.Section(Loc.T("school.name"), FeatureUi.Setting("school.name", "school.name.help", nameBox), nameMsg, Ui.Row(rename)),
-            FeatureUi.Section(Loc.T("school.secret"), Ui.Muted(Loc.T("school.secret.help")), store.HasSecret ? current : new Border(), fresh, secretMsg, Ui.Row(save),
-                FeatureUi.Setting("school.method", "school.method.help", method), helloNote),
-            FeatureUi.Section(Loc.T("school.schedule"),
-                FeatureUi.SwitchSetting("school.schedule.on", "school.schedule.help", s.GetBool("school.schedule.on", false), v => s.Set("school.schedule.on", v)),
+            SettingKit.Section(Loc.T("school.effects"), Ui.Text(Loc.T("school.effects.list"))),
+            SettingKit.Section(Loc.T("school.name"), SettingKit.Setting("school.name", "school.name.help", nameBox), nameMsg, Ui.Row(rename)),
+            SettingKit.Section(Loc.T("school.secret"), Ui.Muted(Loc.T("school.secret.help")), store.HasSecret ? current : new Border(), fresh, secretMsg, Ui.Row(save),
+                SettingKit.Setting("school.method", "school.method.help", method), helloNote),
+            SettingKit.Section(Loc.T("school.schedule"),
+                SettingKit.SwitchSetting("school.schedule.on", "school.schedule.help", s.GetBool("school.schedule.on", false), v => s.Set("school.schedule.on", v)),
                 Ui.Muted(Loc.T("school.days")), days,
-                FeatureUi.Setting("school.schedule.start", "school.schedule.start", TimeField("school.schedule.start", "school.schedule.start", "08:30")),
-                FeatureUi.Setting("school.schedule.end", "school.schedule.end", TimeField("school.schedule.end", "school.schedule.end", "15:30"))),
-            FeatureUi.Section(Loc.T("school.reset"), Ui.Muted(Loc.T("school.reset.help")),
-                FeatureUi.Reset("school.reset", () => { store.Reset(); SchoolModeFeature.Apply(s); Context.Notify(Loc.T("school.reset.done"), "good"); Refresh(); })));
+                SettingKit.Setting("school.schedule.start", "school.schedule.start", TimeField("school.schedule.start", "school.schedule.start", "08:30")),
+                SettingKit.Setting("school.schedule.end", "school.schedule.end", TimeField("school.schedule.end", "school.schedule.end", "15:30"))),
+            SettingKit.Section(Loc.T("school.reset"), Ui.Muted(Loc.T("school.reset.help")),
+                SettingKit.Reset("school.reset", () => { store.Reset(); SchoolModeFeature.Apply(s); Context.Notify(Loc.T("school.reset.done"), "good"); Refresh(); })));
         return Ui.PageFrame(name, Loc.T("school.help"), body);
     }
 }

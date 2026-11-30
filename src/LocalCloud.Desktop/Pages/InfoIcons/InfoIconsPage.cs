@@ -31,9 +31,9 @@ public sealed class InfoIconsPage : PageBase
         }
         search.Changed += Render; Render();
         var body = Ui.Column(0,
-            FeatureUi.Section(Loc.T("info.page"), FeatureUi.SwitchSetting("info.icons", "info.icons.help", s.GetBool("info.icons", true), v => s.Set("info.icons", v)),
-                FeatureUi.Reset("info.reset", () => { s.Remove("info.icons"); Context.Notify(Loc.T("info.resetDone"), "good"); Context.Rebuild?.Invoke(); })),
-            FeatureUi.Section(Loc.T("info.page"), search, count, list));
+            SettingKit.Section(Loc.T("info.page"), SettingKit.SwitchSetting("info.icons", "info.icons.help", s.GetBool("info.icons", true), v => s.Set("info.icons", v)),
+                SettingKit.Reset("info.reset", () => { s.Remove("info.icons"); Context.Notify(Loc.T("info.resetDone"), "good"); Context.Rebuild?.Invoke(); })),
+            SettingKit.Section(Loc.T("info.page"), search, count, list));
         return Ui.PageFrame(Loc.T("info.page"), Loc.T("info.help"), body);
     }
 }

@@ -67,7 +67,7 @@ public static class GuidedFormView
                 var row = new DockPanel(); DockPanel.SetDock(clear, Dock.Right); row.Children.Add(clear); row.Children.Add(box);
                 input = row;
             }
-            rows.Add(FeatureUi.Setting(field.LabelKey, field.HelpKey, input));
+            rows.Add(SettingKit.Setting(field.LabelKey, field.HelpKey, input));
             rows.Add(custom); rows.Add(error);
         }
         void Go()

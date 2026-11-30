@@ -72,11 +72,11 @@ public sealed class ProgressPage : PageBase
         OperationTracker.Changed += _handler;
         Render();
         var body = Ui.Column(0,
-            FeatureUi.Section(Loc.T("ops.verify"), Ui.Muted(Loc.T("ops.verify.help")),
-                FeatureUi.SwitchSetting("ops.verify.git", "ops.verify.git.help", _includeGit, v => _includeGit = v), Ui.Row(start, new Border { Width = 8 }, failBtn), Ui.Muted(Loc.T("ops.fail.help"))),
-            interrupted.Children.Count > 0 ? FeatureUi.Section(Loc.T("ops.interrupted"), interrupted) : new Border(),
-            FeatureUi.Section(Loc.T("ops.current"), list),
-            FeatureUi.Section(Loc.T("ops.recovery"), recovery));
+            SettingKit.Section(Loc.T("ops.verify"), Ui.Muted(Loc.T("ops.verify.help")),
+                SettingKit.SwitchSetting("ops.verify.git", "ops.verify.git.help", _includeGit, v => _includeGit = v), Ui.Row(start, new Border { Width = 8 }, failBtn), Ui.Muted(Loc.T("ops.fail.help"))),
+            interrupted.Children.Count > 0 ? SettingKit.Section(Loc.T("ops.interrupted"), interrupted) : new Border(),
+            SettingKit.Section(Loc.T("ops.current"), list),
+            SettingKit.Section(Loc.T("ops.recovery"), recovery));
         return Ui.PageFrame(Loc.T("ops.page"), Loc.T("ops.help"), body);
     }
 }

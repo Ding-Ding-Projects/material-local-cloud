@@ -62,7 +62,7 @@ public sealed class SupportDeskPage : PageBase
         var cats = Ui.Segments(Enum.GetValues<TicketCategory>().Select(c => (c.ToString(), Loc.T("support.cat." + c))).ToList(), _category.ToString(), v => _category = Enum.Parse<TicketCategory>(v), Loc.T("support.category"));
         var sevs = Ui.Segments(Enum.GetValues<TicketSeverity>().Select(c => (c.ToString(), Loc.T("support.sev." + c))).ToList(), _severity.ToString(), v => _severity = Enum.Parse<TicketSeverity>(v), Loc.T("support.severity"));
         var disclosure = Ui.Text(Disclosure(), Tokens.Type.Body, "Warn", FontWeights.Medium);
-        var form = FeatureUi.Section(Loc.T("support.new"), disclosure, Ui.Muted(Loc.T("support.category")), cats, Ui.Muted(Loc.T("support.severity")), sevs, Ui.Muted(Loc.T("support.severityNote")), desc,
+        var form = SettingKit.Section(Loc.T("support.new"), disclosure, Ui.Muted(Loc.T("support.category")), cats, Ui.Muted(Loc.T("support.severity")), sevs, Ui.Muted(Loc.T("support.severityNote")), desc,
             Ui.Action(Loc.T("support.create"), () => { var t = store.Create(_category, _severity, desc.Text, null); desc.Text = ""; Context.Notify(Loc.T("support.created", t.Number), "info"); Render(); }, "Filled", 0xe145), path);
         var actions = Ui.Row(
             Ui.Action(Loc.T("support.export"), () =>
@@ -73,7 +73,7 @@ public sealed class SupportDeskPage : PageBase
             }, "Tonal", 0xe161), new Border { Width = 8 },
             Ui.Action(Loc.T("support.remove"), () => { store.RemoveMany(_selected); _selected.Clear(); Render(); }, "Quiet", 0xe92e));
         Render();
-        var body = Ui.Column(0, form, FeatureUi.Section(Loc.T("support.page"), search, count, actions, list));
+        var body = Ui.Column(0, form, SettingKit.Section(Loc.T("support.page"), search, count, actions, list));
         return Ui.PageFrame(Loc.T("support.page"), Loc.T("support.help"), body);
     }
 }

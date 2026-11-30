@@ -49,11 +49,11 @@ public sealed class PalettePage : PageBase
         var recentText = recents.Count == 0 ? Loc.T("palette.noRecents") : string.Join(", ", recents.Select(id => all.FirstOrDefault(e => e.Id == id)?.Title ?? id));
 
         var body = Ui.Column(0,
-            FeatureUi.Section(Loc.T("palette.title"), Ui.Action(Loc.T("palette.open.now") + " (" + PaletteFeature.OpenShortcut + ")", PaletteFeature.Open, "Filled", 0xef7a),
-                FeatureUi.Setting("palette.limit", "palette.limit.help", limit),
+            SettingKit.Section(Loc.T("palette.title"), Ui.Action(Loc.T("palette.open.now") + " (" + PaletteFeature.OpenShortcut + ")", PaletteFeature.Open, "Filled", 0xef7a),
+                SettingKit.Setting("palette.limit", "palette.limit.help", limit),
                 Ui.Muted(Loc.T("palette.recents") + ": " + recentText)),
-            FeatureUi.Section(Loc.T("palette.shortcuts"), Ui.Muted(Loc.T("palette.shortcuts.help")), search, list,
-                FeatureUi.Reset("palette.resetKeys", () =>
+            SettingKit.Section(Loc.T("palette.shortcuts"), Ui.Muted(Loc.T("palette.shortcuts.help")), search, list,
+                SettingKit.Reset("palette.resetKeys", () =>
                 {
                     foreach (var e in all) s.Remove("palette.key." + e.Id);
                     s.Remove("palette.recents"); s.Remove("palette.limit");

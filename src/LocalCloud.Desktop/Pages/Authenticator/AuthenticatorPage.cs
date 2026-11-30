@@ -143,11 +143,11 @@ public sealed class AuthenticatorPage : PageBase
         Render();
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; _timer.Tick += (_, _) => Tick(); _timer.Start();
         var body = Ui.Column(0,
-            clock is null ? new Border() : FeatureUi.Section(Loc.T("auth.page"), Ui.Text(Loc.T("auth.clock." + clock), Tokens.Type.Body, "Bad", FontWeights.Medium)),
-            FeatureUi.Section(Loc.T("auth.page"), search, count, message, bulk, list),
-            FeatureUi.Section(Loc.T("auth.add"), Ui.Muted(Loc.T("auth.add.link")), link, Ui.Row(addLink), new WrapPanel { Children = { file, new Border { Width = 8 }, clip, new Border { Width = 8 }, camera } },
+            clock is null ? new Border() : SettingKit.Section(Loc.T("auth.page"), Ui.Text(Loc.T("auth.clock." + clock), Tokens.Type.Body, "Bad", FontWeights.Medium)),
+            SettingKit.Section(Loc.T("auth.page"), search, count, message, bulk, list),
+            SettingKit.Section(Loc.T("auth.add"), Ui.Muted(Loc.T("auth.add.link")), link, Ui.Row(addLink), new WrapPanel { Children = { file, new Border { Width = 8 }, clip, new Border { Width = 8 }, camera } },
                 Ui.Muted(Loc.T("auth.add.manual")), issuer, acct, secret, algoSeg, Ui.Row(digits, new Border { Width = 8 }, period), Ui.Row(addManual)),
-            FeatureUi.Section(Loc.T("auth.backup"), Ui.Muted(Loc.T("auth.backup.help")), pass, Ui.Row(export, new Border { Width = 8 }, import), Ui.Muted(Loc.T("auth.export.note")), Ui.Row(plain)));
+            SettingKit.Section(Loc.T("auth.backup"), Ui.Muted(Loc.T("auth.backup.help")), pass, Ui.Row(export, new Border { Width = 8 }, import), Ui.Muted(Loc.T("auth.export.note")), Ui.Row(plain)));
         return Ui.PageFrame(Loc.T("auth.page"), Loc.T("auth.help"), body);
     }
 

@@ -50,19 +50,19 @@ public sealed class NarratorPage : PageBase
             kinds.Children.Add(chip);
         }
         var body = Ui.Column(0,
-            FeatureUi.Section(Loc.T("narr.page"), info,
-                FeatureUi.SwitchSetting("narr.on", "narr.on.help", s.GetBool("narr.on", false), v => s.Set("narr.on", v)),
-                FeatureUi.Setting("narr.kinds", "narr.kinds.help", kinds),
+            SettingKit.Section(Loc.T("narr.page"), info,
+                SettingKit.SwitchSetting("narr.on", "narr.on.help", s.GetBool("narr.on", false), v => s.Set("narr.on", v)),
+                SettingKit.Setting("narr.kinds", "narr.kinds.help", kinds),
                 Ui.Row(Ui.Action(Loc.T("narr.test"), () => Features.Narrator.Speak(s, Loc.T("narr.sample"), force: true), "Filled", 0xe037), new Border { Width = 8 },
                     Ui.Action(Loc.T("narr.test") + " 廣東話", () => Features.Narrator.Speak(s, Loc.T("narr.sampleYue"), force: true), "Tonal", 0xe037), new Border { Width = 8 },
                     Ui.Action(Loc.T("narr.stopNow"), Features.Narrator.Stop, "Quiet", 0xe047))),
-            FeatureUi.Section(Loc.T("narr.voiceEn"),
-                FeatureUi.Setting("narr.voiceEn", "narr.voiceEn.help", Picker("en", v => !Features.Narrator.IsChinese(v.Language))),
-                FeatureUi.Setting("narr.voiceYue", "narr.voiceYue.help", Picker("yue", v => Features.Narrator.IsChinese(v.Language))),
-                FeatureUi.Setting("narr.rate", "narr.rate.help", Number("narr.rate", -10, 10, 0, "narr.rate")),
-                FeatureUi.Setting("narr.pitch", "narr.pitch.help", Number("narr.pitch", -10, 10, 0, "narr.pitch")),
-                FeatureUi.Setting("narr.volume", "narr.volume.help", Number("narr.volume", 0, 100, 100, "narr.volume")),
-                FeatureUi.Reset("narr.reset", () => { foreach (var k in new[] { "narr.on", "narr.kinds", "narr.voice.en", "narr.voice.yue", "narr.rate", "narr.pitch", "narr.volume" }) s.Remove(k); Context.Notify(Loc.T("narr.resetDone"), "good"); Context.Rebuild?.Invoke(); })));
+            SettingKit.Section(Loc.T("narr.voiceEn"),
+                SettingKit.Setting("narr.voiceEn", "narr.voiceEn.help", Picker("en", v => !Features.Narrator.IsChinese(v.Language))),
+                SettingKit.Setting("narr.voiceYue", "narr.voiceYue.help", Picker("yue", v => Features.Narrator.IsChinese(v.Language))),
+                SettingKit.Setting("narr.rate", "narr.rate.help", Number("narr.rate", -10, 10, 0, "narr.rate")),
+                SettingKit.Setting("narr.pitch", "narr.pitch.help", Number("narr.pitch", -10, 10, 0, "narr.pitch")),
+                SettingKit.Setting("narr.volume", "narr.volume.help", Number("narr.volume", 0, 100, 100, "narr.volume")),
+                SettingKit.Reset("narr.reset", () => { foreach (var k in new[] { "narr.on", "narr.kinds", "narr.voice.en", "narr.voice.yue", "narr.rate", "narr.pitch", "narr.volume" }) s.Remove(k); Context.Notify(Loc.T("narr.resetDone"), "good"); Context.Rebuild?.Invoke(); })));
         return Ui.PageFrame(Loc.T("narr.page"), Loc.T("narr.help"), body);
     }
 }

@@ -66,9 +66,9 @@ public sealed class MinecraftPage : PageBase
                 var d = new OpenFileDialog { Filter = "Java archive|*.jar", CheckFileExists = true }; if (d.ShowDialog() != true) return;
                 var (err, sha) = MinecraftFeature.AddJar(name, d.FileName); if (err is not null) Say(Loc.T("mc.err." + err), "Bad"); else { Say(Loc.T("mc.jar.added"), "Good"); RenderDetail(); }
             }, "Tonal", 0xe2c8), new Border { Width = 8 }, Ui.Action(Loc.T("mc.folder"), () => SupportDeskFeature.OpenFolder(folder), "Quiet", 0xe2c8)));
-            jarCard.Add(FeatureUi.SwitchSetting("mc.allow", "mc.allow.help", s.GetBool("mc.allowDownload", false), v => { s.Set("mc.allowDownload", v); RenderDetail(); }));
+            jarCard.Add(SettingKit.SwitchSetting("mc.allow", "mc.allow.help", s.GetBool("mc.allowDownload", false), v => { s.Set("mc.allowDownload", v); RenderDetail(); }));
             if (s.GetBool("mc.allowDownload", false)) jarCard.Add(VersionPicker(name));
-            detail.Children.Add(FeatureUi.Section(Loc.T("mc.jar"), [.. jarCard.Skip(1)]));
+            detail.Children.Add(SettingKit.Section(Loc.T("mc.jar"), [.. jarCard.Skip(1)]));
             // ---- run
             var eula = new CheckBox { Content = Loc.T("mc.eula"), IsChecked = MinecraftFeature.EulaAccepted(name) }; AutomationProperties.SetName(eula, Loc.T("mc.eula"));
             eula.Click += (_, _) => MinecraftFeature.AcceptEula(name, eula.IsChecked == true);
@@ -90,12 +90,12 @@ public sealed class MinecraftPage : PageBase
             var input = Ui.Input("", Loc.T("mc.console.input")); input.Tag = "literal"; input.FontFamily = Tokens.Mono;
             void Send() { if (proc.Send(input.Text)) input.Clear(); }
             input.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) Send(); };
-            detail.Children.Add(FeatureUi.Section(Loc.T("mc.run"), eula, Ui.Muted(Loc.T("mc.eula.help")), Ui.Link(Loc.T("mc.eula.open"), () => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://aka.ms/MinecraftEULA") { UseShellExecute = true })),
-                FeatureUi.Setting("mc.memory", "mc.memory.help", memory), memError, Ui.Row(start, new Border { Width = 8 }, stop, new Border { Width = 12 }, state, new Border { Width = 8 }, uptime), console, Ui.Row(input, new Border { Width = 8 }, Ui.Action(Loc.T("mc.console.send"), Send, "Tonal", 0xe163))));
+            detail.Children.Add(SettingKit.Section(Loc.T("mc.run"), eula, Ui.Muted(Loc.T("mc.eula.help")), Ui.Link(Loc.T("mc.eula.open"), () => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://aka.ms/MinecraftEULA") { UseShellExecute = true })),
+                SettingKit.Setting("mc.memory", "mc.memory.help", memory), memError, Ui.Row(start, new Border { Width = 8 }, stop, new Border { Width = 12 }, state, new Border { Width = 8 }, uptime), console, Ui.Row(input, new Border { Width = 8 }, Ui.Action(Loc.T("mc.console.send"), Send, "Tonal", 0xe163))));
             // ---- properties
-            detail.Children.Add(FeatureUi.Section(Loc.T("mc.properties"), PropertiesEditor(name, folder, Say)));
+            detail.Children.Add(SettingKit.Section(Loc.T("mc.properties"), PropertiesEditor(name, folder, Say)));
             // ---- backups
-            detail.Children.Add(FeatureUi.Section(Loc.T("mc.backups"), BackupsPanel(name, folder, proc, Say)));
+            detail.Children.Add(SettingKit.Section(Loc.T("mc.backups"), BackupsPanel(name, folder, proc, Say)));
             detail.Children.Add(Ui.Action(Loc.T("mc.delete"), async () =>
             {
                 var size = FolderRules.SizeOf(folder);
@@ -229,8 +229,8 @@ public sealed class MinecraftPage : PageBase
         MinecraftFeature.Changed += _handler;
         RenderList(); RenderDetail();
         var body = Ui.Column(0,
-            FeatureUi.Section(Loc.T("mc.java"), javaState, FeatureUi.Setting("mc.java.path", "mc.java.path.help", javaBox), Ui.Action(Loc.T("mc.java.check"), CheckJava, "Tonal", 0xf053)),
-            FeatureUi.Section(Loc.T("mc.servers"), list, newName, Ui.Row(create), message), detail);
+            SettingKit.Section(Loc.T("mc.java"), javaState, SettingKit.Setting("mc.java.path", "mc.java.path.help", javaBox), Ui.Action(Loc.T("mc.java.check"), CheckJava, "Tonal", 0xf053)),
+            SettingKit.Section(Loc.T("mc.servers"), list, newName, Ui.Row(create), message), detail);
         return Ui.PageFrame(Loc.T("mc.page"), Loc.T("mc.help"), body);
     }
 

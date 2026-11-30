@@ -111,10 +111,10 @@ public sealed class ForgePage : PageBase
         }
 
         var body = Ui.Column(0,
-            FeatureUi.Section(Loc.T("forge.accounts"), Ui.Muted(Loc.T("forge.accounts.help")), search, list, Ui.Row(setActive, new Border { Width = 8 }, signOut, new Border { Width = 8 }, refresh), signIn),
-            FeatureUi.Section(Loc.T("forge.publish"), Ui.Row(browse), folderText,
-                FeatureUi.Setting("forge.account", "forge.accounts.help", accountBox), FeatureUi.Setting("forge.owner", "forge.accounts.help", ownerBox), FeatureUi.Setting("forge.name", "forge.accounts.help", nameBox),
-                FeatureUi.SwitchSetting("forge.public", "forge.public.help", _public, v => _public = v), Ui.Muted(Loc.T("forge.route")), route, upstream, Ui.Row(review), message));
+            SettingKit.Section(Loc.T("forge.accounts"), Ui.Muted(Loc.T("forge.accounts.help")), search, list, Ui.Row(setActive, new Border { Width = 8 }, signOut, new Border { Width = 8 }, refresh), signIn),
+            SettingKit.Section(Loc.T("forge.publish"), Ui.Row(browse), folderText,
+                SettingKit.Setting("forge.account", "forge.accounts.help", accountBox), SettingKit.Setting("forge.owner", "forge.accounts.help", ownerBox), SettingKit.Setting("forge.name", "forge.accounts.help", nameBox),
+                SettingKit.SwitchSetting("forge.public", "forge.public.help", _public, v => _public = v), Ui.Muted(Loc.T("forge.route")), route, upstream, Ui.Row(review), message));
         return Ui.PageFrame(Loc.T("forge.page"), Loc.T("forge.help"), body);
     }
 }
