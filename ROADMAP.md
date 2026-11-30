@@ -22,7 +22,7 @@ A tick means implemented and verified.
 ## 4. Services A
 - [x] S3 (first operation set, see docs/parity/s3.md)
 - [x] SQS (first operation set, see docs/parity/sqs.md)
-- [ ] SNS
+- [x] SNS (first operation set)
 - [ ] DynamoDB (on main; expiry, fuzz and deliberate-failure proof open)
 
 ## 5. Services B
