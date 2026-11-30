@@ -10,7 +10,7 @@ internal static class ColourChecks
     {
         check("colour: parses #RGB, #RRGGBB, #RRGGBBAA and names", ColourModel.TryParse("#f00", out var a) && a == new Rgba(255, 0, 0) && ColourModel.TryParse("3E4BD0", out var b) && b.B == 208 && ColourModel.TryParse("#00000080", out var c) && Math.Abs(c.A - 128 / 255.0) < 1e-9 && ColourModel.TryParse("Teal", out var d) && d.G == 128);
         check("colour: parses functional notations", ColourModel.TryParse("rgb(10 20 30)", out var e) && e.G == 20 && ColourModel.TryParse("rgba(255, 0, 0, 50%)", out var f) && Math.Abs(f.A - 0.5) < 1e-9 && ColourModel.TryParse("hsl(120 100% 50%)", out var g) && g == new Rgba(0, 255, 0) && ColourModel.TryParse("cmyk(0% 100% 100% 0%)", out var h) && h == new Rgba(255, 0, 0));
-        check("colour: refuses nonsense", !ColourModel.TryParse("", out _) && !ColourModel.TryParse("#12", out _) && !ColourModel.TryParse("rgb(1 2)", out _) && !ColourModel.TryParse("hsl(a b c)", out _) && !ColourModel.TryParse("notacolour", out _) && !ColourModel.TryParse("rgb(NaN 0 0)", out _));
+        check("colour: refuses nonsense", !ColourModel.TryParse("bad", out _) && !ColourModel.TryParse("", out _) && !ColourModel.TryParse("#12", out _) && !ColourModel.TryParse("rgb(1 2)", out _) && !ColourModel.TryParse("hsl(a b c)", out _) && !ColourModel.TryParse("notacolour", out _) && !ColourModel.TryParse("rgb(NaN 0 0)", out _));
         var rnd = new Random(7); var roundTrip = true;
         for (var i = 0; i < 300; i++)
         {

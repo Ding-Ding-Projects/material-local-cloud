@@ -35,7 +35,7 @@ public static class ColourModel
         text = text.Trim();
         if (Named.TryGetValue(text, out var named)) text = named;
         if (text.StartsWith('#')) return TryHex(text[1..], out colour);
-        if (text.Length is 3 or 4 or 6 or 8 && text.All(Uri.IsHexDigit)) return TryHex(text, out colour);
+        if (text.Length is 6 or 8 && text.All(Uri.IsHexDigit)) return TryHex(text, out colour);
         Match m;
         try { m = Func.Match(text); } catch (RegexMatchTimeoutException) { return false; }
         if (!m.Success) return false;

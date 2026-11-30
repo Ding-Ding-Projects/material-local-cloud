@@ -70,5 +70,17 @@
     "state": "partial",
     "gap": "Loopback-only client, list/show/unload/delete/pull/chat built and tested against a fake and a redirecting loopback server. Not run against a real Ollama (none installed here); no create-from-Modelfile; not probed on hidden desktop.",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- ollama"
+  },
+  {
+    "id": "appearance-editor",
+    "state": "partial",
+    "gap": "Per-element colours with contrast report, theme/accent/density, import/export built and tested. Fonts and density saved but not applied by the shell; overrides need a shell call after theme apply. No named themes.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- appearance"
+  },
+  {
+    "id": "updates-ui",
+    "state": "partial",
+    "gap": "Feed reader, update-coming-soon (off by default, api.github.com only), success and failure takeovers built and tested. Takeovers shown only by preview buttons until the shell calls UpdateTakeover.Show with a real result; no per-stage progress; no sounds. Updates page probed clean on hidden desktop.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- updates"
   }
 ]

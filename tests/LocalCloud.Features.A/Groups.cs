@@ -15,5 +15,7 @@ internal static class Groups
         ("converter", ConverterChecks.Run),
         ("editor", ExternalEditorChecks.Run),
         ("ollama", OllamaChecks.Run),
+        ("updates", UpdatesChecks.Run),
+        ("appearance", AppearanceChecks.Run),
     ];
 }
