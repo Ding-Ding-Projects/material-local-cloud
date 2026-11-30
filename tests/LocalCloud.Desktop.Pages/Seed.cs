@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using LocalCloud.Desktop.Pages.DynamoDb;
+using LocalCloud.Desktop.Pages.Kms;
 using LocalCloud.Desktop.Pages.Sqs;
 
 namespace LocalCloud.Desktop.PageChecks;
@@ -11,6 +12,7 @@ internal static class Seed
     {
         await SqsAsync(run);
         await DynamoAsync(run);
+        await KmsAsync(run);
     }
 
     private static async Task SqsAsync(EngineRun run)
@@ -37,5 +39,14 @@ internal static class Seed
                     ["total"] = new JsonObject { ["N"] = (d * 12.5).ToString(System.Globalization.CultureInfo.InvariantCulture) },
                     ["lines"] = new JsonObject { ["L"] = new JsonArray(new JsonObject { ["M"] = new JsonObject { ["sku"] = new JsonObject { ["S"] = "TEA-014" }, ["qty"] = new JsonObject { ["N"] = "2" } } }) },
                 });
+    }
+
+    private static async Task KmsAsync(EngineRun run)
+    {
+        var ops = new KmsOps(run.Root);
+        var key = await ops.CreateAsync("Encrypts order payloads", "SYMMETRIC_DEFAULT", "ENCRYPT_DECRYPT", null, [("team", "shop")], "orders");
+        await ops.CreateAsync("Signs invoices", "ECC_NIST_P256", "SIGN_VERIFY", null, null, "invoice-signing");
+        await ops.CreateAsync("Old key kept for reading", "SYMMETRIC_DEFAULT", "ENCRYPT_DECRYPT", null);
+        await ops.CreateGrantAsync(key.Id, $"arn:aws:iam::{run.Connection.Account}:root", ["Encrypt", "Decrypt"], "console-grant");
     }
 }
