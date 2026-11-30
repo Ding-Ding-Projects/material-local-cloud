@@ -37,51 +37,51 @@
  {
   "id": "school-mode",
   "name": "School mode",
-  "state": "built",
-  "gap": "The unlock ladder is wired to lock prompts, not to the School mode off prompt; funny-level and language rows in the shell's Settings page are not hidden (shell page).",
+  "state": "partial",
+  "gap": "The unlock ladder is wired to lock prompts, not to the School mode off prompt; funny-level and language rows in the shell's Settings page are not hidden (shell page). Own checks pass; the merged layout probe and a check in the installed app are open.",
   "check": "SchoolChecks.cs (28)"
  },
  {
   "id": "narration",
   "name": "Narration",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "partial",
+  "gap": "Speech is never played in checks; real speech was not heard on the headless desktop. Pitch depends on the installed voice. Own checks pass; the merged layout probe and a check in the installed app are open.",
+  "check": "SoundChecks.cs (admission, bounded queue, language, markup)"
  },
  {
   "id": "action-sound-effects",
   "name": "Action sound effects",
   "state": "partial",
-  "gap": "Only the vocabulary success and refusal cues exist; no other actions play sounds.",
-  "check": "none yet"
+  "gap": "Playback is never exercised in checks (silent mode); volume scaling is checked on the WAV bytes. Own checks pass; the merged layout probe and a check in the installed app are open.",
+  "check": "SoundChecks.cs (28 with narrator)"
  },
  {
   "id": "scheduled-settings",
   "name": "Scheduled settings",
-  "state": "built",
-  "gap": "HTTPS and Home Assistant sources are not built; Local and File sources work.",
+  "state": "partial",
+  "gap": "Only local sources exist.",
   "check": "ScheduleChecks.cs (22)"
  },
  {
   "id": "display-name",
   "name": "Display name",
-  "state": "built",
-  "gap": "Other pages' prose is not templated through the chosen name; the title bar text and window title follow it.",
+  "state": "partial",
+  "gap": "Other pages' prose is not templated through the chosen name; the title bar text and window title follow it. Own checks pass; the merged layout probe and a check in the installed app are open.",
   "check": "ScheduleChecks.cs"
  },
  {
   "id": "adhd-modes",
   "name": "Adhd modes",
-  "state": "built",
-  "gap": "Focus dims by finding the workspace in the shell layout; if the layout changes the dim bands are skipped and nothing is hidden.",
+  "state": "partial",
+  "gap": "Focus dims by finding the workspace in the shell layout; if the layout changes the dim bands are skipped and nothing is hidden. Own checks pass; the merged layout probe and a check in the installed app are open.",
   "check": "AdhdChecks.cs (16), capture adhd-all-modes-on"
  },
  {
   "id": "dim-sum",
   "name": "Dim sum",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "partial",
+  "gap": "No catalogue cache; the picture fetch is per surprise and off by default. Own checks pass; the merged layout probe and a check in the installed app are open.",
+  "check": "DimSumChecks.cs (14)"
  },
  {
   "id": "dim-sum-photo-source",
@@ -142,9 +142,9 @@
  {
   "id": "logo-customization",
   "name": "Logo customization",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "partial",
+  "gap": "Presets, safe picture reading (signature, header, bomb, CRC, animated refused), framing, report, PNG sizes and icon, staged activation with rollback built and tested. Shell does not yet consume the activated logo; probe result recorded in the commit. Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
+  "check": "dotnet run --project tests/LocalCloud.Features.A -- logo"
  },
  {
   "id": "overlay-panels",
@@ -164,8 +164,8 @@
   "id": "accessibility-sizing",
   "name": "Accessibility sizing",
   "state": "partial",
-  "gap": "Controls carry accessible names and probes check minimum size 960x720; 200 percent scale was not probed.",
-  "check": "probe: missing names and clipping"
+  "gap": "No letter spacing (the text block has no such property); the filter recolours theme tokens, not pictures. Own checks pass; the merged layout probe and a check in the installed app are open.",
+  "check": "AccessibilityChecks.cs (17), capture accessibility"
  },
  {
   "id": "functional-ui",
@@ -184,9 +184,9 @@
  {
   "id": "extension-support",
   "name": "Extension support",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "partial",
+  "gap": "No signing or publisher trust; the permission review is the only gate. Own checks pass; the merged layout probe and a check in the installed app are open.",
+  "check": "ExtensionChecks.cs (25), includes a real PowerShell extension"
  },
  {
   "id": "tabs",
@@ -199,21 +199,21 @@
   "id": "regex-search",
   "name": "Regex search",
   "state": "partial",
-  "gap": "Each search field has regex and case switches with bounded execution; the full builder is not built.",
-  "check": "none yet"
+  "gap": "Attaches via RegexBuilderAttach.Wrap; not yet on every SearchBox until the Shell feature seam lands. Folder search and replacement-token editor have logic but no panel. Explanations English only. Layout probe clean on hidden desktop (all languages, themes, 2 sizes).",
+  "check": "dotnet run --project tests/LocalCloud.Features.A -- regex"
  },
  {
   "id": "command-palette",
   "name": "Command palette",
-  "state": "built",
-  "gap": "Resource teleport lists services; per-resource entries need providers from the service pages (PaletteRegistry.AddProvider).",
+  "state": "partial",
+  "gap": "Resource teleport lists services; per-resource entries need providers from the service pages (PaletteRegistry.AddProvider). Own checks pass; the merged layout probe and a check in the installed app are open.",
   "check": "PaletteChecks.cs (19)"
  },
  {
   "id": "context-menus",
   "name": "Context menus",
-  "state": "built",
-  "gap": "The menu popup is a separate window, so it is verified by registry and ancestry checks, not a capture.",
+  "state": "partial",
+  "gap": "The menu popup is a separate window, so it is verified by registry and ancestry checks, not a capture. Own checks pass; the merged layout probe and a check in the installed app are open.",
   "check": "PaletteChecks.cs"
  },
  {
@@ -233,16 +233,16 @@
  {
   "id": "guided-forms",
   "name": "Guided forms",
-  "state": "built",
-  "gap": "The helper is demonstrated on one example form; other pages' forms need to adopt it.",
+  "state": "partial",
+  "gap": "The helper is demonstrated on one example form; other pages' forms need to adopt it. Own checks pass; the merged layout probe and a check in the installed app are open.",
   "check": "ProgressFormsChecks.cs"
  },
  {
   "id": "info-icon-guidance",
   "name": "Info icon guidance",
   "state": "partial",
-  "gap": "Help text sits under page titles; per-control info icons are not built.",
-  "check": "none yet"
+  "gap": "Only this branch's own pages use the info icon helper; other pages need to adopt it. Own checks pass; the merged layout probe and a check in the installed app are open.",
+  "check": "PaletteChecks.cs, probe layout report"
  },
  {
   "id": "settings-explanations",
@@ -261,15 +261,15 @@
  {
   "id": "data-folder-choice",
   "name": "Data folder choice",
-  "state": "built",
-  "gap": "Program.cs must call ProfileLocation.Resolve before the settings store opens; until then a chosen profile folder is verified and recorded but not used at launch.",
+  "state": "partial",
+  "gap": "The chosen folder is recorded but not used at launch yet.",
   "check": "HistoryChecks.cs"
  },
  {
   "id": "blank-editors",
   "name": "Blank editors",
-  "state": "built",
-  "gap": "Presets are wired into scheduled settings and quiet hours only.",
+  "state": "partial",
+  "gap": "Presets are wired into scheduled settings and quiet hours only. Own checks pass; the merged layout probe and a check in the installed app are open.",
   "check": "ProgressFormsChecks.cs (22)"
  },
  {
@@ -282,36 +282,36 @@
  {
   "id": "element-locks",
   "name": "Element locks",
-  "state": "built",
-  "gap": "No appearance editor exists in this app, so individual appearance values are not lockable; credentials are sealed with Windows DPAPI in the profile, not the Credential Manager.",
+  "state": "partial",
+  "gap": "No appearance editor exists in this app, so individual appearance values are not lockable; credentials are sealed with Windows DPAPI in the profile, not the Credential Manager. Own checks pass; the merged layout probe and a check in the installed app are open.",
   "check": "LockChecks.cs (56 with ladder, tickets, QR)"
  },
  {
   "id": "support-tickets",
   "name": "Support tickets",
-  "state": "built",
-  "gap": "Opening the folder in Explorer was not exercised on the headless desktop.",
+  "state": "partial",
+  "gap": "Opening the folder in Explorer was not exercised on the headless desktop. Own checks pass; the merged layout probe and a check in the installed app are open.",
   "check": "LockChecks.cs, capture support-desk"
  },
  {
   "id": "unlock-ladder",
   "name": "Unlock ladder",
-  "state": "built",
-  "gap": "Dim sum rung uses eight local dish names, no photos.",
+  "state": "partial",
+  "gap": "Dim sum rung uses eight local dish names, no photos. Own checks pass; the merged layout probe and a check in the installed app are open.",
   "check": "LockChecks.cs, capture ladder-dim-sum"
  },
  {
   "id": "authenticator",
   "name": "Authenticator",
-  "state": "built",
-  "gap": "Live camera scan is written but could not be exercised without a camera; its rules and decoder are checked.",
+  "state": "partial",
+  "gap": "Live camera scan is written but could not be exercised without a camera; its rules and decoder are checked. Own checks pass; the merged layout probe and a check in the installed app are open.",
   "check": "AuthenticatorChecks.cs (29)"
  },
  {
   "id": "qr-pairing",
   "name": "Qr pairing",
-  "state": "built",
-  "gap": "Scanning the displayed QR with a real phone was not done; the drawn code is read back by the picture reader.",
+  "state": "partial",
+  "gap": "Live camera scanning has not been exercised.",
   "check": "AuthenticatorChecks.cs, LockChecks.cs"
  },
  {
@@ -331,8 +331,8 @@
  {
   "id": "local-history",
   "name": "Local history",
-  "state": "built",
-  "gap": "Optional push to a remote is not built.",
+  "state": "partial",
+  "gap": "Optional push to a remote is not built. Own checks pass; the merged layout probe and a check in the installed app are open.",
   "check": "HistoryChecks.cs (43 with folders)"
  },
  {
@@ -373,8 +373,8 @@
  {
   "id": "notifications",
   "name": "Notifications",
-  "state": "built",
-  "gap": "The shell's own Notify does not feed the history yet; the shell seam has no notification observer. Quiet hours, filters, centre, toasts and persistence work for notices posted through the hub (and the status bar shows unread through the shell seam).",
+  "state": "partial",
+  "gap": "Shell messages do not reach the history yet.",
   "check": "tests/LocalCloud.Features.B/NotificationChecks.cs (20)"
  },
  {
@@ -401,9 +401,9 @@
  {
   "id": "base64-tools",
   "name": "Base64 tools",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "partial",
+  "gap": "Not yet captured on a hidden desktop; file tab dialogs untested in UI.",
+  "check": "dotnet run --project tests/LocalCloud.Features.A -- base64"
  },
  {
   "id": "quicktype-studio",
@@ -415,16 +415,16 @@
  {
   "id": "virtual-disk-manager",
   "name": "Virtual disk manager",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "partial",
+  "gap": "Header inspection and real VHD/VHDX creation verified by test; ISO/VHD parsing; super-confirmed delete built. Attach/detach through the elevation prompt not exercised (consent is the person's). No resize/convert/differencing Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
+  "check": "dotnet run --project tests/LocalCloud.Features.A -- disks"
  },
  {
   "id": "minecraft-server-manager",
   "name": "Minecraft server manager",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "partial",
+  "gap": "A real server file has not been run.",
+  "check": "MinecraftChecks.cs (33)"
  },
  {
   "id": "minecraft-world-generator",
@@ -457,23 +457,23 @@
  {
   "id": "forge-publishing",
   "name": "Forge publishing",
-  "state": "built",
-  "gap": "Real sign-in and real publishing need a person and an account and were not run; no pull requests or releases.",
+  "state": "partial",
+  "gap": "Real sign-in and publishing have not been exercised.",
   "check": "ForgeChecks.cs (22, fake runner)"
  },
  {
   "id": "progress-recovery",
   "name": "Progress recovery",
-  "state": "built",
-  "gap": "The dock is a bottom bar; optional slow phases are modelled for the verify operation only.",
+  "state": "partial",
+  "gap": "The dock is a bottom bar; optional slow phases are modelled for the verify operation only. Own checks pass; the merged layout probe and a check in the installed app are open.",
   "check": "ProgressFormsChecks.cs"
  },
  {
   "id": "drawesome-drawing",
   "name": "Drawesome drawing",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "partial",
+  "gap": "Seven pens with width behaviour, partial eraser, Shift lock, shortcuts, shape-changing toolbar, SVG and PNG 1-3x export, persistence built and tested. Undo history not saved across restart; no pressure; not joined to history/export catalogue/element locks Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
+  "check": "dotnet run --project tests/LocalCloud.Features.A -- drawing"
  },
  {
   "id": "completeness-parity",
@@ -602,20 +602,6 @@
   "check": ""
  },
  {
-  "id": "regex-builder",
-  "name": "regex-builder",
-  "state": "partial",
-  "gap": "Attaches via RegexBuilderAttach.Wrap; not yet on every SearchBox until the Shell feature seam lands. Folder search and replacement-token editor have logic but no panel. Explanations English only. Layout probe clean on hidden desktop (all languages, themes, 2 sizes).",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- regex"
- },
- {
-  "id": "base64",
-  "name": "base64",
-  "state": "partial",
-  "gap": "Not yet captured on a hidden desktop; file tab dialogs untested in UI.",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- base64"
- },
- {
   "id": "table-exports",
   "name": "table-exports",
   "state": "partial",
@@ -658,80 +644,10 @@
   "check": "dotnet run --project tests/LocalCloud.Features.A -- updates"
  },
  {
-  "id": "virtual-disks",
-  "name": "virtual-disks",
-  "state": "partial",
-  "gap": "Header inspection and real VHD/VHDX creation verified by test; ISO/VHD parsing; super-confirmed delete built. Attach/detach through the elevation prompt not exercised (consent is the person's). No resize/convert/differencing Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- disks"
- },
- {
-  "id": "drawing",
-  "name": "drawing",
-  "state": "partial",
-  "gap": "Seven pens with width behaviour, partial eraser, Shift lock, shortcuts, shape-changing toolbar, SVG and PNG 1-3x export, persistence built and tested. Undo history not saved across restart; no pressure; not joined to history/export catalogue/element locks Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- drawing"
- },
- {
-  "id": "logo-studio",
-  "name": "logo-studio",
-  "state": "partial",
-  "gap": "Presets, safe picture reading (signature, header, bomb, CRC, animated refused), framing, report, PNG sizes and icon, staged activation with rollback built and tested. Shell does not yet consume the activated logo; probe result recorded in the commit. Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- logo"
- },
- {
-  "id": "info-icons",
-  "name": "info-icons",
-  "state": "built",
-  "gap": "Only this branch's own pages use the info icon helper; other pages need to adopt it.",
-  "check": "PaletteChecks.cs, probe layout report"
- },
- {
-  "id": "narrator",
-  "name": "narrator",
-  "state": "built",
-  "gap": "Speech is never played in checks; real speech was not heard on the headless desktop. Pitch depends on the installed voice.",
-  "check": "SoundChecks.cs (admission, bounded queue, language, markup)"
- },
- {
-  "id": "action-sounds",
-  "name": "action-sounds",
-  "state": "built",
-  "gap": "Playback is never exercised in checks (silent mode); volume scaling is checked on the WAV bytes.",
-  "check": "SoundChecks.cs (28 with narrator)"
- },
- {
   "id": "guided-tour",
   "name": "guided-tour",
-  "state": "built",
-  "gap": "Ten stops; none for pages owned by other branches.",
+  "state": "partial",
+  "gap": "Ten stops; none for pages owned by other branches. Own checks pass; the merged layout probe and a check in the installed app are open.",
   "check": "TourChecks.cs (9), capture tour-search-step"
- },
- {
-  "id": "accessibility",
-  "name": "accessibility",
-  "state": "built",
-  "gap": "No letter spacing (the text block has no such property); the filter recolours theme tokens, not pictures.",
-  "check": "AccessibilityChecks.cs (17), capture accessibility"
- },
- {
-  "id": "dim-sum-surprise",
-  "name": "dim-sum-surprise",
-  "state": "built",
-  "gap": "No catalogue cache; the picture fetch is per surprise and off by default.",
-  "check": "DimSumChecks.cs (14)"
- },
- {
-  "id": "extension-host",
-  "name": "extension-host",
-  "state": "built",
-  "gap": "No signing or publisher trust; the permission review is the only gate.",
-  "check": "ExtensionChecks.cs (25), includes a real PowerShell extension"
- },
- {
-  "id": "minecraft-servers",
-  "name": "minecraft-servers",
-  "state": "built",
-  "gap": "Local process only; no flavours, plugins, world generation, Docker or SSH; a real Minecraft jar was not run (the process is checked with a stand-in).",
-  "check": "MinecraftChecks.cs (33)"
  }
 ]
