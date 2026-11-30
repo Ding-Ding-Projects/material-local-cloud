@@ -287,7 +287,7 @@ public sealed class AuthenticatorVault
 /// </summary>
 public static class AuthenticatorBackup
 {
-    public const string FormatName = "material-docker-image.authenticator-backup";
+    public const string FormatName = "material-local-cloud.authenticator-backup";
     public const int DefaultIterations = 600_000, MinIterations = 100_000, MaxIterations = 2_000_000, MinPassphrase = 8, MaxFileBytes = 512 * 1024;
 
     private sealed class Envelope

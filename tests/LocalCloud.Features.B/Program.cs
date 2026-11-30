@@ -14,6 +14,7 @@ var thread = new Thread(() =>
     SchoolChecks.Run(c);
     HistoryChecks.Run(c);
     LockChecks.Run(c);
+    AuthenticatorChecks.Run(c);
     code = c.Finish();
 });
 thread.SetApartmentState(ApartmentState.STA);
