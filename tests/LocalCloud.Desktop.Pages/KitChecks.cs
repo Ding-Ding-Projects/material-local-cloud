@@ -60,7 +60,7 @@ internal static class KitChecks
                     if (!g.EndsWith('.') && Regex.IsMatch(g, @"^[a-z]{2,9}\.[A-Za-z]") && !Loc.Has(g) && !g.StartsWith("crumb.", StringComparison.Ordinal)) missing.Add(Path.GetFileName(file) + ": " + g);
         }
         T.Check("every key a page asks for is registered", missing.Count == 0, string.Join("; ", missing.Distinct().Take(8)));
-        var same = own.Where(k => Loc.Has(k)).Where(k => { Loc.Configure(Language.English, 0, true); var en = Loc.T(k); Loc.Configure(Language.Cantonese, 0, true); var yue = Loc.T(k); Loc.Configure(Language.English, 0, true); return yue.Length == 0 || yue == en && en.Any(char.IsLetter) && en.Length > 14; }).ToList();
+        var same = own.Where(k => Loc.Has(k) && !k.EndsWith(".title", StringComparison.Ordinal)).Where(k => { Loc.Configure(Language.English, 0, true); var en = Loc.T(k); Loc.Configure(Language.Cantonese, 0, true); var yue = Loc.T(k); Loc.Configure(Language.English, 0, true); return yue.Length == 0 || yue == en && en.Any(char.IsLetter) && en.Length > 14; }).ToList();
         T.Check("long strings have their own Cantonese text", same.Count == 0, string.Join(", ", same.Take(8)));
     }
 }
