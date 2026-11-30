@@ -6,7 +6,7 @@ A tick means implemented and verified.
 - [x] Public repository, licence, instructions and publication scan
 
 ## 1. Workspace proof and design
-- [ ] dockview hosted in WPF with native panels: focus, scale, drag and accessibility proof
+- [ ] dockview hosted in WPF with native panels (18 of 18 checks at 150% scale; other scales and screen-reader order open)
 - [ ] Reviewed design boards for the shell, Home and S3
 
 ## 2. Platform
