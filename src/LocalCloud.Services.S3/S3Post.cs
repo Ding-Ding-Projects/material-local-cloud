@@ -19,6 +19,9 @@ public sealed partial class S3Service
         RequestId = c.RequestId, Signature = c.Signature, PayloadHash = c.PayloadHash, Operation = c.Operation, BodyStream = c.BodyStream,
     };
 
+    /// <summary>The text of a JSON string, or null for any other kind of value, so a hostile policy cannot make a read throw.</summary>
+    private static string? TextOf(JsonElement element) => element.ValueKind == JsonValueKind.String ? element.GetString() : null;
+
     private static bool PolicyCondition(JsonElement condition, Dictionary<string, string> fields, string bucket, long fileLength, HashSet<string> covered)
     {
         string Field(string name) => name.StartsWith('$') ? name[1..] : name;
@@ -32,20 +35,20 @@ public sealed partial class S3Service
             foreach (var p in condition.EnumerateObject())
             {
                 covered.Add(p.Name.ToLowerInvariant());
-                if (Value(p.Name) != p.Value.GetString()) return false;
+                if (Value(p.Name) != TextOf(p.Value)) return false;
             }
             return true;
         }
         if (condition.ValueKind != JsonValueKind.Array) return false;
         var items = condition.EnumerateArray().ToList();
         if (items.Count != 3) return false;
-        var op = items[0].GetString()?.ToLowerInvariant();
+        var op = TextOf(items[0])?.ToLowerInvariant();
         if (op == "content-length-range")
-            return items[1].TryGetInt64(out var min) && items[2].TryGetInt64(out var max) && fileLength >= min && fileLength <= max;
-        var name = items[1].GetString() ?? "";
+            return items[1].ValueKind == JsonValueKind.Number && items[2].ValueKind == JsonValueKind.Number && items[1].TryGetInt64(out var min) && items[2].TryGetInt64(out var max) && fileLength >= min && fileLength <= max;
+        var name = TextOf(items[1]) ?? "";
         covered.Add(Field(name).ToLowerInvariant());
         var actual = Value(name);
-        var expected = items[2].GetString() ?? "";
+        var expected = TextOf(items[2]) ?? "";
         return op switch
         {
             "eq" => actual == expected,
@@ -88,7 +91,8 @@ public sealed partial class S3Service
             using (document)
             {
                 var root = document.RootElement;
-                if (!root.TryGetProperty("expiration", out var exp) || !DateTimeOffset.TryParse(exp.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var expires))
+                if (root.ValueKind != JsonValueKind.Object) throw S3Errors.Make("InvalidPolicyDocument", "Invalid Policy: Invalid JSON.");
+                if (!root.TryGetProperty("expiration", out var exp) || !DateTimeOffset.TryParse(TextOf(exp), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var expires))
                     throw S3Errors.Make("InvalidPolicyDocument", "Invalid Policy: Policy missing expiration.");
                 if (c.Now > expires) throw S3Errors.Denied("Invalid according to Policy: Policy expired.");
                 var covered = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "file", "policy", "x-amz-signature" };
@@ -99,7 +103,7 @@ public sealed partial class S3Service
                 {
                     if (!PolicyCondition(condition, forCheck, bucket.Name, file.Length, covered))
                         throw S3Errors.Denied("Invalid according to Policy: Policy Condition failed: " + condition.GetRawText());
-                    if (condition.ValueKind == JsonValueKind.Object && condition.TryGetProperty("bucket", out _) || condition.ValueKind == JsonValueKind.Array && condition.GetArrayLength() == 3 && condition[1].GetString() == "$bucket") bucketConditioned = true;
+                    if (condition.ValueKind == JsonValueKind.Object && condition.TryGetProperty("bucket", out _) || condition.ValueKind == JsonValueKind.Array && condition.GetArrayLength() == 3 && TextOf(condition[1]) == "$bucket") bucketConditioned = true;
                 }
                 if (!bucketConditioned) throw S3Errors.Denied("Invalid according to Policy: Policy Condition failed: [\"eq\", \"$bucket\", \"" + bucket.Name + "\"]");
                 foreach (var name in forCheck.Keys)
