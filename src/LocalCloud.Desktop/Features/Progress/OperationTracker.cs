@@ -116,7 +116,7 @@ public static class ProgressFeature
     {
         OperationTracker.Configure(context.Settings.Folder);
         PaletteRegistry.AddSetting(context, "operations", "ops.page", "operations");
-        PaletteRegistry.Add("cmd.ops", "ops.cmd", "palette.group.command", 0xe887, () => context.Open("operations"));
+        PaletteRegistry.Add("cmd.ops", "ops.cmd", "palette.group.command", 0xe8fd, () => context.Open("operations"));
     }
 }
 

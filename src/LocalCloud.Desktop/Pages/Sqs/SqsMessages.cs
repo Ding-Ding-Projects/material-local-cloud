@@ -37,7 +37,7 @@ public sealed partial class SqsPage
             _ = int.TryParse(delay.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var d);
             string id = "";
             if (await Do(async () => id = await Ops.SendAsync(_messageQueue!, body.Text, Math.Clamp(d, 0, 900), attrs.Tags, group.Text, dedup.Text))) { Say("good", Loc.T("sqs.m.sent", id)); body.Text = ""; }
-        }, "Filled", 0xe163);
+        }, "Filled", 0xe164);
         var sendCard = Container.Create(Loc.T("sqs.m.send"), new StackPanel
         {
             Children = { K.Field(Loc.T("sqs.m.body"), body), K.Field(Loc.T("sqs.m.delay"), delay), fifoFields, K.Field(Loc.T("sqs.m.attrs"), attrs, Loc.T("sqs.m.attrsHint")), send },
@@ -83,7 +83,7 @@ public sealed partial class SqsPage
         var purge = Ui.Action(Loc.T("sqs.m.purge"), async () =>
         {
             if (_known.FirstOrDefault(q => q.Url == _messageQueue) is { } q) await PurgeAsync([q]);
-        }, "Outlined", 0xe872);
+        }, "Outlined", 0xe92e);
         var root = new StackPanel
         {
             Children = { K.Field(Loc.T("sqs.m.queue"), queue), columns, new Border { Height = 16 }, Container.Create(Loc.T("sqs.m.received"), table, null, purge) },

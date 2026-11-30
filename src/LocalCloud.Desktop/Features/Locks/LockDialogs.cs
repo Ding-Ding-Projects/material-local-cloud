@@ -23,7 +23,14 @@ public static class LockDialogs
 
     private static UIElement Disclosure() => Ui.Column(4,
         Ui.Text(Loc.T("lock.disclosure"), Tokens.Type.Label, "Warn"),
-        Ui.Text(Loc.T("lock.recovery", FeaturePaths.DataDirectory), Tokens.Type.Caption, "Mut"));
+        Recovery(Tokens.Type.Caption));
+
+    /// <summary>The reset instructions: the sentence is wording, the folder path under it is literal and never reworded.</summary>
+    public static UIElement Recovery(double size)
+    {
+        var path = Ui.Text(FeaturePaths.DataDirectory, size, "Mut", mono: true); path.Tag = "literal";
+        return Ui.Column(2, Ui.Text(Loc.T("lock.recovery"), size, "Mut"), path);
+    }
 
     // ---- unlock prompt -----------------------------------------------------------------------------------------------------
 

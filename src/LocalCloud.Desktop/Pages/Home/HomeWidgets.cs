@@ -201,7 +201,7 @@ public sealed class HealthWidget : HomeWidget
         var names = d.Running ? d.Services : ServiceCatalogue.All.Where(s => s.Engine).Select(s => s.Id).ToList();
         foreach (var n in names)
         {
-            var row = new Grid { Margin = new Thickness(0, 4, 8, 4) };
+            var row = new Grid { Margin = new Thickness(0, 4, 28, 4) };
             row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.Children.Add(Literal(n, Tokens.Type.Body, "Tx"));
             var status = StatusIndicator.Create(d.Running ? "good" : "stopped", d.Running ? Loc.T("home.ready") : Loc.T("home.stoppedState"));
@@ -276,7 +276,7 @@ public sealed class HappenedWidget : HomeWidget
             g.Children.Add(dot);
             var text = Literal($"{r.Service}:{r.Operation}  {r.Status}", Tokens.Type.Label, "Tx"); text.Margin = new Thickness(0, 0, 8, 0); Grid.SetColumn(text, 1); g.Children.Add(text);
             var time = Literal(r.Time.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture), Tokens.Type.Caption, "Mut"); Grid.SetColumn(time, 2); g.Children.Add(time);
-            AutomationProperties.SetName(g, $"{r.Service} {r.Operation} {r.Status}");
+            AutomationProperties.SetName(g, $"{r.Service} {r.Operation} {r.Status}"); g.Tag = "literal-name";
             _rows.Children.Add(g);
         }
         if (_rows.Children.Count == 0) _rows.Children.Add(Ui.Muted(d.Running ? Loc.T("home.none") : Loc.T("home.stopped")));

@@ -55,7 +55,7 @@ public sealed class TopologyPage : ConsolePage
         {
             var service = s;
             var box = K.Check(ServiceName(s), !_hidden.Contains(s), on => { if (on) _hidden.Remove(service); else _hidden.Add(service); Draw(); });
-            box.Margin = new Thickness(0, 0, 16, 0); filters.Children.Add(box);
+            box.Margin = new Thickness(0, 0, 16, 0); box.Tag = "literal"; filters.Children.Add(box);
         }
         var zoom = Ui.Segments([("0.75", "75%"), ("1", "100%"), ("1.25", "125%"), ("1.5", "150%")], _zoom.ToString("0.##", CultureInfo.InvariantCulture), v => { _zoom = double.Parse(v, CultureInfo.InvariantCulture); Draw(); }, Loc.T("topo.zoom"));
 
@@ -114,7 +114,7 @@ public sealed class TopologyPage : ConsolePage
         foreach (var service in TopologyOps.Services)
             if (placed.FirstOrDefault(p => p.Node.Service == service) is { } first)
             {
-                var title = Ui.Text(ServiceName(service), Tokens.Type.Label, "Dim", FontWeights.Bold, wrap: false);
+                var title = Ui.Text(ServiceName(service), Tokens.Type.Label, "Dim", FontWeights.Bold, wrap: false); title.Tag = "literal";
                 Canvas.SetLeft(title, first.X); Canvas.SetTop(title, TopologyOps.Margin); canvas.Children.Add(title);
             }
         // Relations first, so nodes sit on top of them.
@@ -137,7 +137,7 @@ public sealed class TopologyPage : ConsolePage
             var button = new Button { Content = grid, Style = (Style)Application.Current.FindResource("Quiet"), Padding = new Thickness(0), Width = TopologyOps.NodeWidth, Height = TopologyOps.NodeHeight, HorizontalContentAlignment = HorizontalAlignment.Stretch };
             var card = new Border { Child = button, CornerRadius = Tokens.Sm, BorderThickness = new Thickness(selected ? 2 : 1), Width = TopologyOps.NodeWidth, Height = TopologyOps.NodeHeight, ClipToBounds = true };
             Ui.Paint(card, Border.BackgroundProperty, "S1"); Ui.Paint(card, Border.BorderBrushProperty, selected ? "Accent" : "Ln");
-            AutomationProperties.SetName(button, $"{ServiceName(node.Service)}: {node.Label}");
+            AutomationProperties.SetName(button, $"{ServiceName(node.Service)}: {node.Label}"); button.Tag = "literal-name";
             button.Click += (_, _) => { _selected = node.Id; Draw(); Inspect(node); };
             Canvas.SetLeft(card, p.X); Canvas.SetTop(card, p.Y); canvas.Children.Add(card);
             // The pulse is a ring around the node that flashes when its service has just handled a request.
@@ -176,7 +176,7 @@ public sealed class TopologyPage : ConsolePage
         var related = _graph.Edges.Where(e => e.From == node.Id || e.To == node.Id).ToList();
         var panel = new StackPanel();
         var name = Ui.Heading(node.Label); name.Tag = "literal";
-        panel.Children.Add(name); panel.Children.Add(Ui.Pill(ServiceName(node.Service), "S3", "Dim"));
+        panel.Children.Add(name); { var pill = Ui.Pill(ServiceName(node.Service), "S3", "Dim"); pill.Tag = "literal"; panel.Children.Add(pill); }
         panel.Children.Add(new Border { Height = 8 });
         if (node.Arn.Length > 0) panel.Children.Add(K.Copyable(Loc.T("kit.arn"), node.Arn, Context));
         var d = Ui.Text(node.Detail, Tokens.Type.Body, "Tx"); d.Tag = "literal"; panel.Children.Add(d);

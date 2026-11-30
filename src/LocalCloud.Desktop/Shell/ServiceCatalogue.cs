@@ -8,7 +8,7 @@ public static class ServiceCatalogue
     // Category keys are registered in ShellStrings. Service names are product names and are never reworded.
     public static readonly IReadOnlyList<ServiceInfo> All =
     [
-        new("s3", "S3", "cat.storage", 0xe1db),
+        new("s3", "S3", "cat.storage", 0xe1db, true),
         new("lambda", "Lambda", "cat.compute", 0xea0b),
         new("dynamodb", "DynamoDB", "cat.database", 0xf20e, true),
         new("sqs", "SQS", "cat.integration", 0xe0ee, true),
@@ -23,5 +23,5 @@ public static class ServiceCatalogue
         new("cloudformation", "CloudFormation", "cat.management", 0xf720),
     ];
 
-    public static readonly string[] DefaultFavourites = ["sqs", "dynamodb", "kms", "iam", "logs"];
+    public static readonly string[] DefaultFavourites = ["s3", "sqs", "dynamodb", "kms", "iam", "logs"];
 }

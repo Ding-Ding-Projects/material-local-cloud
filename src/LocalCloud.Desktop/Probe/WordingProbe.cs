@@ -54,6 +54,16 @@ internal static class WordingProbe
         var tabs = window.Workspace.OpenIds.Count > 0 && window.Pages.Any(p => Loc.T(p.Meta.TitleKey) == "Base");
         if (!tabs) findings.Add(new("wording-not-in-titles", "drop", "no page title carries the new word"));
 
+        // Three pages with the new wording applied, drawn and measured like any other state.
+        var shots = Path.Combine(folder, "shots"); Directory.CreateDirectory(shots);
+        foreach (var id in new[] { "home", "s3", "settings" })
+        {
+            if (window.Pages.All(p => p.Meta.Id != id)) continue;
+            window.Width = 1440; window.Height = 960; window.OpenPage(id); LayoutProbe.Settle();
+            LayoutProbe.Analyse(window, $"wording-applied/{id}", findings);
+            LayoutProbe.Save(window, Path.Combine(shots, $"wording-applied-{id}.png"));
+        }
+
         // Persistence across a restart: forget everything in memory, then restore from the profile as a new run does.
         var count = Wording.Count;
         Wording.ForgetInMemory();

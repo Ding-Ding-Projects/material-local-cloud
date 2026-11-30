@@ -8,6 +8,8 @@ public static class ControlStrings
     public static IReadOnlyDictionary<string, Str> All { get; } = new Dictionary<string, Str>
     {
         ["ctl.info"] = new("Info", "資訊"),
+        ["tbl.filters.hide"] = new("Hide filters", "收起篩選"), ["tbl.filters.show"] = new("Show filters", "展開篩選"),
+        ["tbl.filters.active"] = new("A filter is active: {0}", "篩選運作中:{0}"),
         ["tbl.columns"] = new("Table preferences", "表格偏好設定"),
         ["tbl.visibleColumns"] = new("Visible columns", "顯示的欄位"),
         ["tbl.pageSize"] = new("Rows per page", "每頁列數"),

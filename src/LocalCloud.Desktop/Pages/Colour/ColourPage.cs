@@ -87,8 +87,8 @@ public sealed class ColourPage : PageBase
             var t = text; var f = format;
             var row = new Grid { Margin = new Thickness(0, 0, 0, 2) }; row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(120) }); row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var value = Ui.Text(t, Tokens.Type.Body, "Tx", mono: true); value.Tag = "literal";
-            var copy = Ui.IconButton(0xe14d, Loc.T("col.copy") + " " + f, () => Ui.CopyToClipboard(t));
-            Grid.SetColumn(value, 1); Grid.SetColumn(copy, 2); row.Children.Add(Ui.Muted(f)); row.Children.Add(value); row.Children.Add(copy); _translate.Children.Add(row);
+            var copy = Ui.IconButton(0xe14d, Loc.T("col.copy") + " " + f, () => Ui.CopyToClipboard(t)); copy.Tag = "literal-name";
+            Grid.SetColumn(value, 1); Grid.SetColumn(copy, 2); var formatLabel = Ui.Muted(f); formatLabel.Tag = "literal"; row.Children.Add(formatLabel); row.Children.Add(value); row.Children.Add(copy); _translate.Children.Add(row);
         }
         RefreshContrast(); RefreshPalette();
     }

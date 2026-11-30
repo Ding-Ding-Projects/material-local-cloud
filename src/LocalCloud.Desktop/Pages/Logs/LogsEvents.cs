@@ -69,7 +69,7 @@ public sealed partial class LogsPage
         }
         timer.Tick += async (_, _) => await Tick();
         var run = Ui.Action(Loc.T("logs.events.run"), () => _ = Run(), "Filled", 0xe037);
-        var export = Ui.Action(Loc.T("kit.export") + "  ▾", () => { }, "Outlined", 0xe2c4);
+        var export = Ui.Action(Loc.T("kit.export") + "  ▾", () => { }, "Outlined", 0xf090);
         export.Click += (_, _) =>
         {
             var menu = new MenuPanel();
@@ -86,7 +86,7 @@ public sealed partial class LogsPage
                 if (s.Text.Trim().Length == 0 || m.Text.Length == 0) return Loc.T("logs.writeBad");
                 await Ops.WriteAsync(_evGroup!, s.Text.Trim(), m.Text); Say("good", Loc.T("logs.written")); return null;
             }, () => _ = Run());
-        }, "Quiet", 0xe163);
+        }, "Quiet", 0xe164);
 
         var form = Ui.Card(new StackPanel
         {
@@ -165,7 +165,7 @@ public sealed partial class LogsPage
         var columns = o.Columns.Select((c, i) => new Column<IReadOnlyList<string>>(c, c, r => i < r.Count ? r[i] : "", i == 0 ? 220 : 0, Mono: true, Sort: r => i < r.Count && double.TryParse(r[i], NumberStyles.Float, CultureInfo.InvariantCulture, out var n) ? n : 0)).ToList();
         var table = new ResourceTable<IReadOnlyList<string>>(Loc.T("logs.insights.results"), columns, r => string.Join('\u0001', r), Context.Settings, "logs.insights", Loc.T("logs.insights.filter")) { EmptyText = Loc.T("logs.insights.none") };
         table.SetItems(o.Rows);
-        var export = Ui.Action(Loc.T("kit.export") + " CSV", () => Save(LogsOps.TableToCsv(o.Columns, o.Rows), "insights.csv", "CSV (*.csv)|*.csv"), "Outlined", 0xe2c4);
+        var export = Ui.Action(Loc.T("kit.export") + " CSV", () => Save(LogsOps.TableToCsv(o.Columns, o.Rows), "insights.csv", "CSV (*.csv)|*.csv"), "Outlined", 0xf090);
         host.Children.Add(Container.Create(Loc.T("logs.insights.results"), new StackPanel { Children = { summary, new Border { Height = 8 }, table } }, null, export));
         if (Chart(o) is { } chart) { chart.Margin = new Thickness(0, 12, 0, 0); host.Children.Add(Container.Create(Loc.T("logs.insights.chart"), chart)); }
         return host;

@@ -80,8 +80,8 @@ public static class TourFeature
         _ctx = context;
         State = new TourState(TourSteps.All);
         var s = context.Settings;
-        PaletteRegistry.Add("cmd.tour.start", "tour.cmd.start", "palette.group.command", 0xe887, () => Start(false));
-        PaletteRegistry.Add("cmd.tour.replay", "tour.cmd.replay", "palette.group.command", 0xe887, () => Start(true));
+        PaletteRegistry.Add("cmd.tour.start", "tour.cmd.start", "palette.group.command", 0xe8fd, () => Start(false));
+        PaletteRegistry.Add("cmd.tour.replay", "tour.cmd.replay", "palette.group.command", 0xe8fd, () => Start(true));
         PaletteRegistry.AddSetting(context, "tour", "tour.page", "tour");
         if (FeatureRuntime.Layer is { } layer)
         {

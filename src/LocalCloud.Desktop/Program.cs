@@ -38,10 +38,13 @@ internal static class Program
         Theme.Tokens.Apply(app.Resources, settings.GetString("theme", "light"), settings.GetString("accent", Theme.Tokens.DefaultAccent), false);
         if (probe is null) Wording.Restore(folder);
         if (probe is not null) return LayoutProbe.Run(app, settings, probe, wording);
+        // The session check runs with the guard's own helper off, so a killed process is not started again behind the check.
+        if (LaunchOptions.SessionPhase == "write") settings.Set(LocalCloud.Desktop.Features.Guard.GuardRuntime.KeyEnabled, false);
         var window = new MainWindow(settings, false);
         app.MainWindow = window;
         window.Closed += (_, _) => app.Shutdown();
         window.Show();
+        if (LaunchOptions.SessionPhase is { } phase && LaunchOptions.SessionFile is { } file) SessionCheck.Attach(window, settings, phase, file);
         return app.Run();
     }
 }

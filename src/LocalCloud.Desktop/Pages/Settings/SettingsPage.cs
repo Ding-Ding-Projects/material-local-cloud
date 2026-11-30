@@ -11,6 +11,9 @@ namespace LocalCloud.Desktop.Pages.Preferences;
 [Page("settings", 90, "set.title", Icon = 0xe8b8, Group = "customise")]
 public sealed class SettingsPage : PageBase
 {
+    /// <summary>Language names are shown in their own language and are never reworded.</summary>
+    private static FrameworkElement LiteralChoices(FrameworkElement choices) { choices.Tag = "literal"; return choices; }
+
     public override IReadOnlyDictionary<string, Str> Strings => SettingsStrings.All;
 
     private FrameworkElement Section(string titleKey, params UIElement[] rows)
@@ -33,7 +36,7 @@ public sealed class SettingsPage : PageBase
         var page = new StackPanel();
 
         page.Children.Add(Section("set.language",
-            Field("set.lang", Ui.Segments([("en", "English"), ("yue", "廣東話"), ("both", "English + 廣東話")], s.GetString("lang", "en"), v => s.Set("lang", v), Loc.T("set.lang"))),
+            Field("set.lang", LiteralChoices(Ui.Segments([("en", "English"), ("yue", "廣東話"), ("both", "English + 廣東話")], s.GetString("lang", "en"), v => s.Set("lang", v), Loc.T("set.lang")))),
             Field("set.funny", Ui.Segments([("0", Loc.T("set.funny0")), ("1", Loc.T("set.funny1")), ("2", Loc.T("set.funny2")), ("3", Loc.T("set.funny3"))], s.GetInt("funny", 0).ToString(), v => s.Set("funny", int.Parse(v)), Loc.T("set.funny"))),
             Ui.Switch(Loc.T("set.emoji"), s.GetBool("emoji", true), v => s.Set("emoji", v))));
 
@@ -67,7 +70,7 @@ public sealed class SettingsPage : PageBase
             var kind = k;
             var name = Ui.Text(Loc.T("motion." + k.Id), Tokens.Type.Body, "Tx", wrap: false); name.Width = 150;
             var on = Ui.Switch(Loc.T("set.motionOn"), k.On, v => { kind.On = v; s.Set("motion.kind." + kind.Id + ".on", v); });
-            var dur = Ui.Input(k.DurationMs.ToString(), Loc.T("motion." + k.Id) + " " + Loc.T("set.duration")); dur.Width = 80; dur.Tag = "literal";
+            var dur = Ui.Input(k.DurationMs.ToString(), Loc.T("motion." + k.Id) + " " + Loc.T("set.duration")); dur.Width = 108; dur.Tag = "literal";
             dur.TextChanged += (_, _) => { if (int.TryParse(dur.Text, out var ms) && ms is >= 0 and <= 5000) { kind.DurationMs = ms; s.Set("motion.kind." + kind.Id + ".ms", ms); } };
             var easing = Ui.Segments([("standard", "standard"), ("emphasized", "emphasized"), ("spring", "spring"), ("linear", "linear")], k.Easing, v => { kind.Easing = v; s.Set("motion.kind." + kind.Id + ".ease", v); }, Loc.T("motion." + k.Id));
             kinds.Children.Add(new StackPanel { Margin = new Thickness(0, 0, 0, 8), Children = { Ui.Row(name, on, new Border { Width = 12 }, dur), easing } });

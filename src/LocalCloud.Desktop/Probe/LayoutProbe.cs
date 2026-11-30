@@ -23,21 +23,33 @@ internal static class LayoutProbe
     public static int Run(Application app, Settings settings, string folder, string? wordingFile)
     {
         Directory.CreateDirectory(folder);
+        // Async page code called between pump frames must resume on the window's thread, as it does in a person's run.
+        System.Threading.SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
         var shots = Path.Combine(folder, "shots"); Directory.CreateDirectory(shots);
         var findings = new List<Finding>();
         var checks = new List<object>();
         // The probe never uses the real engine folder or the default engine port.
         settings.Set("engine.data", Path.Combine(folder, "engine")); settings.Set("engine.port", FreePort());
         if (LaunchOptions.ProbeDock) return DockProbe.Run(app, settings, folder, wordingFile);
+        if (LaunchOptions.NoMotion) Motion.Master = false;
         var window = new MainWindow(settings, true) { Left = 0, Top = 0 };
         app.MainWindow = window;
         window.Show();
         Pump();
 
-        var pages = window.Pages.Select(p => p.Meta.Id).ToList();
-        string[] langs = ["en", "yue", "both"];
-        string[] themes = ["light", "dark"];
+        var pages = window.Pages.Select(p => p.Meta.Id).Where(id => LaunchOptions.Pages.Count == 0 || LaunchOptions.Pages.Contains(id, StringComparer.OrdinalIgnoreCase)).ToList();
+        string[] langs = ["en", "yue", "both"]; langs = langs.Where(l => LaunchOptions.Langs.Count == 0 || LaunchOptions.Langs.Contains(l)).ToArray();
+        string[] themes = ["light", "dark"]; themes = themes.Where(t => LaunchOptions.Themes.Count == 0 || LaunchOptions.Themes.Contains(t)).ToArray();
         (int W, int H)[] sizes = [(1440, 960), (960, 720)];
+        if (LaunchOptions.Sizes.Count > 0) sizes = sizes.Where(z => LaunchOptions.Sizes.Contains($"{z.W}x{z.H}")).ToArray();
+        // A focused run names its stages; with no list every stage runs.
+        bool Stage(string name) => LaunchOptions.Stages.Count == 0 && LaunchOptions.Pages.Count == 0 || LaunchOptions.Stages.Contains(name, StringComparer.OrdinalIgnoreCase);
+        if (LaunchOptions.ProbeSeed)
+        {
+            var error = ProbeSeed.Run(window.Engine, n => findings.Add(new("seed-failed", "engine", n)));
+            if (error is not null) findings.Add(new("seed-failed", "engine", error));
+            window.RebuildAll(); Pump();
+        }
         var shot = 0;
         foreach (var (w, h) in sizes)
         foreach (var theme in themes)
@@ -52,13 +64,16 @@ internal static class LayoutProbe
                 window.OpenPage(id); Settle();
                 var where = $"{id}/{lang}/{theme}/{w}x{h}";
                 Analyse(window, where, findings);
+                Detectors.FloatingCover(window, where, findings);
+                Detectors.RailLength(window, where, findings);
+                Detectors.ResidualTransforms(window, where, findings);
                 if (shot++ % 1 == 0) Save(window, Path.Combine(shots, $"{id}-{lang}-{theme}-{w}x{h}.png"));
             }
         }
 
         // Motion mapping: every element kind has a mapping, and reduced motion zeroes every duration.
         var motion = new List<object>();
-        foreach (var kind in Motion.KindIds)
+        if (Stage("motion")) foreach (var kind in Motion.KindIds)
         {
             var k = Motion.Get(kind);
             Motion.UserReduced = false; Motion.Master = true;
@@ -70,11 +85,11 @@ internal static class LayoutProbe
             if (reduced != TimeSpan.Zero) findings.Add(new("motion-ignores-reduced", kind, "duration is not zero with reduced motion"));
             motion.Add(new { kind, normalMs = normal.TotalMilliseconds, reducedMs = reduced.TotalMilliseconds });
         }
-        foreach (var kind in Motion.KindIds) if (Motion.Map.All(m => m.Kind != kind)) findings.Add(new("motion-no-surface", kind, "no surface is listed for this kind"));
+        if (Stage("motion")) foreach (var kind in Motion.KindIds) if (Motion.Map.All(m => m.Kind != kind)) findings.Add(new("motion-no-surface", kind, "no surface is listed for this kind"));
         checks.Add(new { name = "motion", kinds = motion });
 
         // Personal wording seam: with a synthetic file loaded, no visible non-literal English text may still hold a replaceable phrase.
-        if (wordingFile is not null)
+        if (wordingFile is not null && Stage("wording"))
         {
             var bytes = wordingFile == "auto" ? WordingProbe.Auto(folder) : File.ReadAllBytes(wordingFile);
             var load = Wording.Load(bytes, null);
@@ -94,7 +109,7 @@ internal static class LayoutProbe
                 }
                 foreach (var el in Descendants<FrameworkElement>(window))
                 {
-                    if (!IsShown(el) || IsLiteral(el)) continue;
+                    if (!IsShown(el) || IsLiteral(el) || el.Tag as string == "literal-name") continue;
                     var name = AutomationProperties.GetName(el);
                     if (name.Length > 0 && Wording.HasReplaceablePhrase(name)) { skipped++; findings.Add(new("wording-skipped-seam", id + " (accessible name)", name)); }
                 }
@@ -104,11 +119,17 @@ internal static class LayoutProbe
             WordingProbe.Behaviours(window, settings, folder, findings, checks);
         }
 
-        try { HomeProbe.Run(window, settings, shots, findings, checks); }
-        catch (Exception e) { findings.Add(new("home-probe-crashed", "home", e.ToString())); }
+        if (Stage("home") && !LaunchOptions.ProbeSeed)
+        {
+            try { HomeProbe.Run(window, settings, shots, findings, checks); }
+            catch (Exception e) { findings.Add(new("home-probe-crashed", "home", e.ToString())); }
+        }
+
+        if (Stage("statements")) StatementsProbe.Run(window, settings, findings, checks);
+        if (Stage("guard")) GuardProbe.Run(window, settings, shots, langs, themes, findings, checks);
 
         // The two-key dialog in each state, in the light and dark themes.
-        foreach (var theme in themes)
+        foreach (var theme in Stage("super") ? themes : [])
         {
             window.Width = 1440; window.Height = 960; settings.Set("lang", "en"); settings.Set("theme", theme); window.ApplySettings(); Pump();
             window.OpenPage("requests"); Settle();
@@ -130,6 +151,7 @@ internal static class LayoutProbe
 
         foreach (var u in Program.Uncaught) findings.Add(new("uncaught-exception", "dispatcher", u.Length > 600 ? u[..600] : u));
         checks.Add(new { name = "motion-played", played = Motion.PlayedKinds.Order().ToList(), notPlayedInThisRun = Motion.KindIds.Except(Motion.PlayedKinds).ToList() });
+        if (LaunchOptions.ProbeSeed && window.Engine.State == EngineState.Running) { var stop = window.Engine.StopAsync(); PumpUntil(() => stop.IsCompleted); }
         window.Close();
         var report = new { generated = DateTimeOffset.Now, pages, findings = findings.Count, checks, items = findings };
         File.WriteAllText(Path.Combine(folder, "layout-report.json"), JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
@@ -205,6 +227,9 @@ internal static class LayoutProbe
             if (IsShown(e) && e.Opacity is > 0 and < 0.99 && e.IsEnabled && e is not System.Windows.Shapes.Shape && e.RenderTransform is TranslateTransform)
                 findings.Add(new("faded-after-entry", where, $"{e.GetType().Name} opacity {e.Opacity:0.00}"));
         Detectors.Overlaps(window, where, findings);
+        Detectors.MissingGlyphs(window, where, findings);
+        Detectors.StrayDash(window, where, findings);
+        Detectors.BlankInputs(window, where, findings);
         Detectors.ChromeCut(window, where, findings);
         Detectors.Contrast(window, where, findings);
         Detectors.CutControls(window, where, findings);

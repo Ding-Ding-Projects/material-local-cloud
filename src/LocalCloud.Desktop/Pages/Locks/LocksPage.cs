@@ -54,7 +54,7 @@ public sealed class LocksPage : PageBase
             Ui.Action(Loc.T("lock.relockSel"), () => { foreach (var id in _selected) LockFeature.LockAgain(id); Render(); }, "Tonal", 0xe899), new Border { Width = 8 },
             Ui.Action(Loc.T("lock.removeSel"), () => { foreach (var id in _selected.ToList()) if (!LockFeature.IsLocked(id)) { store.Remove(id); _selected.Remove(id); } LockFeature.Enforce(); Render(); }, "Quiet", 0xe92e));
         var body = Ui.Column(0,
-            SettingKit.Section(Loc.T("lock.page"), Ui.Text(Loc.T("lock.disclosure"), Tokens.Type.Body, "Warn", FontWeights.Medium), Ui.Text(Loc.T("lock.recovery", FeaturePaths.DataDirectory), Tokens.Type.Label, "Mut"),
+            SettingKit.Section(Loc.T("lock.page"), Ui.Text(Loc.T("lock.disclosure"), Tokens.Type.Body, "Warn", FontWeights.Medium), LocalCloud.Desktop.Features.LockDialogs.Recovery(Tokens.Type.Label),
                 SettingKit.SwitchSetting("lock.shuffle", "lock.shuffle.help", s.GetBool("lock.shuffle", false), v => s.Set("lock.shuffle", v)),
                 Ui.Row(Ui.Link(Loc.T("lock.ladderLink"), () => Context.Open("unlock-ladder")), new Border { Width = 14 }, Ui.Link(Loc.T("lock.ticketLink"), () => Context.Open("support-desk"))),
                 SettingKit.Reset("lock.reset", () => { s.Remove("lock.shuffle"); Context.Notify(Loc.T("lock.resetDone"), "good"); Context.Rebuild?.Invoke(); })),

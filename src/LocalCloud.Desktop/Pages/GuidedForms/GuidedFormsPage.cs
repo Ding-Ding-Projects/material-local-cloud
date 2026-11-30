@@ -6,7 +6,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.GuidedForms;
 
-[Page("guided-forms", 400, "gf.page", Icon = 0xe887, Group = "customise")]
+[Page("guided-forms", 400, "gf.page", Icon = 0xe8fd, Group = "customise")]
 public sealed class GuidedFormsPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => GuidedFormsStrings.All;

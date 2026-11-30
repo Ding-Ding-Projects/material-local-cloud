@@ -19,8 +19,8 @@ public static class SupportDeskFeature
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         timer.Tick += (_, _) => Store.Tick();
         timer.Start();
-        PaletteRegistry.Add("cmd.help.tickets", "support.cmd", "palette.group.command", 0xe887, () => context.Open("support-desk"));
-        PaletteRegistry.Add("cmd.help.ladder", "ladder.cmd", "palette.group.command", 0xe887, () => context.Open("unlock-ladder"));
+        PaletteRegistry.Add("cmd.help.tickets", "support.cmd", "palette.group.command", 0xe8fd, () => context.Open("support-desk"));
+        PaletteRegistry.Add("cmd.help.ladder", "ladder.cmd", "palette.group.command", 0xe8fd, () => context.Open("unlock-ladder"));
     }
 
     public static string FolderToOpen => FeaturePaths.DataDirectory;

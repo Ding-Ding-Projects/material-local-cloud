@@ -7,7 +7,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.SupportDesk;
 
-[Page("support-desk", 310, "support.page", Icon = 0xe887, Group = "tools")]
+[Page("support-desk", 310, "support.page", Icon = 0xe8fd, Group = "tools")]
 public sealed class SupportDeskPage : PageBase
 {
     private TicketCategory _category = TicketCategory.ForgotPassword;

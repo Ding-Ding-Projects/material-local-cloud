@@ -32,7 +32,7 @@ public sealed partial class MainWindow
     /// <summary>A name for a favourite: a service name is a product name, a page title is localised.</summary>
     private string NameOf(string id) => ServiceCatalogue.All.FirstOrDefault(s => s.Id == id)?.Name ?? (HasPage(id) ? TitleOf(id) : id);
 
-    private int IconOf(string id) => ServiceCatalogue.All.FirstOrDefault(s => s.Id == id)?.Icon ?? _pages.FirstOrDefault(p => p.Meta.Id == id)?.Meta.Icon ?? 0xe5d2;
+    private int IconOf(string id) => ServiceCatalogue.All.FirstOrDefault(s => s.Id == id)?.Icon ?? _pages.FirstOrDefault(p => p.Meta.Id == id)?.Meta.Icon ?? 0xe5d4;
 
     private void NoteRecent(string? id)
     {
@@ -206,7 +206,7 @@ public sealed partial class MainWindow
         {
             list.Children.Clear(); cascade = 0;
             var shown = ServiceCatalogue.All.Where(s => search.Matches(s.Name)).ToList();
-            if (shown.Count == 0) { list.Children.Add(new Border { Padding = new Thickness(12), Child = Ui.Muted(Loc.T("svc.none")) }); return; }
+            if (shown.Count == 0 && !_pages.Any(p => p.Meta.Group is not ("main" or "build" or "system") && search.Matches(Loc.T(p.Meta.TitleKey)))) { list.Children.Add(new Border { Padding = new Thickness(12), Child = Ui.Muted(Loc.T("svc.none")) }); return; }
             var favs = Favourites();
             if (search.Text.Length == 0)
             {
@@ -215,6 +215,22 @@ public sealed partial class MainWindow
                 Section(Loc.T("svc.recent"), recents.Select(id => shown.FirstOrDefault(s => s.Id == id)).OfType<ServiceInfo>());
             }
             foreach (var group in shown.GroupBy(s => s.CategoryKey)) Section(Loc.T(group.Key), group);
+            // Tools, settings and help pages are reachable here too, in their own groups, so the left navigation can stay short.
+            foreach (var group in _pages.Where(p => p.Meta.Group is not ("main" or "build" or "system")).GroupBy(p => p.Meta.Group))
+            {
+                var matching = group.Where(p => search.Matches(Loc.T(p.Meta.TitleKey))).ToList();
+                if (matching.Count == 0) continue;
+                var h = Ui.Text(Loc.T("group." + group.Key), Tokens.Type.Caption, "Mut", FontWeights.Medium, wrap: false); h.Margin = new Thickness(10, 10, 0, 2);
+                list.Children.Add(h);
+                foreach (var info in matching)
+                {
+                    var id = info.Meta.Id;
+                    var scratch = new MenuPanel();
+                    var row = scratch.Item(Loc.T(info.Meta.TitleKey), info.Meta.Icon, () => { if (popup is not null) popup.IsOpen = false; OpenPage(id); }, true, null);
+                    scratch.Children.Clear();
+                    list.Children.Add(row);
+                }
+            }
         }
         search.Changed += Render;
         Render();
@@ -369,7 +385,11 @@ public sealed partial class MainWindow
         }
         else
         {
-            foreach (var group in _pages.GroupBy(p => p.Meta.Group))
+            // A service shows its own navigation above. Any other page shows only its own group, so the rail stays short;
+            // every tool is still reachable from the Tools page and from the Services menu.
+            var activeGroup = _pages.FirstOrDefault(p => p.Meta.Id == _workspace.ActiveId)?.Meta.Group ?? "main";
+            var shownGroups = activeGroup is "main" or "build" or "system" ? new[] { "main", "build", "system" } : new[] { activeGroup };
+            foreach (var group in _pages.Where(p => shownGroups.Contains(p.Meta.Group)).GroupBy(p => p.Meta.Group).OrderBy(g => Array.IndexOf(shownGroups, g.Key)))
             {
                 var closed = !collapsed && _settings.GetBool("rail.closed." + group.Key, false);
                 if (!collapsed)
@@ -396,6 +416,8 @@ public sealed partial class MainWindow
                     panel.Children.Add(Entry(Loc.T(info.Meta.TitleKey), info.Meta.Icon, _workspace.ActiveId == id, null, () => OpenPage(id)));
                 }
             }
+            if (!shownGroups.Contains("main") && _pages.Any(p => p.Meta.Id == "tools"))
+                panel.Children.Add(Entry(Loc.T("tools.all"), 0xea3c, false, null, () => OpenPage("tools")));
         }
         var scroller = Ui.Scroll(panel);
         Grid.SetRow(scroller, 1); shell.Children.Add(scroller);
@@ -428,7 +450,13 @@ public sealed partial class MainWindow
         grid.Children.Add(left);
         var bell = Ui.IconButton(0xe7f5, Loc.T("notif.title") + (_notifications.Count > 0 ? $" ({_notifications.Count})" : ""), ShowNotifications); bell.Height = 26; bell.MinHeight = 26;
         var insp = Ui.IconButton(0xe88e, Loc.T("inspector.toggle"), ToggleInspector); insp.Height = 26; insp.MinHeight = 26;
-        var tail = Ui.Row(bell, insp); Grid.SetColumn(tail, 1); grid.Children.Add(tail);
+        var tail = Ui.Row(bell, insp);
+        // The accessibility menu lives here, in the bar, so it never floats over a page's content.
+        if (_settings.GetBool("acc.button", true))
+        {
+            var acc = Ui.IconButton(0x267F, Loc.T("acc.menu"), () => LocalCloud.Desktop.Features.AccessibilityFeature.ShowMenu(_context)); acc.Height = 26; acc.MinHeight = 26;
+            tail.Children.Insert(0, acc);
+        } Grid.SetColumn(tail, 1); grid.Children.Add(tail);
         _statusHost.Child = grid;
     }
 }

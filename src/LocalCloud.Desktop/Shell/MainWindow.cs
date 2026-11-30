@@ -98,6 +98,7 @@ public sealed partial class MainWindow : Window
         SizeChanged += (_, _) => { var compact = LogicalWidth < 1100; if (compact != _compactRail) { _compactRail = compact; BuildTitle(); BuildRail(); } };
         settings.Changed += key => { if (_ready && !key.StartsWith("workspace") && !key.StartsWith("onboarding") && !key.StartsWith("engine") && key != "onboarded" && key != "wording.loaded") Dispatcher.BeginInvoke(() => ApplySettings()); };
         Loc.Changed += () => Dispatcher.BeginInvoke(() => { RebuildAll(); PushDockTheme(); });
+        settings.Changed += key => { if (key == "acc.button") Dispatcher.BeginInvoke(BuildStatus); };
         _engine.Changed += () => Dispatcher.BeginInvoke(() => { NoteEngine(); BuildTitle(); BuildFavourites(); BuildStatus(); foreach (var (p, _) in _instances.Values) p.Refresh(); });
         Loaded += (_, _) => { LocalCloud.Desktop.Features.FeatureRuntime.Attach(_context); _compactRail = LogicalWidth < 1100; BuildTitle(); BuildRail(); if (!_probe) _engine.Begin(); OpenInitialTabs(); _ready = true; };
         Closed += (_, _) => _engine.Dispose();

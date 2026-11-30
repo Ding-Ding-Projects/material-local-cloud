@@ -131,7 +131,7 @@ public sealed partial class SqsPage : ConsolePage
             (Loc.T("kit.created"), K.Time(q.Created), true),
             (Loc.T("sqs.f.modified"), K.Time(q.Modified), true),
         ], 4);
-        var edit = Ui.Action(Loc.T("sqs.edit"), () => EditConfiguration(q), "Outlined", 0xe3c9);
+        var edit = Ui.Action(Loc.T("sqs.edit"), () => EditConfiguration(q), "Outlined", 0xe9a2);
         edit.HorizontalAlignment = HorizontalAlignment.Left;
         return new StackPanel
         {

@@ -87,8 +87,8 @@ public sealed class PolicyEditor : StackPanel
             drop.Margin = new Thickness(0, 0, 8, 8);
             tools.Children.Add(drop);
         }
-        var validate = Ui.Action(Loc.T("kit.validate"), () => Check(), "Outlined", 0xe86c); validate.Margin = new Thickness(0, 0, 8, 8);
-        var format = Ui.Action(Loc.T("kit.format"), () => { _text.Text = K.Pretty(_text.Text); }, "Quiet", 0xe8ee); format.Margin = new Thickness(0, 0, 8, 8);
+        var validate = Ui.Action(Loc.T("kit.validate"), () => Check(), "Outlined", 0xf0be); validate.Margin = new Thickness(0, 0, 8, 8);
+        var format = Ui.Action(Loc.T("kit.format"), () => { _text.Text = K.Pretty(_text.Text); }, "Quiet", 0xe8ef); format.Margin = new Thickness(0, 0, 8, 8);
         tools.Children.Add(validate); tools.Children.Add(format);
         Children.Add(tools); Children.Add(_text); Children.Add(_findings);
         _findings.Margin = new Thickness(0, 8, 0, 0);

@@ -9,7 +9,7 @@ using LocalCloud.Desktop.Theme.Controls;
 namespace LocalCloud.Desktop.Pages.Simulator;
 
 /// <summary>Asks the engine how it would decide actions for an identity, and draws the allow and deny trace for each one.</summary>
-[Page("simulator", 34, "sim.title", Icon = 0xe8e8)]
+[Page("simulator", 34, "sim.title", Icon = 0xe8e9)]
 public sealed class SimulatorPage : ConsolePage
 {
     private List<(string Label, string Arn)> _principals = [];
@@ -73,9 +73,9 @@ public sealed class SimulatorPage : ConsolePage
         {
             var ops = new IamOps(Client!);
             var all = new List<(string, string)>();
-            all.AddRange((await ops.UsersAsync()).Select(u => ("user  ·  " + u.Name, u.Arn)));
-            all.AddRange((await ops.RolesAsync()).Select(r => ("role  ·  " + r.Name, r.Arn)));
-            all.AddRange((await ops.GroupsAsync()).Select(g => ("group  ·  " + g.Name, g.Arn)));
+            all.AddRange((await ops.UsersAsync()).Select(u => (Loc.T("sim.kind.user") + "  ·  " + u.Name, u.Arn)));
+            all.AddRange((await ops.RolesAsync()).Select(r => (Loc.T("sim.kind.role") + "  ·  " + r.Name, r.Arn)));
+            all.AddRange((await ops.GroupsAsync()).Select(g => (Loc.T("sim.kind.group") + "  ·  " + g.Name, g.Arn)));
             if (all.Count == 0) return;
             _principals = all;
             if (CurrentSection == "run") Go("run");

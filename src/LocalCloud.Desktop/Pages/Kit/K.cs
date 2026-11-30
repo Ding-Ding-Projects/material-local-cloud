@@ -116,8 +116,22 @@ public static class K
         border.SetBinding(Border.PaddingProperty, new System.Windows.Data.Binding("Padding") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
         var host = new FrameworkElementFactory(typeof(ScrollViewer)) { Name = "PART_ContentHost" };
         host.SetValue(ScrollViewer.FocusableProperty, false);
-        border.AppendChild(host);
-        return new ControlTemplate(typeof(TextBox)) { VisualTree = border };
+        // An empty box shows its name faintly, so a blank policy or code box still says what belongs in it.
+        var hint = new FrameworkElementFactory(typeof(TextBlock)) { Name = "ph" };
+        hint.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding { Path = new PropertyPath(Ui.PlaceholderProperty), RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+        hint.SetValue(UIElement.IsHitTestVisibleProperty, false);
+        hint.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
+        hint.SetResourceReference(TextBlock.ForegroundProperty, "Mut");
+        hint.SetBinding(TextBlock.FontSizeProperty, new System.Windows.Data.Binding("FontSize") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+        hint.SetBinding(TextBlock.FontFamilyProperty, new System.Windows.Data.Binding("FontFamily") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+        var root = new FrameworkElementFactory(typeof(Grid));
+        root.AppendChild(host); root.AppendChild(hint);
+        border.AppendChild(root);
+        var template = new ControlTemplate(typeof(TextBox)) { VisualTree = border };
+        var empty = new Trigger { Property = TextBox.TextProperty, Value = "" };
+        empty.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, "ph"));
+        template.Triggers.Add(empty);
+        return template;
     }
 
     public static TextBox Line(string text, string name, string? hint = null, bool literal = true)
@@ -187,7 +201,8 @@ public static class K
             "disabled" or "inactive" or "failed" or "implicitdeny" or "explicitdeny" or "denied" => "bad",
             _ => "stopped",
         };
-        return StatusIndicator.Create(kind, state);
+        // The state word comes from the engine and is data, not a wording string.
+        var indicator = StatusIndicator.Create(kind, state); indicator.Tag = "literal"; return indicator;
     }
 
     public static Border Divider() => Ui.Paint(new Border { Height = 1, Margin = new Thickness(0, 8, 0, 8) }, Border.BackgroundProperty, "Ln");

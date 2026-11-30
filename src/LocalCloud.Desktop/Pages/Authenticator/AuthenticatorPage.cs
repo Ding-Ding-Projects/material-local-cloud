@@ -63,7 +63,7 @@ public sealed class AuthenticatorPage : PageBase
                     var secs = Ui.Muted(""); var bar = new ProgressBar { Height = 4, Margin = new Thickness(0, 4, 0, 0) };
                     AutomationProperties.SetName(secs, Loc.T("auth.seconds", 0));
                     _live.Add(new Live(a, code, next, secs, bar));
-                    var rename = Ui.Action(Loc.T("auth.rename"), () => RenameDialog(a), "Quiet", 0xe3c9);
+                    var rename = Ui.Action(Loc.T("auth.rename"), () => RenameDialog(a), "Quiet", 0xe9a2);
                     var buttons = Ui.Row(
                         Ui.Action(Loc.T("auth.copy"), () => { Ui.CopyToClipboard(OtpClock.Read(a, DateTimeOffset.UtcNow).Code); Say(Loc.T("auth.copied")); }, "Tonal", 0xe14d), new Border { Width = 4 },
                         rename, Ui.IconButton(0xe5d8, Loc.T("auth.up") + ": " + a.Label, () => { vault.Move(a.Id, -1); Render(); }), Ui.IconButton(0xe5db, Loc.T("auth.down") + ": " + a.Label, () => { vault.Move(a.Id, 1); Render(); }),
@@ -107,7 +107,7 @@ public sealed class AuthenticatorPage : PageBase
             QrImageImport.TryFromFile(d.FileName, out var a, out var err); Add(a, err);
         }, "Tonal", 0xe3b4);
         var clip = Ui.Action(Loc.T("auth.add.clip"), () => { QrImageImport.TryFromClipboard(out var a, out var err); Add(a, err); }, "Tonal", 0xe14d);
-        var camera = Ui.Action(Loc.T("auth.add.camera"), () => CameraDialog(Add), "Tonal", 0xe3b0);
+        var camera = Ui.Action(Loc.T("auth.add.camera"), () => CameraDialog(Add), "Tonal", 0xe3b4);
         var issuer = Ui.Input("", Loc.T("auth.issuer")); var acct = Ui.Input("", Loc.T("auth.name")); var secret = Ui.Input("", Loc.T("auth.secret")); issuer.Tag = acct.Tag = secret.Tag = "literal"; secret.FontFamily = Tokens.Mono;
         var algo = "SHA1"; var algoSeg = Ui.Segments(OtpAccountRules.Algorithms.Select(x => (x, x)).ToList(), algo, v => algo = v, Loc.T("auth.algorithm"));
         var digits = Ui.Input("6", Loc.T("auth.digits")); digits.Width = 70; digits.HorizontalAlignment = HorizontalAlignment.Left; var period = Ui.Input("30", Loc.T("auth.period")); period.Width = 70; period.HorizontalAlignment = HorizontalAlignment.Left; digits.Tag = period.Tag = "literal";
@@ -170,7 +170,7 @@ public sealed class AuthenticatorPage : PageBase
             var fail = await scan!.StartAsync(cams[Math.Max(0, picker.SelectedIndex)].Id);
             status.Text = fail is { } f ? Loc.T("auth.camera.fail." + f) : Loc.T("auth.camera.searching");
         }
-        var start = Ui.Action(Loc.T("auth.camera.start"), () => _ = Start(), "Filled", 0xe3b0);
+        var start = Ui.Action(Loc.T("auth.camera.start"), () => _ = Start(), "Filled", 0xe3b4);
         _ = CameraScan.ListAsync().ContinueWith(t => Application.Current.Dispatcher.BeginInvoke(() =>
         {
             cams = t.Result; foreach (var c in cams) picker.Items.Add(c.Name); if (cams.Count > 0) picker.SelectedIndex = 0; else status.Text = Loc.T("auth.camera.none");

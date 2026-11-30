@@ -73,7 +73,7 @@ public sealed class MotionEditorPage : PageBase
         var on = Ui.Switch(Loc.T("set.motionOn"), kind.On, v => Change(() => kind.On = v));
         TextBox Num(string key, double value, Action<double> set, double min, double max)
         {
-            var t = Ui.Input(value.ToString("0.##", CultureInfo.InvariantCulture), Loc.T("motion." + id) + " " + Loc.T(key)); t.Width = 72; t.Tag = "literal";
+            var t = Ui.Input(value.ToString("0.##", CultureInfo.InvariantCulture), Loc.T("motion." + id) + " " + Loc.T(key)); t.Width = 108; t.Tag = "literal";
             t.TextChanged += (_, _) => { if (double.TryParse(t.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && v >= min && v <= max) Change(() => set(v)); };
             return t;
         }
