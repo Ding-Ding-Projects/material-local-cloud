@@ -8,7 +8,9 @@ dependencies only and always point at the local endpoint with dummy credentials.
 
 - An operation is marked `built` in `docs/parity/` only when its conformance checks pass.
   Anything else is `partial` or `unbuilt`; never present unbuilt work as available.
-- Do not use AWS logos, icons or console layouts. The product is not affiliated with Amazon.
+- Follow familiar cloud-console working patterns (service menu, region selector, breadcrumbs, resource tables,
+  split panels, wizards). Never use AWS or Amazon logos, names as branding, icons, fonts, colours or copied
+  screens and text. The product is not affiliated with Amazon.
 - The engine binds to loopback by default and makes no outbound connection.
 - Use `build.bat` and `build-installer.bat` for every build and installer.
 - GitHub Actions builds and publishes only; checks run locally.
