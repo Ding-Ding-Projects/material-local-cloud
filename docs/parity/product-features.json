@@ -24,8 +24,8 @@
   "id": "personal-vocabulary",
   "name": "Personal vocabulary",
   "state": "partial",
-  "gap": "Phrase replacement inside every displayed string, sealed local storage, upload, clear and school-mode suspension are built; automated unit checks for each refusal reason are not written yet.",
-  "check": "probe: wording seam check over every page with a synthetic file, mutation watched failing"
+  "gap": "Phrase replacement inside every displayed string, sealed local storage, upload, clear and school-mode suspension are built and checked; the real file at its full size was not tried.",
+  "check": "tests/LocalCloud.Desktop.Checks (validation, whole word, longest first, suspend, clear) and probe wording seam over every page; both watched failing under mutation"
  },
  {
   "id": "vocabulary-drop-apply",
@@ -275,9 +275,9 @@
  {
   "id": "super-confirmation",
   "name": "Super confirmation",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "partial",
+  "gap": "The state machine (two keys, full slider, cancel, Escape, lost window, failure) is built and checked. The anchored drawing, key-turn graphics, SuperConfirmation.ShowAsync and use on destructive actions are not built.",
+  "check": "tests/LocalCloud.Desktop.Checks; mutation (action runs with one key) goes red"
  },
  {
   "id": "element-locks",

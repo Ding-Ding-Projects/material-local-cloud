@@ -76,6 +76,7 @@ internal static class LayoutProbe
             var bytes = File.ReadAllBytes(wordingFile);
             var load = Wording.Load(bytes, null);
             if (!load.Ok) findings.Add(new("wording-load", wordingFile, load.Error ?? "refused"));
+            window.RebuildAll();
             window.Width = 1440; window.Height = 960;
             settings.Set("lang", "en"); settings.Set("theme", "light"); window.ApplySettings(); Pump();
             var skipped = 0; var seen = 0;
@@ -86,13 +87,13 @@ internal static class LayoutProbe
                 {
                     if (!IsShown(tb) || string.IsNullOrWhiteSpace(tb.Text) || IsLiteral(tb)) continue;
                     seen++;
-                    if (Wording.Apply(tb.Text) != tb.Text) { skipped++; findings.Add(new("wording-skipped-seam", id, tb.Text)); }
+                    if (Wording.HasReplaceablePhrase(tb.Text)) { skipped++; findings.Add(new("wording-skipped-seam", id, tb.Text)); }
                 }
                 foreach (var el in Descendants<FrameworkElement>(window))
                 {
                     if (!IsShown(el) || IsLiteral(el)) continue;
                     var name = AutomationProperties.GetName(el);
-                    if (name.Length > 0 && Wording.Apply(name) != name) { skipped++; findings.Add(new("wording-skipped-seam", id + " (accessible name)", name)); }
+                    if (name.Length > 0 && Wording.HasReplaceablePhrase(name)) { skipped++; findings.Add(new("wording-skipped-seam", id + " (accessible name)", name)); }
                 }
             }
             checks.Add(new { name = "wording", entries = load.Count, textBlocksSeen = seen, skipped });

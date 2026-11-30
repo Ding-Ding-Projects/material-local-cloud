@@ -77,6 +77,7 @@ public sealed class PlainWorkspace : IWorkspace
     private readonly StackPanel _strip = new() { Orientation = Orientation.Horizontal };
     private readonly Border _content = new();
     private readonly Dictionary<string, (ToggleButton Tab, FrameworkElement Content)> _tabs = new();
+    private readonly Dictionary<string, Button> _closeButtons = new();
 
     public PlainWorkspace()
     {
@@ -109,6 +110,7 @@ public sealed class PlainWorkspace : IWorkspace
         var close = new Button { Content = Ui.Icon(0xe5cd, 16), Style = (Style)Application.Current.FindResource("Quiet"), Padding = new Thickness(0), MinWidth = 28, MinHeight = 28, Margin = new Thickness(8, 0, -6, 0) };
         AutomationProperties.SetName(close, LocalCloud.Desktop.Services.Loc.T("tabs.close", title));
         close.Click += (_, _) => CloseRequested?.Invoke(id);
+        _closeButtons[id] = close;
         tab.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { label, close } };
         AutomationProperties.SetName(tab, title);
         tab.Tag = label;
@@ -131,6 +133,7 @@ public sealed class PlainWorkspace : IWorkspace
     public void Close(string id)
     {
         if (!_tabs.Remove(id, out var t)) return;
+        _closeButtons.Remove(id);
         _strip.Children.Remove(t.Tab);
         if (ActiveId == id)
         {
@@ -143,7 +146,7 @@ public sealed class PlainWorkspace : IWorkspace
 
     public void SetTitle(string id, string title)
     {
-        if (_tabs.TryGetValue(id, out var t) && t.Tab.Tag is TextBlock b) { b.Text = title; AutomationProperties.SetName(t.Tab, title); }
+        if (_tabs.TryGetValue(id, out var t) && t.Tab.Tag is TextBlock b) { b.Text = title; AutomationProperties.SetName(t.Tab, title); if (_closeButtons.TryGetValue(id, out var cb)) { AutomationProperties.SetName(cb, LocalCloud.Desktop.Services.Loc.T("tabs.close", title)); cb.ToolTip = null; } }
     }
 
     public void RestoreLayout(string layout, Func<string, FrameworkElement?> factory) { }

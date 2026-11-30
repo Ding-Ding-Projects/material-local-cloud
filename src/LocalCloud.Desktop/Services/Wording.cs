@@ -28,6 +28,9 @@ public static class Wording
     /// <summary>Test-only: makes the seam skip replacement so the probe can be watched failing.</summary>
     private static readonly bool Mutation = Environment.GetEnvironmentVariable("MLC_MUTATE_WORDING") == "1";
     public static int Count => _map.Count;
+
+    /// <summary>Whether the text still holds a phrase the seam should have replaced. Independent of <see cref="Apply"/>, so the probe can detect a broken seam.</summary>
+    public static bool HasReplaceablePhrase(string text) => Active && _pattern!.IsMatch(text);
     public static bool Active => Loaded && !Suspended;
 
     /// <summary>Replaces phrases inside the text: longest key first, one pass over the original, whole words only.</summary>

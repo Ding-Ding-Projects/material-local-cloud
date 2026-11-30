@@ -63,8 +63,8 @@ public sealed class ParityPage : PageBase
                 var pill = Ui.Pill(Loc.T(key), fill, fore); pill.Margin = new Thickness(0, 0, 12, 0);
                 var head = Ui.Row(pill, name);
                 var col = new StackPanel { Children = { head } };
-                if (r.Gap.Length > 0) { var g = Ui.Muted(Loc.T("par.gap", r.Gap)); g.Margin = new Thickness(0, 4, 0, 0); col.Children.Add(g); }
-                if (r.Check.Length > 0) { var c = Ui.Muted(Loc.T("par.check", r.Check)); col.Children.Add(c); }
+                if (r.Gap.Length > 0) { var g = Ui.Muted(Loc.T("par.gap", Wording.Apply(r.Gap))); g.Margin = new Thickness(0, 4, 0, 0); col.Children.Add(g); }
+                if (r.Check.Length > 0) { var c = Ui.Muted(Loc.T("par.check", Wording.Apply(r.Check))); col.Children.Add(c); }
                 var card = Ui.Card(col, "S1", 12); card.Margin = new Thickness(0, 0, 0, 8); card.CornerRadius = Tokens.Sm;
                 list.Children.Add(card);
                 Motion.Enter(card, "list-stagger", Math.Min(i++, 10));
