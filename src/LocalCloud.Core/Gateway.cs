@@ -219,7 +219,7 @@ public sealed class Gateway(EngineServices engine, IEnumerable<IAwsService> serv
                     await http.Response.Body.WriteAsync(CborBridge.Write(json));
                     break;
                 }
-                http.Response.ContentType = protocol == WireProtocol.Json ? "application/x-amz-json-1.1" : "application/json";
+                http.Response.ContentType = protocol != WireProtocol.Json ? "application/json" : http.Request.ContentType is { } type && type.StartsWith("application/x-amz-json", StringComparison.Ordinal) ? type : "application/x-amz-json-1.1";
                 await http.Response.WriteAsync(json.ToJsonString(Wire.Options));
                 break;
             case WireProtocol.Query:
