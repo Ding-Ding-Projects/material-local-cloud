@@ -50,11 +50,11 @@ public sealed partial class S3Service
     }
 
     /// <summary>Reads a byte range of stored data once, returning its MD5 and the requested checksums.</summary>
-    private async Task<(string Md5, Dictionary<string, string> Checksums)> HashAsync(IReadOnlyList<Segment> segments, long start, long length, IEnumerable<string> algorithms, CancellationToken cancel)
+    private static async Task<(string Md5, Dictionary<string, string> Checksums)> HashAsync(Stream stream, IEnumerable<string> algorithms, CancellationToken cancel)
     {
         var calculators = algorithms.ToDictionary(a => a, Checksum.Create);
         using var md5 = IncrementalHash.CreateHash(HashAlgorithmName.MD5);
-        await using var stream = new SegmentStream(_blobs, segments, start, length);
+        await using var _ = stream;
         var buffer = new byte[128 * 1024];
         int count;
         while ((count = await stream.ReadAsync(buffer, cancel)) > 0)
@@ -101,21 +101,21 @@ public sealed partial class S3Service
             headers = new Dictionary<string, string>(source.Headers, StringComparer.OrdinalIgnoreCase);
             if (H(c, "x-amz-website-redirect-location") is { } redirect) headers["x-amz-website-redirect-location"] = redirect;
         }
-        var etag = source.Etag;
+        // The data is read and written again under the destination's own data key, so the copy never shares ciphertext with its source.
+        var calculators = algorithm is null ? [] : new Dictionary<string, Checksum> { [algorithm] = Checksum.Create(algorithm) };
+        Stored stored;
+        await using (var sourceStream = OpenObject(c.Principal, sourceBucket, source.Key, source.Segments, 0, source.Size))
+            stored = await StoreAsync(c, bucket, key, kms, sourceStream, MaxObjectBytes, chunk => { foreach (var k in calculators.Values) k.Append(chunk.Span); });
+        var etag = stored.Md5;
         var checksums = new Dictionary<string, string>();
-        if (algorithm is not null || source.Parts is not null)
-        {
-            var hashed = await HashAsync(source.Segments, 0, source.Size, algorithm is null ? [] : [algorithm], c.Cancel);
-            etag = hashed.Md5;
-            checksums = hashed.Checksums;
-        }
+        if (algorithm is not null) foreach (var (a, k) in calculators) checksums[a] = Convert.ToBase64String(k.Finish());
         else foreach (var a in Checksum.Algorithms) if (source.Checksums.TryGetValue(a, out var v) && !v.Contains('-')) checksums[a] = v;
 
         var row = new ObjectRow
         {
             Key = key, Size = source.Size, Etag = etag, Modified = c.Now.ToUnixTimeMilliseconds(), StorageClass = storage, Headers = headers,
             Tags = replaceTags ? requestTags : new Dictionary<string, string>(source.Tags), Checksums = checksums, Acl = acl,
-            Segments = [.. source.Segments], Encryption = encryption, Kms = kms, Owner = bucket.Account,
+            Segments = [new Segment(stored.Id, stored.Length, stored.Dek)], Encryption = encryption, Kms = kms, Owner = bucket.Account,
         };
         Db.Write(s => Publish(s, bucket.Name, row));
         var h = c.Http.Response.Headers;
@@ -146,9 +146,9 @@ public sealed partial class S3Service
             length = Math.Min(b, source.Size - 1) - a + 1;
         }
         // The copied range becomes its own blob so the part stays valid whatever happens to the source object.
-        await using var stream = new SegmentStream(_blobs, source.Segments, start, length);
+        await using var stream = OpenObject(c.Principal, sourceBucket, source.Key, source.Segments, start, length);
         var calculators = upload.Algorithm is null ? [] : new Dictionary<string, Checksum> { [upload.Algorithm] = Checksum.Create(upload.Algorithm) };
-        var blob = await _blobs.AddAsync(stream, null, chunk => { foreach (var k in calculators.Values) k.Append(chunk.Span); }, c.Cancel);
+        var blob = await StoreAsync(c, bucket, key, upload.Kms, stream, MaxObjectBytes, chunk => { foreach (var k in calculators.Values) k.Append(chunk.Span); });
         var checksums = calculators.ToDictionary(p => p.Key, p => Convert.ToBase64String(p.Value.Finish()));
         var now = c.Now.ToUnixTimeMilliseconds();
         SavePart(upload.Id, part, blob, checksums, now);

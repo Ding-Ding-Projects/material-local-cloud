@@ -61,6 +61,29 @@ public abstract class S3TestBase : IAsyncLifetime
 
     protected RawS3 Raw(AWSCredentials? credentials = null) => new(Engine, credentials ?? Engine.Root);
 
+    /// <summary>Runs the lifecycle rules with the engine clock moved forward, then puts the clock back so signatures stay valid.</summary>
+    protected async Task<int> AdvanceAsync(TimeSpan by)
+    {
+        var clock = Engine.Engine.Services.Clock;
+        clock.Set(by);
+        try { return await Service.RunLifecycleAsync(); }
+        finally { clock.Set(TimeSpan.Zero); }
+    }
+
+    protected static byte[] RandomBytes(int length, int seed = 7)
+    {
+        var data = new byte[length];
+        new Random(seed).NextBytes(data);
+        return data;
+    }
+
+    protected static async Task<byte[]> BytesAsync(Amazon.S3.Model.GetObjectResponse response)
+    {
+        using var memory = new MemoryStream();
+        await response.ResponseStream.CopyToAsync(memory);
+        return memory.ToArray();
+    }
+
     protected static async Task<string> ReadAsync(Amazon.S3.Model.GetObjectResponse response)
     {
         using var reader = new StreamReader(response.ResponseStream);

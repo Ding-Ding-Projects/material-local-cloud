@@ -129,20 +129,20 @@ public sealed partial class S3Service
         if (!StorageClasses.Contains(storage)) throw S3Errors.InvalidArgument("Unsupported storage class", "x-amz-storage-class", storage);
         var algorithms = Checksum.Algorithms.Where(a => fields.ContainsKey("x-amz-checksum-" + a)).ToList();
         var calculators = algorithms.ToDictionary(a => a, Checksum.Create);
-        BlobStore.Blob blob;
+        var (encryption, kms) = ResolveEncryptionFromFields(actor, bucket, key, fields);
+        Stored blob;
         await using (var stream = file.OpenReadStream())
-            blob = await _blobs.AddAsync(stream, MaxPostBody, chunk => { foreach (var k in calculators.Values) k.Append(chunk.Span); }, c.Cancel);
+            blob = await StoreAsync(actor, bucket, key, kms, stream, MaxPostBody, chunk => { foreach (var k in calculators.Values) k.Append(chunk.Span); });
         var checksums = new Dictionary<string, string>();
         foreach (var (a, calc) in calculators)
         {
             checksums[a] = Convert.ToBase64String(calc.Finish());
             if (fields[("x-amz-checksum-" + a)] != checksums[a]) throw S3Errors.Make("BadDigest", $"The {a.ToUpperInvariant()} you specified did not match the calculated checksum.");
         }
-        var (encryption, kms) = ResolveEncryptionFromFields(actor, bucket, key, fields);
         var row = new ObjectRow
         {
             Key = key, Size = blob.Length, Etag = blob.Md5, Modified = c.Now.ToUnixTimeMilliseconds(), StorageClass = storage, Headers = headers, Tags = tags, Checksums = checksums,
-            Acl = acl, Segments = [new Segment(blob.Id, blob.Length)], Encryption = encryption, Kms = kms, Owner = bucket.Account,
+            Acl = acl, Segments = [new Segment(blob.Id, blob.Length, blob.Dek)], Encryption = encryption, Kms = kms, Owner = bucket.Account,
         };
         Db.Write(s => Publish(s, bucket.Name, row));
 
@@ -166,14 +166,6 @@ public sealed partial class S3Service
         Notify(c, bucket, "ObjectCreated:Post", row);
     }
 
-    private (string? Algorithm, string? Kms) ResolveEncryptionFromFields(AwsContext c, Bucket bucket, string key, Dictionary<string, string> fields)
-    {
-        if (fields.ContainsKey("x-amz-server-side-encryption-customer-algorithm")) throw AwsException.NotBuilt("s3", "customer-provided encryption keys (SSE-C)");
-        var algorithm = fields.GetValueOrDefault("x-amz-server-side-encryption");
-        if (algorithm is null || algorithm == "AES256") return (algorithm ?? "AES256", null);
-        if (algorithm != "aws:kms") throw S3Errors.InvalidArgument("The encryption method specified is not supported", "x-amz-server-side-encryption", algorithm);
-        if (_engine.KeyService is not { } keys) throw S3Errors.Make("NotImplemented", "Server-side encryption with aws:kms needs the key management service, which is not available in this engine.", 501);
-        keys.Encrypt(c.Principal, bucket.Account, bucket.Region, fields.GetValueOrDefault("x-amz-server-side-encryption-aws-kms-key-id"), RandomNumberGenerator.GetBytes(32), new Dictionary<string, string> { ["aws:s3:arn"] = ObjectArn(bucket.Name, key) }, out var arn);
-        return (algorithm, arn);
-    }
+    private (string Algorithm, string? Kms) ResolveEncryptionFromFields(AwsContext c, Bucket bucket, string key, Dictionary<string, string> fields) =>
+        ResolveEncryption(c, bucket, key, fields.ContainsKey("x-amz-server-side-encryption-customer-algorithm"), fields.GetValueOrDefault("x-amz-server-side-encryption"), fields.GetValueOrDefault("x-amz-server-side-encryption-aws-kms-key-id"));
 }

@@ -186,12 +186,12 @@ public sealed partial class S3Service
     private async Task ServeAsync(AwsContext c, Bucket bucket, ObjectRow row, int status)
     {
         var response = c.Http.Response;
+        await using var stream = row.Marker ? null : OpenObject(c.Principal, bucket, row.Key, row.Segments, 0, row.Size);
         response.StatusCode = status;
         WriteStoredHeaders(c, bucket, row, false);
         response.Headers.Remove("x-amz-website-redirect-location");
         response.ContentLength = row.Size;
         if (HttpMethods.IsHead(c.Http.Request.Method)) return;
-        await using var stream = new SegmentStream(_blobs, row.Segments, 0, row.Size);
-        await stream.CopyToAsync(response.Body, 128 * 1024, c.Cancel);
+        if (stream is not null) await stream.CopyToAsync(response.Body, 128 * 1024, c.Cancel);
     }
 }

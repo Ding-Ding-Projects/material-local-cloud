@@ -62,11 +62,11 @@ public sealed partial class S3Service
         var (encryption, kms) = ResolveEncryption(c, bucket, key);
         var precondition = WriteCondition(c, key);
 
-        var ingested = await IngestAsync(c, MaxObjectBytes);
+        var ingested = await IngestAsync(c, bucket, key, kms, MaxObjectBytes);
         var row = new ObjectRow
         {
             Key = key, Size = ingested.Blob.Length, Etag = ingested.Blob.Md5, Modified = c.Now.ToUnixTimeMilliseconds(), StorageClass = storage,
-            Headers = headers, Tags = tags, Checksums = ingested.Checksums, Acl = acl, Segments = [new Segment(ingested.Blob.Id, ingested.Blob.Length)],
+            Headers = headers, Tags = tags, Checksums = ingested.Checksums, Acl = acl, Segments = [new Segment(ingested.Blob.Id, ingested.Blob.Length, ingested.Blob.Dek)],
             Encryption = encryption, Kms = kms, Owner = bucket.Account,
         };
         Db.Write(s => Publish(s, bucket.Name, row, precondition));
@@ -164,6 +164,7 @@ public sealed partial class S3Service
         }
 
         var response = c.Http.Response;
+        await using var stream = length > 0 || head ? OpenObject(c.Principal, bucket, key, row.Segments, start, length) : null;
         response.StatusCode = status;
         var wantChecksums = status == 200 && string.Equals(H(c, "x-amz-checksum-mode"), "ENABLED", StringComparison.OrdinalIgnoreCase);
         WriteStoredHeaders(c, bucket, row, wantChecksums);
@@ -173,8 +174,7 @@ public sealed partial class S3Service
         if (row.Tags.Count > 0 && !head) response.Headers["x-amz-tagging-count"] = row.Tags.Count.ToString(CultureInfo.InvariantCulture);
         foreach (var (query, header) in overrides)
             if (r.Param(query) is { } value) response.Headers[header] = value;
-        if (head) return;
-        await using var stream = new SegmentStream(_blobs, row.Segments, start, length);
+        if (head || stream is null) return;
         await stream.CopyToAsync(response.Body, 128 * 1024, c.Cancel);
     }
 
@@ -357,7 +357,7 @@ public sealed partial class S3Service
         var row = FindObject(bucket, key, versionId);
         if (row is null || row.Marker) return null;
         if (row.Size > maxBytes) throw S3Errors.Make("EntityTooLarge", "The object is larger than the allowed size.", 400, ("MaxSizeAllowed", maxBytes.ToString(CultureInfo.InvariantCulture)));
-        await using var stream = new SegmentStream(_blobs, row.Segments, 0, row.Size);
+        await using var stream = OpenObject(Principal.Root(owner.Account), owner, key, row.Segments, 0, row.Size);
         var memory = new MemoryStream((int)row.Size);
         await stream.CopyToAsync(memory, 128 * 1024, cancel);
         return memory.ToArray();

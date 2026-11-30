@@ -24,12 +24,12 @@ public sealed partial class S3Service
         return (upload, part);
     }
 
-    private void SavePart(string uploadId, int part, BlobStore.Blob blob, Dictionary<string, string> checksums, long now) =>
+    private void SavePart(string uploadId, int part, Stored blob, Dictionary<string, string> checksums, long now) =>
         Db.Write(s =>
         {
             if (s.Scalar<long>("SELECT count(*) FROM uploads WHERE id=$i", ("$i", uploadId)) == 0) throw S3Errors.NoSuchUpload(uploadId);
-            s.Run("INSERT INTO parts VALUES($u,$p,$b,$s,$e,$c,$m) ON CONFLICT(upload,part) DO UPDATE SET blob=excluded.blob,size=excluded.size,etag=excluded.etag,checksums=excluded.checksums,modified=excluded.modified",
-                ("$u", uploadId), ("$p", part), ("$b", blob.Id), ("$s", blob.Length), ("$e", blob.Md5), ("$c", System.Text.Json.JsonSerializer.Serialize(checksums)), ("$m", now));
+            s.Run("INSERT INTO parts VALUES($u,$p,$b,$s,$e,$c,$m,$d) ON CONFLICT(upload,part) DO UPDATE SET blob=excluded.blob,size=excluded.size,etag=excluded.etag,checksums=excluded.checksums,modified=excluded.modified,dek=excluded.dek",
+                ("$u", uploadId), ("$p", part), ("$b", blob.Id), ("$s", blob.Length), ("$e", blob.Md5), ("$c", System.Text.Json.JsonSerializer.Serialize(checksums)), ("$m", now), ("$d", blob.Dek));
         });
 
     private async Task CreateUploadAsync(AwsContext c, S3Request r)
@@ -69,7 +69,7 @@ public sealed partial class S3Service
         var key = r.Key!;
         var (upload, part) = RequireUploadForPart(r, bucket, key);
         Gate(c, bucket, "s3:PutObject", ObjectArn(bucket.Name, key), PutConditions(c, []));
-        var ingested = await IngestAsync(c, MaxObjectBytes, upload.Algorithm);
+        var ingested = await IngestAsync(c, bucket, key, upload.Kms, MaxObjectBytes, upload.Algorithm);
         SavePart(upload.Id, part, ingested.Blob, ingested.Checksums, c.Now.ToUnixTimeMilliseconds());
         var h = c.Http.Response.Headers;
         h.ETag = Quote(ingested.Blob.Md5);
@@ -104,7 +104,7 @@ public sealed partial class S3Service
         if (upload is null || upload.Bucket != bucket.Name || upload.Key != key) throw S3Errors.NoSuchUpload(id);
         var max = int.TryParse(r.Param("max-parts"), NumberStyles.None, CultureInfo.InvariantCulture, out var m) ? Math.Clamp(m, 0, 1000) : 1000;
         var marker = int.TryParse(r.Param("part-number-marker"), NumberStyles.None, CultureInfo.InvariantCulture, out var pm) ? pm : 0;
-        var rows = Db.Read(s => s.Query("SELECT upload,part,blob,size,etag,checksums,modified FROM parts WHERE upload=$u AND part>$m ORDER BY part LIMIT $n", PartRow.Read, ("$u", id), ("$m", marker), ("$n", max + 1)));
+        var rows = Db.Read(s => s.Query("SELECT " + PartRow.Columns + " FROM parts WHERE upload=$u AND part>$m ORDER BY part LIMIT $n", PartRow.Read, ("$u", id), ("$m", marker), ("$n", max + 1)));
         var truncated = rows.Count > max;
         if (truncated) rows.RemoveRange(max, rows.Count - max);
         var encode = WantsEncoding(r);
@@ -185,7 +185,7 @@ public sealed partial class S3Service
 
         var upload = FindUpload(id);
         if (upload is null || upload.Bucket != bucket.Name || upload.Key != key) throw S3Errors.NoSuchUpload(id);
-        var stored = Db.Read(s => s.Query("SELECT upload,part,blob,size,etag,checksums,modified FROM parts WHERE upload=$u", PartRow.Read, ("$u", id))).ToDictionary(p => p.Part);
+        var stored = Db.Read(s => s.Query("SELECT " + PartRow.Columns + " FROM parts WHERE upload=$u", PartRow.Read, ("$u", id))).ToDictionary(p => p.Part);
         var chosen = new List<PartRow>();
         var last = 0;
         for (var i = 0; i < requested.Count; i++)
@@ -203,7 +203,7 @@ public sealed partial class S3Service
             chosen.Add(part);
         }
 
-        var segments = chosen.Select(p => new Segment(p.Blob, p.Size)).ToList();
+        var segments = chosen.Select(p => new Segment(p.Blob, p.Size, p.Dek)).ToList();
         var size = segments.Sum(s => s.Size);
         var etagBytes = chosen.SelectMany(p => Convert.FromHexString(p.Etag)).ToArray();
         var finalEtag = Convert.ToHexStringLower(MD5.HashData(etagBytes)) + "-" + chosen.Count.ToString(CultureInfo.InvariantCulture);
@@ -212,7 +212,7 @@ public sealed partial class S3Service
         {
             if (upload.ChecksumType == "FULL_OBJECT")
             {
-                checksums = (await HashAsync(segments, 0, size, [algorithm], c.Cancel)).Checksums;
+                checksums = (await HashAsync(OpenObject(c.Principal, bucket, key, segments, 0, size), [algorithm], c.Cancel)).Checksums;
                 checksums["type"] = "FULL_OBJECT";
             }
             else
@@ -235,7 +235,7 @@ public sealed partial class S3Service
         };
         Db.Write(s =>
         {
-            var again = s.Query("SELECT upload,part,blob,size,etag,checksums,modified FROM parts WHERE upload=$u", PartRow.Read, ("$u", id)).ToDictionary(p => p.Part);
+            var again = s.Query("SELECT " + PartRow.Columns + " FROM parts WHERE upload=$u", PartRow.Read, ("$u", id)).ToDictionary(p => p.Part);
             if (s.Scalar<long>("SELECT count(*) FROM uploads WHERE id=$i", ("$i", id)) == 0) throw S3Errors.NoSuchUpload(id);
             if (chosen.Any(p => !again.TryGetValue(p.Part, out var now) || now.Blob != p.Blob))
                 throw S3Errors.Make("InvalidPart", "A part changed while the upload was being completed.", 400, ("UploadId", id));

@@ -5,16 +5,16 @@ namespace LocalCloud.Services.S3;
 /// <summary>Reads a byte range across the blobs that make up one object.</summary>
 internal sealed class SegmentStream : Stream
 {
-    private readonly BlobStore _blobs;
+    private readonly Func<Segment, Stream> _open;
     private readonly IReadOnlyList<Segment> _segments;
     private int _index;
     private long _offset;
     private long _remaining;
-    private FileStream? _current;
+    private Stream? _current;
 
-    public SegmentStream(BlobStore blobs, IReadOnlyList<Segment> segments, long start, long length)
+    public SegmentStream(Func<Segment, Stream> open, IReadOnlyList<Segment> segments, long start, long length)
     {
-        _blobs = blobs;
+        _open = open;
         _segments = segments;
         _remaining = length;
         long position = 0;
@@ -34,7 +34,7 @@ internal sealed class SegmentStream : Stream
             if (_current is null)
             {
                 if (_index >= _segments.Count) return 0;
-                _current = _blobs.Open(_segments[_index].Id);
+                _current = _open(_segments[_index]);
                 if (_offset > 0) _current.Seek(_offset, SeekOrigin.Begin);
             }
             var count = await _current.ReadAsync(buffer[..(int)Math.Min(buffer.Length, _remaining)], cancel);

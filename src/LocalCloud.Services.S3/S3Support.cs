@@ -164,13 +164,13 @@ public sealed partial class S3Service
                 ("NumberBytesExpected", decoded), ("NumberBytesProvided", length.ToString(CultureInfo.InvariantCulture)));
     }
 
-    private sealed record Ingested(BlobStore.Blob Blob, Dictionary<string, string> Checksums);
+    private sealed record Ingested(Stored Blob, Dictionary<string, string> Checksums);
 
     /// <summary>
     /// Streams a request body into a blob while computing every requested checksum, then verifies the declared
     /// SHA-256, Content-MD5, decoded length and checksums from headers or trailers. Nothing is stored when a check fails.
     /// </summary>
-    private async Task<Ingested> IngestAsync(AwsContext c, long? limit = null, string? alsoCompute = null)
+    private async Task<Ingested> IngestAsync(AwsContext c, Bucket bucket, string key, string? kmsArn, long? limit = null, string? alsoCompute = null)
     {
         var headerValues = new Dictionary<string, string>();
         foreach (var a in Checksum.Algorithms)
@@ -192,7 +192,7 @@ public sealed partial class S3Service
         }
         if (alsoCompute is not null) algorithms.Add(alsoCompute);
         var calculators = algorithms.ToDictionary(a => a, Checksum.Create);
-        var blob = await _blobs.AddAsync(c.BodyStream, limit, chunk => { foreach (var k in calculators.Values) k.Append(chunk.Span); }, c.Cancel);
+        var blob = await StoreAsync(c, bucket, key, kmsArn, c.BodyStream, limit, chunk => { foreach (var k in calculators.Values) k.Append(chunk.Span); });
         VerifyDigests(c, blob.Sha256, Convert.FromHexString(blob.Md5), blob.Length);
         var trailers = (c.BodyStream as AwsChunkedStream)?.Trailers;
         var computed = new Dictionary<string, string>();
@@ -285,12 +285,12 @@ public sealed partial class S3Service
         X("TagSet", tags.OrderBy(t => t.Key, StringComparer.Ordinal).Select(t => X("Tag", X("Key", t.Key), X("Value", t.Value))));
 
     /// <summary>Chooses the encryption recorded for a new object: the request's choice, else the bucket default.</summary>
-    private (string Algorithm, string? KmsArn) ResolveEncryption(AwsContext c, Bucket bucket, string key)
+    private (string Algorithm, string? KmsArn) ResolveEncryption(AwsContext c, Bucket bucket, string key) =>
+        ResolveEncryption(c, bucket, key, H(c, "x-amz-server-side-encryption-customer-algorithm") is not null, H(c, "x-amz-server-side-encryption"), H(c, "x-amz-server-side-encryption-aws-kms-key-id"));
+
+    private (string Algorithm, string? KmsArn) ResolveEncryption(AwsContext c, Bucket bucket, string key, bool customerKey, string? algorithm, string? keyId)
     {
-        if (H(c, "x-amz-server-side-encryption-customer-algorithm") is not null)
-            throw AwsException.NotBuilt("s3", "customer-provided encryption keys (SSE-C)");
-        string? algorithm = H(c, "x-amz-server-side-encryption");
-        string? keyId = H(c, "x-amz-server-side-encryption-aws-kms-key-id");
+        if (customerKey) throw AwsException.NotBuilt("s3", "customer-provided encryption keys (SSE-C)");
         if (algorithm is null && Config(bucket.Name, "encryption") is { } config)
         {
             var rule = Child(ParseXml(Encoding.UTF8.GetBytes(config)).Root, "Rule");
@@ -303,10 +303,11 @@ public sealed partial class S3Service
         {
             case "AES256": return (algorithm, null);
             case "aws:kms":
+                keyId ??= "alias/aws/s3";
                 if (_engine.KeyService is not { } keys)
                     throw S3Errors.Make("NotImplemented", "Server-side encryption with aws:kms needs the key management service, which is not available in this engine.", 501);
-                keys.Encrypt(c.Principal, bucket.Account, bucket.Region, keyId, RandomNumberGenerator.GetBytes(32), new Dictionary<string, string> { ["aws:s3:arn"] = ObjectArn(bucket.Name, key) }, out var arn);
-                return (algorithm, arn);
+                try { keys.Encrypt(c.Principal, bucket.Account, bucket.Region, keyId, RandomNumberGenerator.GetBytes(32), KmsContext(bucket.Name, key), out var arn); return (algorithm, arn); }
+                catch (AwsException e) { throw FromKms(e); }
             case "aws:kms:dsse": throw AwsException.NotBuilt("s3", "aws:kms:dsse");
             default: throw S3Errors.InvalidArgument("The encryption method specified is not supported", "x-amz-server-side-encryption", algorithm);
         }

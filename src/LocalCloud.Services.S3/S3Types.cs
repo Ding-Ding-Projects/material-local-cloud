@@ -6,7 +6,7 @@ namespace LocalCloud.Services.S3;
 
 internal sealed record Bucket(string Name, string Account, string Region, long Created, string Versioning, string Ownership);
 
-internal sealed record Segment(string Id, long Size);
+internal sealed record Segment(string Id, long Size, string? Dek = null);
 
 internal sealed record PartInfo(int N, long Size, Dictionary<string, string> Checksums);
 
@@ -81,10 +81,12 @@ internal sealed record UploadRow(string Id, string Bucket, string Key, long Init
         r.IsDBNull(10) ? null : r.GetString(10), r.IsDBNull(11) ? null : JsonSerializer.Deserialize<List<Grant>>(r.GetString(11)), r.GetString(12));
 }
 
-internal sealed record PartRow(string Upload, int Part, string Blob, long Size, string Etag, Dictionary<string, string> Checksums, long Modified)
+internal sealed record PartRow(string Upload, int Part, string Blob, long Size, string Etag, Dictionary<string, string> Checksums, long Modified, string? Dek)
 {
+    public const string Columns = "upload,part,blob,size,etag,checksums,modified,dek";
+
     public static PartRow Read(SqliteDataReader r) => new(r.GetString(0), r.GetInt32(1), r.GetString(2), r.GetInt64(3), r.GetString(4),
-        JsonSerializer.Deserialize<Dictionary<string, string>>(r.GetString(5))!, r.GetInt64(6));
+        JsonSerializer.Deserialize<Dictionary<string, string>>(r.GetString(5))!, r.GetInt64(6), r.IsDBNull(7) ? null : r.GetString(7));
 }
 
 internal static class S3Schema
@@ -101,7 +103,7 @@ internal static class S3Schema
             storage_class TEXT NOT NULL, algorithm TEXT, ctype TEXT, encryption TEXT, kms TEXT, acl TEXT, owner TEXT NOT NULL);
         CREATE INDEX IF NOT EXISTS uploads_key ON uploads(bucket,key,initiated,id);
         CREATE TABLE IF NOT EXISTS parts(upload TEXT NOT NULL, part INTEGER NOT NULL, blob TEXT NOT NULL, size INTEGER NOT NULL, etag TEXT NOT NULL, checksums TEXT NOT NULL,
-            modified INTEGER NOT NULL, PRIMARY KEY(upload,part)) WITHOUT ROWID;
+            modified INTEGER NOT NULL, dek TEXT, PRIMARY KEY(upload,part)) WITHOUT ROWID;
         CREATE TABLE IF NOT EXISTS counters(name TEXT PRIMARY KEY, v INTEGER NOT NULL) WITHOUT ROWID;
         INSERT OR IGNORE INTO counters VALUES('seq',0);
         """;
