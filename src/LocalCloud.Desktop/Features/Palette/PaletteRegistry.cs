@@ -90,13 +90,16 @@ public static class PaletteRegistry
         var list = new List<PaletteEntry>();
         foreach (var info in PageRegistry.Discover())
         {
-            var id = info.Meta.Id;
-            list.Add(new("page." + id, Loc.T("palette.go", Loc.T(info.Meta.TitleKey)), Loc.T("palette.group.page"), info.Meta.Icon, null, () => ctx.Open(id)));
+            var id = info.Meta.Id; var title = Loc.T(info.Meta.TitleKey); var lockId = LockFeature.TabId(id);
+            var locked = LockFeature.IsLocked(lockId);
+            list.Add(new("page." + id, Loc.T("palette.go", title) + (locked ? " (" + Loc.T("lock.locked") + ")" : ""), Loc.T("palette.group.page"), info.Meta.Icon, null,
+                () => LockFeature.Guard(ctx, lockId, title, FeatureRuntime.Window!, () => ctx.Open(id))));
         }
         foreach (var svc in Shell.ServiceCatalogue.All)
         {
-            var id = svc.Id;
-            list.Add(new("svc." + id, svc.Name, Loc.T("palette.group.resource"), svc.Icon, Loc.T("palette.teleport"), () => ctx.Open(id)));
+            var id = svc.Id; var lockId = LockFeature.TabId(id);
+            list.Add(new("svc." + id, svc.Name + (LockFeature.IsLocked(lockId) ? " (" + Loc.T("lock.locked") + ")" : ""), Loc.T("palette.group.resource"), svc.Icon, Loc.T("palette.teleport"),
+                () => LockFeature.Guard(ctx, lockId, svc.Name, FeatureRuntime.Window!, () => ctx.Open(id))));
         }
         list.AddRange(Commands.Select(c => c.Make()));
         foreach (var p in Providers) { try { list.AddRange(p()); } catch (Exception e) when (e is InvalidOperationException or IOException) { } }

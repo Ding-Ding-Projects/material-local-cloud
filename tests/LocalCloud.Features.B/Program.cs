@@ -13,6 +13,7 @@ var thread = new Thread(() =>
     AdhdChecks.Run(c);
     SchoolChecks.Run(c);
     HistoryChecks.Run(c);
+    LockChecks.Run(c);
     code = c.Finish();
 });
 thread.SetApartmentState(ApartmentState.STA);

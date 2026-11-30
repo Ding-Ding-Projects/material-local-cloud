@@ -67,6 +67,48 @@ public static class Shots
             foreach (var id in AdhdModes.Ids) settings.Set(AdhdModes.Key(id), false);
             AdhdFeature.Refresh();
         });
+        Scene("locks", () =>
+        {
+            var store = LockFeature.Store;
+            var homeTitle = Loc.T("home.title");
+            var id = LockFeature.Describe(new System.Windows.Controls.Border()).Id; // no name: null
+            var (homeId, _) = (ElementLocks.IdFor("tab:home"), "");
+            store.Configure(homeId, LockPolicy.Pin, pin: "2468");
+            store.Configure("element-sample", LockPolicy.Password, password: "correct horse");
+            window.OpenPage("locks"); Pump(); Pump();
+            LockFeature.Enforce(); Pump();
+            var disabled = new List<string>();
+            void Find(System.Windows.DependencyObject n)
+            {
+                for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(n); i++)
+                {
+                    var ch = System.Windows.Media.VisualTreeHelper.GetChild(n, i);
+                    if (ch is System.Windows.FrameworkElement f && !f.IsEnabled && System.Windows.Automation.AutomationProperties.GetName(f) is { Length: > 0 } nm) disabled.Add(nm);
+                    Find(ch);
+                }
+            }
+            Find((System.Windows.DependencyObject)window.Content);
+            File.WriteAllText(Path.Combine(folder, "locks-debug.txt"), "id=" + id + " disabled=" + string.Join("|", disabled));
+            Shot("locks-page-with-locked-home-tab");
+            store.EndGrant(homeId); store.Remove(homeId); store.Remove("element-sample"); LockFeature.Enforce();
+        });
+        Scene("ladder", () =>
+        {
+            var store = LockFeature.Store;
+            store.Configure("ladder-sample", LockPolicy.Pin, pin: "2468");
+            for (var i = 0; i < 3; i++) store.Attempt("ladder-sample", "0000");
+            LadderDialogs.Show(ctx, "ladder-sample", "Sample lock", window);
+            Shot("ladder-dim-sum");
+            ctx.HideDialog(); store.Remove("ladder-sample");
+        });
+        Scene("support", () =>
+        {
+            window.OpenPage("support-desk"); Pump(); Pump();
+            var t = SupportDeskFeature.Store.Create(TicketCategory.ForgotPassword, TicketSeverity.High, "Locked out of the Run tests button");
+            SupportDeskFeature.Store.Advance(t.Number); SupportDeskFeature.Store.Advance(t.Number); SupportDeskFeature.Store.Advance(t.Number);
+            window.OpenPage("palette"); window.OpenPage("support-desk"); Pump(); Pump();
+            Shot("support-desk");
+        });
         foreach (var scene in Scenes) Scene(scene.Name, () => scene.Run(window, ctx, Shot, Pump));
         window.Close();
         return failures;
