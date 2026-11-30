@@ -14,5 +14,6 @@ internal static class Groups
         ("markdown", MarkdownChecks.Run),
         ("converter", ConverterChecks.Run),
         ("editor", ExternalEditorChecks.Run),
+        ("ollama", OllamaChecks.Run),
     ];
 }
