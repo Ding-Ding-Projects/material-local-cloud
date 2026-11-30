@@ -45,6 +45,29 @@ internal static class Scenarios
             s.Nav("tools"); s.Wait(); s.Type(s.L("kms.tools.input"), "attack at dawn"); s.Click(s.L("kms.tools.run")); s.Wait(900); s.Shot("tools-encrypt");
             s.Click(s.L("kms.tools.sign")); s.Wait(); s.Shot("tools-sign");
         }),
+        new("secrets", s =>
+        {
+            s.Expect("shop/db-password", "the seeded secret is listed"); s.Shot("list");
+            s.Click("shop/db-password"); s.Wait(); s.Shot("general");
+            s.Click(s.L("sec.act.reveal"), false); s.Wait(); s.Shot("reveal-ask");
+            s.Click(s.L("rev.show", 30), false); s.Wait(600); s.Shot("reveal-shown"); s.Click(s.L("super.close"), false);
+            foreach (var tab in new[] { "sec.tab.versions", "sec.tab.rotation", "sec.tab.policy", "sec.tab.tags" }) { s.Click(s.L(tab), false); s.Wait(1000); s.Shot(tab.Split('.')[^1]); }
+            s.Click(s.L("sec.create")); s.Wait(); s.Type(s.L("sec.col.name"), "shop/new-secret"); s.Shot("wizard-1");
+            s.Click(s.L("wiz.next")); s.Wait(); s.Type(s.L("sec.w.value"), "a value"); s.Shot("wizard-2");
+            s.Click(s.L("wiz.next")); s.Wait(); s.Shot("wizard-3"); s.Click(s.L("wiz.cancel"));
+            s.Nav("tools"); s.Wait(); s.Click(s.L("sec.tool.run")); s.Wait(900); s.Shot("password");
+        }),
+        new("parameters", s =>
+        {
+            s.Expect("/shop/prod/color", "the seeded parameter is listed"); s.Shot("list");
+            s.Click("/shop/prod/color"); s.Wait(); s.Shot("general");
+            s.Click(s.L("par.act.reveal"), false); s.Wait(); s.Click(s.L("rev.show", 30), false); s.Wait(600); s.Shot("reveal"); s.Click(s.L("super.close"), false);
+            foreach (var tab in new[] { "par.tab.versions", "par.tab.policies", "par.tab.tags" }) { s.Click(s.L(tab), false); s.Wait(1000); s.Shot(tab.Split('.')[^1]); }
+            s.Click(s.L("par.create")); s.Wait(); s.Type(s.L("par.col.name"), "/shop/prod/new"); s.Shot("wizard-1");
+            s.Click(s.L("wiz.next")); s.Wait(); s.Type(s.L("par.w.value"), "a value"); s.Shot("wizard-2");
+            s.Click(s.L("wiz.next")); s.Wait(); s.Shot("wizard-3"); s.Click(s.L("wiz.cancel"));
+            s.Nav("tree"); s.Wait(); s.Type(s.L("par.tree.path"), "/shop"); s.Click(s.L("par.tree.run")); s.Wait(1200); s.Shot("tree");
+        }),
         new("iam", s =>
         {
             s.Expect("alice", "the seeded user is listed"); s.Shot("users");

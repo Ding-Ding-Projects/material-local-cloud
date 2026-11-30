@@ -3,6 +3,8 @@ using LocalCloud.Desktop.Pages.DynamoDb;
 using LocalCloud.Desktop.Pages.Iam;
 using LocalCloud.Desktop.Pages.Kms;
 using LocalCloud.Desktop.Pages.Logs;
+using LocalCloud.Desktop.Pages.Parameters;
+using LocalCloud.Desktop.Pages.Secrets;
 using LocalCloud.Desktop.Pages.S3;
 using LocalCloud.Desktop.Pages.Sqs;
 
@@ -17,6 +19,8 @@ internal static class Seed
         await DynamoAsync(run);
         await KmsAsync(run);
         await IamAsync(run);
+        await SecretsAsync(run);
+        await ParametersAsync(run);
         await LogsAsync(run);
         await S3Async(run);
     }
@@ -45,6 +49,29 @@ internal static class Seed
                     ["total"] = new JsonObject { ["N"] = (d * 12.5).ToString(System.Globalization.CultureInfo.InvariantCulture) },
                     ["lines"] = new JsonObject { ["L"] = new JsonArray(new JsonObject { ["M"] = new JsonObject { ["sku"] = new JsonObject { ["S"] = "TEA-014" }, ["qty"] = new JsonObject { ["N"] = "2" } } }) },
                 });
+    }
+
+    private static async Task SecretsAsync(EngineRun run)
+    {
+        var ops = new SecretsOps(run.Root);
+        await ops.CreateAsync("shop/db-password", "Login for the orders database", "hunter2", null, [("team", "shop"), ("env", "dev")]);
+        await ops.PutValueAsync("shop/db-password", "correct-horse-battery");
+        await ops.CreateAsync("shop/api-token", "Token for the payment gateway", "tok_live_example", null, [("team", "shop")]);
+        await ops.RotateAsync("shop/api-token", "arn:aws:lambda:us-east-1:000000000000:function:rotate-token", 30, false);
+        await ops.CreateAsync("legacy/ftp-login", "Old login, scheduled for removal", "old", null);
+        await ops.DeleteAsync("legacy/ftp-login", 14, false);
+    }
+
+    private static async Task ParametersAsync(EngineRun run)
+    {
+        var ops = new ParametersOps(run.Root);
+        await ops.PutAsync("/shop/prod/color", "String", "red", "Brand colour", null, "Standard", null, false, [("team", "shop")]);
+        await ops.PutAsync("/shop/prod/color", "String", "teal", "Brand colour", null, "Standard", null, true);
+        await ops.LabelAsync("/shop/prod/color", 1, ["launch"]);
+        await ops.PutAsync("/shop/prod/port", "String", "8080", "Port the shop listens on", null, "Standard", "^[0-9]+$", false);
+        await ops.PutAsync("/shop/prod/regions", "StringList", "us-east-1,us-west-2", "Regions in use", null, "Standard", null, false);
+        await ops.PutAsync("/shop/prod/api-key", "SecureString", "sk_example_123", "Key for the mail service", null, "Standard", null, false);
+        await ops.PutAsync("/shop/dev/color", "String", "grey", "", null, "Standard", null, false);
     }
 
     private static async Task KmsAsync(EngineRun run)
