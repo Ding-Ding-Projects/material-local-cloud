@@ -10,5 +10,17 @@
     "state": "partial",
     "gap": "Not yet captured on a hidden desktop; file tab dialogs untested in UI.",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- base64"
+  },
+  {
+    "id": "table-exports",
+    "state": "partial",
+    "gap": "Exporter, Export button and Table exports page built and tested. Not yet wired into the service ResourceTables (Theme is not edited here). PDF is ASCII only. No hidden-desktop capture yet.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- exports"
+  },
+  {
+    "id": "bulk-actions",
+    "state": "partial",
+    "gap": "BulkRunner and selection modes tested; no UI summary dialog or wiring into ResourceTable yet.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- exports"
   }
 ]
