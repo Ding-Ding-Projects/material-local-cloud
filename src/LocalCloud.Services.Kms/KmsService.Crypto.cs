@@ -22,7 +22,11 @@ public sealed partial class KmsService
 
     private (byte[] Plaintext, KeyEntity Key, string Algorithm) DecryptCore(AwsContext c, byte[] blob, string? given, string? algorithm, IReadOnlyDictionary<string, string> context, string op)
     {
-        var header = KmsCrypto.TryHeader(blob, out var headerId, out var version);
+        // An RSA ciphertext is random bytes, so one in 256 starts with the format byte. The algorithm tells the two shapes apart.
+        var rsa = algorithm is "RSAES_OAEP_SHA_1" or "RSAES_OAEP_SHA_256";
+        var headerId = "";
+        var version = 0;
+        var header = !rsa && KmsCrypto.TryHeader(blob, out headerId, out version);
         KeyEntity key;
         if (header)
         {

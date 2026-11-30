@@ -44,6 +44,25 @@ public sealed class KmsAsymmetricTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task An_rsa_ciphertext_that_starts_with_the_service_format_byte_still_decrypts()
+    {
+        // One RSA ciphertext in 256 starts with the byte the service uses for its own symmetric format.
+        // That used to make decryption read it as a symmetric ciphertext and fail at random.
+        var id = await KeyAsync(KeySpec.RSA_2048, KeyUsageType.ENCRYPT_DECRYPT);
+        using var rsa = RSA.Create();
+        rsa.ImportSubjectPublicKeyInfo(await PublicKeyAsync(id), out _);
+        byte[]? unlucky = null;
+        for (var i = 0; i < 20000 && unlucky is null; i++)
+        {
+            var candidate = rsa.Encrypt("lucky"u8.ToArray(), RSAEncryptionPadding.OaepSHA1);
+            if (candidate[0] == 1) unlucky = candidate;
+        }
+        Assert.NotNull(unlucky);
+        var opened = await _kms.DecryptAsync(new DecryptRequest { KeyId = id, CiphertextBlob = SecurityKit.Stream(unlucky!), EncryptionAlgorithm = EncryptionAlgorithmSpec.RSAES_OAEP_SHA_1 });
+        Assert.Equal("lucky", Encoding.UTF8.GetString(opened.Plaintext.ToArray()));
+    }
+
+    [Fact]
     public async Task Rsa_encryption_refuses_wrong_use()
     {
         var id = await KeyAsync(KeySpec.RSA_2048, KeyUsageType.ENCRYPT_DECRYPT);

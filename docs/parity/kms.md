@@ -25,6 +25,10 @@ Protocol: JSON 1.1, target prefix `TrentService`. Key material is sealed with th
   expiry), `DeleteImportedKeyMaterial`.
 - Other services encrypt through `IKeyService` (`Encrypt`, `Decrypt`) with the same key policy, grant and condition checks.
 
+## Fixed
+- Decrypting an RSA ciphertext no longer fails one time in 256 when its first byte equals the service format byte; the request's
+  `EncryptionAlgorithm` now decides which ciphertext shape to expect.
+
 ## Partial
 - A root statement in a key policy delegates whenever its actions match; conditions on that statement are not evaluated.
 - Principals named in a key policy are not checked for existence.
