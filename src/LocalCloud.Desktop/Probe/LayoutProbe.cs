@@ -125,6 +125,7 @@ internal static class LayoutProbe
             catch (Exception e) { findings.Add(new("home-probe-crashed", "home", e.ToString())); }
         }
 
+        if (Stage("statements")) StatementsProbe.Run(window, settings, findings, checks);
         if (Stage("guard")) GuardProbe.Run(window, settings, shots, langs, themes, findings, checks);
 
         // The two-key dialog in each state, in the light and dark themes.

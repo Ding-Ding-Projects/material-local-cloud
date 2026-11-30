@@ -121,9 +121,9 @@
   {
     "id": "update-coming-soon",
     "name": "Update coming soon",
-    "state": "unbuilt",
-    "gap": "Not built in the desktop app yet.",
-    "check": ""
+    "state": "partial",
+    "gap": "The build feed reader, panel logic and the result takeovers exist and are off by default (one public host); the panel has not been captured against a live build run.",
+    "check": "tests/LocalCloud.Features.A -- updates (feed parsing, elapsed and estimate labels)"
   },
   {
     "id": "appearance-editor",
@@ -156,9 +156,9 @@
   {
     "id": "collapse-filters",
     "name": "Collapse filters",
-    "state": "unbuilt",
-    "gap": "Not built in the desktop app yet.",
-    "check": ""
+    "state": "partial",
+    "gap": "The filter row of every resource table folds away, remembers its state and names an active filter while folded. Statistics panels and other search bars outside resource tables are not yet collapsible.",
+    "check": "probe: stage statements (fold, persist across a rebuild)"
   },
   {
     "id": "accessibility-sizing",
@@ -317,16 +317,16 @@
   {
     "id": "honest-monetization",
     "name": "Honest monetization",
-    "state": "unbuilt",
-    "gap": "Not built in the desktop app yet.",
-    "check": ""
+    "state": "partial",
+    "gap": "The Home page and docs/features/honest-monetization.md state that the app is free, has no ads and collects nothing; no per-page statement beyond Home and the status bar.",
+    "check": "probe: stage statements (free statement on the front screen)"
   },
   {
     "id": "first-account-owner",
     "name": "First account owner",
-    "state": "unbuilt",
-    "gap": "Not built in the desktop app yet.",
-    "check": ""
+    "state": "partial",
+    "gap": "Decision recorded in docs/features/first-account-owner.md: the desktop app has one local user and no sign-in, so owner setup is owed by the hosted forms. Awaiting confirmation of that decision.",
+    "check": "docs/features/first-account-owner.md"
   },
   {
     "id": "local-history",
@@ -478,16 +478,16 @@
   {
     "id": "completeness-parity",
     "name": "Completeness parity",
-    "state": "unbuilt",
-    "gap": "Not built in the desktop app yet.",
-    "check": ""
+    "state": "partial",
+    "gap": "The Feature inventory page lists every row with its state, gap and check, with a filter and counts; the rows are not yet compared against the catalogue by a build-time check.",
+    "check": "tests: none yet; the inventory was reconciled by hand on 2026-11-30"
   },
   {
     "id": "front-provenance",
     "name": "Front provenance",
-    "state": "unbuilt",
-    "gap": "Not built in the desktop app yet.",
-    "check": ""
+    "state": "partial",
+    "gap": "Every screen shows the version with its updated-at time in the favourites bar; the time is the build time, not yet a release channel name.",
+    "check": "probe: stage statements (version and time text on the front screen)"
   },
   {
     "id": "product-evidence",

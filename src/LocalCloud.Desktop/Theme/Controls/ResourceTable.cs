@@ -74,7 +74,23 @@ public sealed class ResourceTable<T> : Border
         var prefs = Ui.IconButton(0xe429, Loc.T("tbl.columns"), () => ShowPreferences(_prefsButton!)); _prefsButton = prefs;
         Grid.SetColumn(prefs, 2); toolbar.Children.Add(prefs);
         var card = Ui.Card(_body, "S1", 0); card.CornerRadius = Tokens.Sm;
-        Child = new StackPanel { Children = { toolbar, _count, card } };
+        // The filter row folds away; the choice is saved, and a filter that is still active is named while the row is folded.
+        var open = settings?.GetBool(_prefs + ".filtersOpen", true) ?? true;
+        var activeNote = Ui.Muted(""); activeNote.Margin = new Thickness(8, 0, 0, 0); activeNote.VerticalAlignment = VerticalAlignment.Center;
+        Button? fold = null;
+        void ApplyFold()
+        {
+            toolbar.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+            var label = Loc.T(open ? "tbl.filters.hide" : "tbl.filters.show");
+            if (fold is not null) { fold.Content = Ui.Row(Ui.Icon(open ? 0xe5ce : 0xe5cf, 18, "Dim"), Ui.Text(label, Tokens.Type.Label, "Tx", wrap: false)); System.Windows.Automation.AutomationProperties.SetName(fold, label); System.Windows.Automation.AutomationProperties.SetItemStatus(fold, open ? "expanded" : "collapsed"); }
+            activeNote.Text = !open && _search.Text.Length > 0 ? Loc.T("tbl.filters.active", _search.Text) : "";
+            activeNote.Visibility = activeNote.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+        fold = Ui.Action("", () => { open = !open; settings?.Set(_prefs + ".filtersOpen", open); ApplyFold(); }, "Quiet");
+        _search.Changed += ApplyFold;
+        ApplyFold();
+        var foldRow = Ui.Row(fold, activeNote); foldRow.Margin = new Thickness(0, 0, 0, 4);
+        Child = new StackPanel { Children = { foldRow, toolbar, _count, card } };
         _count.Margin = new Thickness(0, 0, 0, 6);
         Render();
     }
