@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>LocalCloud.Desktop.PageChecks</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LocalCloud.Desktop\LocalCloud.Desktop.csproj" />
+    <ProjectReference Include="..\..\src\LocalCloud.Host\LocalCloud.Host.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <!-- A real engine process runs beside the checks at engine\mlc-engine.exe, exactly as it does beside the desktop app. -->
+  <Target Name="CopyEngine" AfterTargets="Build">
+    <ItemGroup>
+      <EngineBuild Include="..\..\src\LocalCloud.Host\bin\$(Configuration)\net10.0\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(EngineBuild)" DestinationFiles="@(EngineBuild->'$(OutDir)engine\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

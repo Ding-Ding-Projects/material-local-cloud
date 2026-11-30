@@ -24,7 +24,7 @@ public static class Ui
     }
 
     public static TextBlock Title(string text) => Text(text, Tokens.Type.Headline, "Tx", FontWeights.SemiBold);
-    public static TextBlock Heading(string text) => Text(text, Tokens.Type.Title, "Tx", FontWeights.Medium);
+    public static TextBlock Heading(string text) { var t = Text(text, Tokens.Type.Title, "Tx", FontWeights.Medium); t.Margin = new Thickness(0, 6, 0, 6); return t; }
     public static TextBlock Muted(string text) => Text(text, Tokens.Type.Label, "Mut");
 
     /// <summary>A Material Symbols glyph. The code point is the symbol's, for example 0xe9b0 for home.</summary>
@@ -46,7 +46,7 @@ public static class Ui
         var p = new StackPanel();
         for (var i = 0; i < children.Length; i++)
         {
-            if (children[i] is FrameworkElement f && i > 0) f.Margin = new Thickness(f.Margin.Left, f.Margin.Top + gap, f.Margin.Right, f.Margin.Bottom);
+            if (children[i] is FrameworkElement f && i > 0) f.Margin = new Thickness(f.Margin.Left, f.Margin.Top + gap * Tokens.Density, f.Margin.Right, f.Margin.Bottom);
             p.Children.Add(children[i]);
         }
         return p;
@@ -54,7 +54,7 @@ public static class Ui
 
     public static Border Card(UIElement child, string fill = "S1", double padding = 16, string stroke = "Ln")
     {
-        var b = new Border { Child = child, CornerRadius = Tokens.Md, Padding = new Thickness(padding), BorderThickness = new Thickness(1) };
+        var b = new Border { Child = child, CornerRadius = Tokens.Md, Padding = new Thickness(padding * Tokens.Density), BorderThickness = new Thickness(1) };
         Paint(b, Border.BackgroundProperty, fill);
         return Paint(b, Border.BorderBrushProperty, stroke);
     }
@@ -120,7 +120,11 @@ public static class Ui
     {
         var t = new ToggleButton { Content = Text(label), IsChecked = on, Style = (Style)Application.Current.FindResource("Switch") };
         AutomationProperties.SetName(t, label);
-        t.Click += (_, _) => changed(t.IsChecked == true);
+        t.Click += (_, _) =>
+        {
+            if (t.Template?.FindName("thumb", t) is FrameworkElement thumb) Motion.Glide(thumb, "switch", t.IsChecked == true ? -24 : 24);
+            changed(t.IsChecked == true);
+        };
         return t;
     }
 
@@ -132,6 +136,8 @@ public static class Ui
         foreach (var (value, label) in options)
         {
             var b = new ToggleButton { Content = label, IsChecked = value == current, Style = (Style)Application.Current.FindResource("Choice"), Margin = new Thickness(0, 0, 6, 6) };
+            // A label that is only its own value is a technical name (a format, an easing), not wording.
+            if (string.Equals(label, value, StringComparison.OrdinalIgnoreCase)) b.Tag = "literal";
             AutomationProperties.SetName(b, name + ": " + label);
             b.Click += (_, _) =>
             {

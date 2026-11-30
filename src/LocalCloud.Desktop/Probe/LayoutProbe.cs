@@ -20,14 +20,15 @@ namespace LocalCloud.Desktop.Probe;
 /// </summary>
 internal static class LayoutProbe
 {
-    private sealed record Finding(string Kind, string Where, string Detail);
-
     public static int Run(Application app, Settings settings, string folder, string? wordingFile)
     {
         Directory.CreateDirectory(folder);
         var shots = Path.Combine(folder, "shots"); Directory.CreateDirectory(shots);
         var findings = new List<Finding>();
         var checks = new List<object>();
+        // The probe never uses the real engine folder or the default engine port.
+        settings.Set("engine.data", Path.Combine(folder, "engine")); settings.Set("engine.port", FreePort());
+        if (LaunchOptions.ProbeDock) return DockProbe.Run(app, settings, folder, wordingFile);
         var window = new MainWindow(settings, true) { Left = 0, Top = 0 };
         app.MainWindow = window;
         window.Show();
@@ -45,6 +46,7 @@ internal static class LayoutProbe
             window.Width = w; window.Height = h; window.WindowState = WindowState.Normal;
             settings.Set("lang", lang); settings.Set("theme", theme);
             window.ApplySettings(); Pump();
+            Detectors.DuplicateLabels(window, $"nav/{lang}", findings);
             foreach (var id in pages)
             {
                 window.OpenPage(id); Settle();
@@ -68,12 +70,13 @@ internal static class LayoutProbe
             if (reduced != TimeSpan.Zero) findings.Add(new("motion-ignores-reduced", kind, "duration is not zero with reduced motion"));
             motion.Add(new { kind, normalMs = normal.TotalMilliseconds, reducedMs = reduced.TotalMilliseconds });
         }
+        foreach (var kind in Motion.KindIds) if (Motion.Map.All(m => m.Kind != kind)) findings.Add(new("motion-no-surface", kind, "no surface is listed for this kind"));
         checks.Add(new { name = "motion", kinds = motion });
 
         // Personal wording seam: with a synthetic file loaded, no visible non-literal English text may still hold a replaceable phrase.
         if (wordingFile is not null)
         {
-            var bytes = File.ReadAllBytes(wordingFile);
+            var bytes = wordingFile == "auto" ? WordingProbe.Auto(folder) : File.ReadAllBytes(wordingFile);
             var load = Wording.Load(bytes, null);
             if (!load.Ok) findings.Add(new("wording-load", wordingFile, load.Error ?? "refused"));
             window.RebuildAll();
@@ -98,7 +101,11 @@ internal static class LayoutProbe
             }
             checks.Add(new { name = "wording", entries = load.Count, textBlocksSeen = seen, skipped });
             Wording.Clear(null);
+            WordingProbe.Behaviours(window, settings, folder, findings, checks);
         }
+
+        try { HomeProbe.Run(window, settings, shots, findings, checks); }
+        catch (Exception e) { findings.Add(new("home-probe-crashed", "home", e.ToString())); }
 
         // The two-key dialog in each state, in the light and dark themes.
         foreach (var theme in themes)
@@ -121,6 +128,8 @@ internal static class LayoutProbe
             view.ProbeClose(); Pump();
         }
 
+        foreach (var u in Program.Uncaught) findings.Add(new("uncaught-exception", "dispatcher", u.Length > 600 ? u[..600] : u));
+        checks.Add(new { name = "motion-played", played = Motion.PlayedKinds.Order().ToList(), notPlayedInThisRun = Motion.KindIds.Except(Motion.PlayedKinds).ToList() });
         window.Close();
         var report = new { generated = DateTimeOffset.Now, pages, findings = findings.Count, checks, items = findings };
         File.WriteAllText(Path.Combine(folder, "layout-report.json"), JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
@@ -128,8 +137,15 @@ internal static class LayoutProbe
         return findings.Count == 0 ? 0 : 1;
     }
 
+    /// <summary>A free loopback port, so the probe engine never meets a real engine or a stray one.</summary>
+    private static int FreePort()
+    {
+        var l = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); l.Start();
+        var port = ((System.Net.IPEndPoint)l.LocalEndpoint).Port; l.Stop(); return port;
+    }
+
     /// <summary>Waits for entrance motion, so a capture shows the page a person sees.</summary>
-    private static void Settle()
+    internal static void Settle()
     {
         Pump();
         var frame = new DispatcherFrame();
@@ -139,7 +155,7 @@ internal static class LayoutProbe
         Pump();
     }
 
-    private static void PumpUntil(Func<bool> done)
+    internal static void PumpUntil(Func<bool> done)
     {
         var frame = new DispatcherFrame();
         var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(40), DispatcherPriority.Background, (s, _) => { if (done()) { ((DispatcherTimer)s!).Stop(); frame.Continue = false; } }, Dispatcher.CurrentDispatcher);
@@ -147,9 +163,9 @@ internal static class LayoutProbe
         Dispatcher.PushFrame(frame);
     }
 
-    private static void Pump() => Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, () => { });
+    internal static void Pump() => Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, () => { });
 
-    private static void Save(Window window, string path)
+    internal static void Save(Window window, string path)
     {
         var w = (int)Math.Max(1, window.ActualWidth); var h = (int)Math.Max(1, window.ActualHeight);
         var bmp = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
@@ -178,7 +194,7 @@ internal static class LayoutProbe
         return false;
     }
 
-    private static void Analyse(Window window, string where, List<Finding> findings)
+    internal static void Analyse(Window window, string where, List<Finding> findings)
     {
         var bounds = new Rect(0, 0, window.ActualWidth, window.ActualHeight);
         // WPF turns a radius far above half the height into an ellipse across the whole width.
@@ -188,6 +204,10 @@ internal static class LayoutProbe
         foreach (var e in Descendants<FrameworkElement>(window))
             if (IsShown(e) && e.Opacity is > 0 and < 0.99 && e.IsEnabled && e is not System.Windows.Shapes.Shape && e.RenderTransform is TranslateTransform)
                 findings.Add(new("faded-after-entry", where, $"{e.GetType().Name} opacity {e.Opacity:0.00}"));
+        Detectors.Overlaps(window, where, findings);
+        Detectors.ChromeCut(window, where, findings);
+        Detectors.Contrast(window, where, findings);
+        Detectors.CutControls(window, where, findings);
         foreach (var tb in Descendants<TextBlock>(window))
         {
             if (!IsShown(tb) || string.IsNullOrWhiteSpace(tb.Text)) continue;

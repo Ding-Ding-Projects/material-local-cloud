@@ -12,7 +12,7 @@ public static class PageHeader
 {
     public static FrameworkElement Create(string title, int? count = null, Action? info = null, params UIElement[] actions)
     {
-        var grid = new Grid { Margin = new Thickness(0, 0, 0, 12) };
+        var grid = new Grid { Margin = new Thickness(0, 0, 0, 16) };
         grid.ColumnDefinitions.Add(new ColumnDefinition()); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var left = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         left.Children.Add(Ui.Title(title));
@@ -164,7 +164,7 @@ public sealed class Flashbar : StackPanel
             Grid.SetColumn(x, 2); row.Children.Add(x);
         }
         Children.Add(card);
-        Motion.Enter(card, "toast");
+        Motion.Enter(card, "message-bar");
     }
 }
 
@@ -244,7 +244,7 @@ public sealed class SplitPanel : Grid
         if (!IsOpen) { _bottom.Height = new GridLength(height); _bottom.MinHeight = 120; _gap.Height = new GridLength(14); }
         _splitter.Visibility = Visibility.Visible; _splitterPill.Visibility = Visibility.Visible;
         IsOpen = true;
-        Motion.Enter(details, "sheet");
+        Motion.Enter(details, "split-panel");
     }
 
     public void Close()

@@ -1,3 +1,4 @@
+using LocalCloud.Desktop.Features;
 using LocalCloud.Desktop.Services;
 
 // Plain checks for the desktop rules that have no drawing in them. Exit code 1 when any check fails.
@@ -45,7 +46,8 @@ void Check(string name, bool ok) { Console.WriteLine((ok ? "PASS " : "FAIL ") + 
     Check("valid file accepted", Wording.Validate(File("{\"schemaVersion\":1,\"entries\":{\"bucket\":\"crate\"}}")).Error is null);
     Check("wrong schema refused", Wording.Validate(File("{\"schemaVersion\":2,\"entries\":{\"a\":\"b\"}}")).Error == "schema");
     Check("duplicate key refused", Wording.Validate(File("{\"schemaVersion\":1,\"entries\":{\"a\":\"b\",\"a\":\"c\"}}")).Error is not null);
-    Check("case-only duplicate refused", Wording.Validate(File("{\"schemaVersion\":1,\"entries\":{\"a\":\"b\",\"A\":\"c\"}}")).Error == "duplicate");
+    Check("case-only keys that disagree are refused", Wording.Validate(File("{\"schemaVersion\":1,\"entries\":{\"a\":\"b\",\"A\":\"c\"}}")).Error == "duplicate");
+    Check("case-only keys that agree are accepted", Wording.Validate(File("{\"schemaVersion\":1,\"entries\":{\"abc\":\"zip\",\"ABC\":\"zip\",\"Abc\":\"Zip\"}}")).Error is null);
     Check("invalid UTF-8 refused", Wording.Validate([0xff, 0xfe, 0x7b]).Error == "not-utf8");
     Check("oversized refused", Wording.Validate(new byte[Wording.MaxBytes + 1]).Error == "too-large");
     Check("empty entries refused", Wording.Validate(File("{\"schemaVersion\":1,\"entries\":{}}")).Error == "empty");
@@ -56,8 +58,31 @@ void Check(string name, bool ok) { Console.WriteLine((ok ? "PASS " : "FAIL ") + 
     Check("no replacement inside a replacement", Wording.Apply("bucket") == "crate");
     Wording.Suspended = true; Check("suspended leaves text alone", Wording.Apply("bucket") == "bucket"); Wording.Suspended = false;
     Wording.Clear(null); Check("clear restores original wording", Wording.Apply("bucket") == "bucket");
+    var many = new System.Text.StringBuilder("{\"schemaVersion\":1,\"entries\":{");
+    for (var n = 0; n < Wording.MaxEntries; n++) many.Append(n == 0 ? "" : ",").Append("\"word").Append(n).Append("\":\"w").Append(n).Append('"');
+    many.Append("}}");
+    Wording.Load(File(many.ToString()), null);
+    var clock = System.Diagnostics.Stopwatch.StartNew();
+    var sample = string.Join(" ", Enumerable.Range(0, 400).Select(n => "word" + n + " and more text " + n));
+    var replaced = Wording.Apply(sample);
+    Check("5000 entries replace quickly and correctly", clock.ElapsedMilliseconds < 500 && replaced.StartsWith("w0 and more text 0 w1 and") && !Wording.HasReplaceablePhrase(replaced));
+    Wording.Clear(null);
+    Check("symbol key matches at a boundary", Wording.Load(File("{\"schemaVersion\":1,\"entries\":{\"c++\":\"cpp\",\"e-mail\":\"post\"}}"), null).Ok && Wording.Apply("use C++ or e-mail") == "use Cpp or post");
+    Wording.Clear(null);
     var refused = Wording.Load(File("not json"), null);
     Check("refused file keeps nothing loaded", !refused.Ok && !Wording.Loaded);
+}
+
+// Feature seam.
+{
+    Check("shortcut Ctrl+Shift+L parses", Shortcut.TryParse("Ctrl+Shift+L", out var sc) && sc.Key == System.Windows.Input.Key.L && sc.Modifiers == (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift));
+    Check("shortcut F5 parses", Shortcut.TryParse("F5", out var f5) && f5.Key == System.Windows.Input.Key.F5 && f5.Modifiers == System.Windows.Input.ModifierKeys.None);
+    Check("shortcut with no key is refused", !Shortcut.TryParse("Ctrl+", out _));
+    Check("shortcut with an unknown key is refused", !Shortcut.TryParse("Ctrl+Banana", out _));
+    var types = FeatureHost.Discover();
+    var ids = types.Select(t => ((FeatureAttribute)Attribute.GetCustomAttribute(t, typeof(FeatureAttribute))!).Id).ToList();
+    Check("feature ids are unique", ids.Distinct(StringComparer.Ordinal).Count() == ids.Count);
+    Check("every discovered feature implements IFeature", types.All(t => typeof(IFeature).IsAssignableFrom(t)));
 }
 
 Console.WriteLine(failures == 0 ? "all checks passed" : failures + " checks failed");

@@ -36,9 +36,22 @@ public static class Tokens
     public static bool IsDark { get; private set; }
     public static string Accent { get; private set; } = DefaultAccent;
 
-    public static FontFamily Sans { get; } = new("Roboto Flex, Segoe UI Variable Text, Segoe UI");
-    public static FontFamily Mono { get; } = new("JetBrains Mono, Cascadia Mono, Consolas");
+    // Both typefaces ship inside the app (Assets/Fonts, see scripts/vendor-fonts.mjs); the system faces are only a fallback.
+    public static FontFamily Sans { get; private set; } = new(new Uri("pack://application:,,,/"), "./Assets/Fonts/#Roboto Flex, Segoe UI Variable Text, Segoe UI");
+    public static FontFamily Mono { get; private set; } = new(new Uri("pack://application:,,,/"), "./Assets/Fonts/#JetBrains Mono, Cascadia Mono, Consolas");
     public static FontFamily Symbols { get; } = new(new Uri("pack://application:,,,/"), "./Assets/Fonts/#Material Symbols Rounded Outline");
+
+    /// <summary>Spacing multiplier from the density setting: compact, comfortable or spacious.</summary>
+    public static double Density { get; private set; } = 1;
+
+    /// <summary>Applies the typefaces and the density chosen in Appearance. An empty name keeps the bundled face; the bundled face is always the fallback.</summary>
+    public static void SetLook(string sansName, string monoName, string density)
+    {
+        const string bundledSans = "./Assets/Fonts/#Roboto Flex, Segoe UI Variable Text, Segoe UI", bundledMono = "./Assets/Fonts/#JetBrains Mono, Cascadia Mono, Consolas";
+        Sans = new FontFamily(new Uri("pack://application:,,,/"), (sansName.Length > 0 ? sansName + ", " : "") + bundledSans);
+        Mono = new FontFamily(new Uri("pack://application:,,,/"), (monoName.Length > 0 ? monoName + ", " : "") + bundledMono);
+        Density = density switch { "compact" => 0.8, "spacious" => 1.25, _ => 1 };
+    }
 
     public static bool SystemPrefersDark()
     {
@@ -81,7 +94,7 @@ public static class Tokens
         var tx = Parse(palette["Tx"]);
         // The accent is the primary colour; in dark mode it is lifted toward white so it stays readable.
         var primary = IsDark ? Mix(a, Colors.White, 0.38) : a;
-        var onPrimary = Luminance(primary) > 0.4 ? Parse("#17060E") : Colors.White;
+        var onPrimary = Contrast(primary, Colors.White) >= Contrast(primary, Parse("#17060E")) ? Colors.White : Parse("#17060E");
         // Selection and tonal controls use the board's calm blue container, so the accent stays for primary actions.
         var container = Parse(palette["Sel"]);
         var onContainer = Parse(palette["OnSel"]);
@@ -99,6 +112,10 @@ public static class Tokens
         Put(resources, "OnAccent", onPrimary);
         Put(resources, "AccentContainer", container);
         Put(resources, "OnAccentContainer", onContainer);
+        // The vault stage is always dark, so its key colours are bright in both themes.
+        Put(resources, "StageGood", Parse("#5FD79B")); Put(resources, "StageBad", Parse("#FF8F86")); Put(resources, "StageWarn", Parse("#F2C94C")); Put(resources, "StageDim", Parse("#8791A8"));
+        Put(resources, "KeyA", Parse("#F2C94C"));
+        Put(resources, "KeyB", Parse("#7DB8FF"));
         Put(resources, "GbTx", Parse("#E8EAF1"));
         Put(resources, "GbDim", Parse("#BAC0CF"));
         Put(resources, "GbHover", Color.FromArgb(0x26, 255, 255, 255));
