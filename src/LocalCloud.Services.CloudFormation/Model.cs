@@ -42,6 +42,9 @@ public sealed class ResourceDoc
     public string? Reason { get; set; }
     public DateTimeOffset Updated { get; set; }
     public string? PropertiesSealed { get; set; }
+
+    /// <summary>The properties an update is applying. They replace the current ones only once the update succeeds.</summary>
+    public string? PendingSealed { get; set; }
     public Dictionary<string, string> Attributes { get; set; } = new();
     public string DeletionPolicy { get; set; } = "Delete";
     public string UpdateReplacePolicy { get; set; } = "Delete";
@@ -68,6 +71,9 @@ public sealed class TaskDoc
     /// <summary>What Apply decided: Create, Update, Replace or None.</summary>
     public string Decision { get; set; } = "";
     public string? Error { get; set; }
+
+    /// <summary>True when the engine stopped while the task ran, so its work may already exist.</summary>
+    public bool Resumed { get; set; }
 }
 
 public sealed class OperationDoc
