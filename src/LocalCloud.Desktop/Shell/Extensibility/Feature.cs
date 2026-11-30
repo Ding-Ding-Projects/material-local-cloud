@@ -34,6 +34,8 @@ public sealed class FeatureContext
     public string Id { get; }
     public PageContext Page { get; }
     public Settings Settings => Page.Settings;
+    /// <summary>The profile folder in use. It is the folder given by <c>--profile</c> when a check runs; a feature that writes files writes only below it.</summary>
+    public string ProfileFolder => Page.Settings.Folder;
     public EngineHost Engine => Page.Engine;
     public void Notify(string message, string kind = "info") => _notify(message, kind);
     public void Open(string pageId) => _open(pageId);

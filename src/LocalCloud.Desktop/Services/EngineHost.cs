@@ -29,7 +29,7 @@ public sealed class EngineHost : IDisposable
     public EngineClient? Client => _client;
     public JsonObject? Health { get; private set; }
 
-    public string DataFolder => LocalCloud.Desktop.Shell.LaunchOptions.EngineData ?? _settings.GetString("engine.data", EngineConnection.DefaultDataFolder);
+    public string DataFolder => LocalCloud.Desktop.Shell.LaunchOptions.EngineData ?? (LocalCloud.Desktop.Shell.LaunchOptions.Profile is { } p ? Path.Combine(p, "engine") : null) ?? _settings.GetString("engine.data", EngineConnection.DefaultDataFolder);
     public int Port => _settings.GetInt("engine.port", 4566);
     public string IamMode => _settings.GetString("engine.iam", "Enforce");
     /// <summary>The region calls are signed for. A person's choice in the title bar wins over the engine's default.</summary>

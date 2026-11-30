@@ -97,5 +97,5 @@ wording) apply to everything a feature draws.
 ## Launch switches for checks
 
 `--open-page <id>` opens that page after start. `--engine-data <folder>` points the engine connection at that
-data folder without touching saved settings. `--probe <folder>` runs the layout probe; `--probe-wording <file>`
+data folder without touching saved settings. `--profile <folder>` makes settings, wording, the web layer and (unless `--engine-data` says otherwise) the engine data live under that folder, so a check never touches the real per-user profile. Every check passes it; features read it from `FeatureContext.ProfileFolder`. `--probe <folder>` runs the layout probe; `--probe-wording <file>`
 adds the personal-wording seam check over every page; `--probe-dock` runs the probe against the real dockview workspace.
