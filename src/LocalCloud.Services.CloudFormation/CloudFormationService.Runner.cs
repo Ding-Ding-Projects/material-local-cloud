@@ -546,6 +546,7 @@ public sealed partial class CloudFormationService
         });
         if (!skip)
         {
+            if (BeforeResource is { } before) await before(d.Name, logical, _stop);
             var provider = ProviderOf(this, target.Type);
             var principal = PrincipalOf(d.Caller, d.RoleArn);
             var props = OpenProps(d, target);
@@ -560,6 +561,7 @@ public sealed partial class CloudFormationService
                 catch (AwsException e) when (e.Code == "NotImplemented") { physical = null; }
             }
             if (physical is not null) await provider.DeleteAsync(context, physical, props);
+            if (AfterResource is { } after) await after(d.Name, logical, _stop);
         }
         store.Write(s =>
         {
