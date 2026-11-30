@@ -115,7 +115,7 @@ internal static class LayoutProbe
             view.ProbeSlide(0.55); Settle(); Save(window, Path.Combine(shots, $"super-{theme}-3-partial.png"));
             view.ProbeSlide(1); Settle(); Save(window, Path.Combine(shots, $"super-{theme}-4-full.png")); Analyse(window, "super-full/" + theme, findings);
             var release = view.ProbeRelease(); Pump(); Save(window, Path.Combine(shots, $"super-{theme}-5-running.png"));
-            var frame = new DispatcherFrame(); release.ContinueWith(_ => frame.Continue = false, TaskScheduler.FromCurrentSynchronizationContext()); Dispatcher.PushFrame(frame);
+            PumpUntil(() => release.IsCompleted);
             Settle(); Save(window, Path.Combine(shots, $"super-{theme}-6-done.png"));
             if (view.ProbePhase != SuperPhase.Succeeded) findings.Add(new("super-not-succeeded", theme, view.ProbePhase.ToString()));
             view.ProbeClose(); Pump();
@@ -137,6 +137,14 @@ internal static class LayoutProbe
         timer.Start();
         Dispatcher.PushFrame(frame);
         Pump();
+    }
+
+    private static void PumpUntil(Func<bool> done)
+    {
+        var frame = new DispatcherFrame();
+        var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(40), DispatcherPriority.Background, (s, _) => { if (done()) { ((DispatcherTimer)s!).Stop(); frame.Continue = false; } }, Dispatcher.CurrentDispatcher);
+        timer.Start();
+        Dispatcher.PushFrame(frame);
     }
 
     private static void Pump() => Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, () => { });

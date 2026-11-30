@@ -110,7 +110,7 @@ public sealed partial class SuperConfirmation
         {
             var grid = new Grid { Margin = new Thickness(20, 16, 20, 14) };
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); grid.ColumnDefinitions.Add(new ColumnDefinition()); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var icon = Ui.Icon(0xe9e4, 30, "Bad"); icon.Margin = new Thickness(0, 0, 14, 0); icon.VerticalAlignment = VerticalAlignment.Top;
+            var icon = Ui.Icon(0x26A0, 30, "Bad"); icon.Margin = new Thickness(0, 0, 14, 0); icon.VerticalAlignment = VerticalAlignment.Top;
             grid.Children.Add(icon);
             var titles = new StackPanel { Children = { Ui.Text(_req.Title, Tokens.Type.Title, "Tx", FontWeights.Bold), Ui.Text(_req.Warning, Tokens.Type.Body, "Dim") } };
             Grid.SetColumn(titles, 1); grid.Children.Add(titles);
@@ -177,9 +177,9 @@ public sealed partial class SuperConfirmation
             var inner = new StackPanel { Children = { canvas, label }, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             var frame = new Border { Width = 150, Height = 210, CornerRadius = Tokens.Md, BorderThickness = new Thickness(2), Child = inner };
             Ui.Paint(frame, Border.BackgroundProperty, "GbHover"); Ui.Paint(frame, Border.BorderBrushProperty, turned ? "Good" : "Ln2");
-            var button = new Button { Content = frame, Style = (Style)Application.Current.FindResource("Quiet"), Padding = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, IsEnabled = !locked && !turned, Opacity = 1 };
+            var button = new Button { Content = frame, Style = (Style)Application.Current.FindResource("Quiet"), Padding = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, IsEnabled = !locked, Opacity = 1 };
             AutomationProperties.SetName(button, name + ", " + Loc.T(turned ? "super.turned" : "super.turn"));
-            button.Click += (_, _) => { if (isA) _state.TurnKeyA(); else _state.TurnKeyB(); Draw(); };
+            button.Click += (_, _) => { if (turned) return; if (isA) _state.TurnKeyA(); else _state.TurnKeyB(); Draw(); };
             return button;
         }
 
@@ -249,7 +249,7 @@ public sealed partial class SuperConfirmation
                 _sliderHost.Height = double.NaN; _sliderHost.MinHeight = 56; _sliderHost.Child = box;
                 return;
             }
-            var enabled = _state.SliderEnabled;
+            var enabled = _state.KeyA && _state.KeyB;
             var track = new Border { CornerRadius = new CornerRadius(28), Height = 56 };
             Ui.Paint(track, Border.BackgroundProperty, "S3"); _track = track;
             var grid = new Grid();
@@ -262,13 +262,13 @@ public sealed partial class SuperConfirmation
             AutomationProperties.SetName(thumb, Loc.T("super.sliderName"));
             AutomationProperties.SetHelpText(thumb, Loc.T("super.sliderHelp"));
             AutomationProperties.SetItemStatus(thumb, enabled ? Math.Round(_state.Slider * 100) + "%" : Loc.T("super.hintLocked"));
-            thumb.MouseLeftButtonDown += (_, e) => { if (!_state.SliderEnabled) return; _dragging = true; thumb.CaptureMouse(); thumb.Focus(); e.Handled = true; };
+            thumb.MouseLeftButtonDown += (_, e) => { if (!(_state.KeyA && _state.KeyB)) return; _dragging = true; thumb.CaptureMouse(); thumb.Focus(); e.Handled = true; };
             thumb.MouseMove += (_, _) => { if (_dragging) { Move(Fraction()); } };
             thumb.MouseLeftButtonUp += async (_, _) => { if (!_dragging) return; _dragging = false; thumb.ReleaseMouseCapture(); await ReleaseAsync(); };
             thumb.LostMouseCapture += (_, _) => { _dragging = false; };
             thumb.KeyDown += async (_, e) =>
             {
-                if (!_state.SliderEnabled) return;
+                if (!(_state.KeyA && _state.KeyB)) return;
                 switch (e.Key)
                 {
                     case Key.Right or Key.Up: Move(Math.Min(1, _state.Slider + 0.1)); e.Handled = true; break;
