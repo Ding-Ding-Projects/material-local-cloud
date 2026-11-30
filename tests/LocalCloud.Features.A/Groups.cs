@@ -9,5 +9,6 @@ internal static class Groups
         ("exports", ExportChecks.Run),
         ("quicktype", QuicktypeChecks.Run),
         ("colour", ColourChecks.Run),
+        ("motion", MotionChecks.Run),
     ];
 }

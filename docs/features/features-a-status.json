@@ -34,5 +34,11 @@
     "state": "partial",
     "gap": "Sliders and text input, nine notations, contrast, palettes, saved colours built and tested; probe clean. No colour wheel, eyedropper or colour-blindness simulation.",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- colour"
+  },
+  {
+    "id": "motion-editor",
+    "state": "partial",
+    "gap": "Per-kind editor, profiles, import/export, persistence built and tested. Shell must call MotionStore.Load at start; Scale not consumed by Motion service; no custom bezier. Not yet probed on hidden desktop.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- motion"
   }
 ]
