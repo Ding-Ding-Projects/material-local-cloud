@@ -210,7 +210,8 @@ internal sealed class Stage
     /// <summary>Clicks the first visible button, toggle or checkbox whose accessible name or text contains the text.</summary>
     public bool Click(string name, bool must = true)
     {
-        var target = Visible<ButtonBase>().FirstOrDefault(b => AutomationProperties.GetName(b).Contains(name, StringComparison.Ordinal))
+        var target = Visible<ButtonBase>().FirstOrDefault(b => AutomationProperties.GetName(b) == name)
+                     ?? Visible<ButtonBase>().FirstOrDefault(b => AutomationProperties.GetName(b).Contains(name, StringComparison.Ordinal))
                      ?? Visible<ButtonBase>().FirstOrDefault(b => Descendants<TextBlock>(b).Any(t => t.Text.Contains(name, StringComparison.Ordinal)));
         if (target is null) { if (must) _findings.Add($"{Id} {Tag}: no button named '{name}'"); return false; }
         if (target is ToggleButton and not CheckBox) target.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
