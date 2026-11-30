@@ -3,7 +3,7 @@
 ## Built
 Users, groups, roles, access keys, managed policies and versions, inline policies, attachments, tags,
 permissions boundaries, account summary, policy simulation, `GetCallerIdentity`, `AssumeRole`,
-`GetSessionToken`, `GetFederationToken`, `GetAccessKeyInfo`.
+`GetSessionToken`, `GetFederationToken`, `GetAccessKeyInfo`, instance profiles.
 
 ## Partial
 - The policy simulator does not report missing context values or split results per resource.
@@ -11,5 +11,5 @@ permissions boundaries, account summary, policy simulation, `GetCallerIdentity`,
 - `SourceIdentity` and transitive session tags are ignored by `AssumeRole`.
 
 ## Unbuilt
-Login profiles, MFA, SAML and OIDC providers, instance profiles, server certificates, service-linked
+Login profiles, MFA, SAML and OIDC providers, server certificates, service-linked
 roles, credential reports, last-accessed data and `AssumeRoleWith*`.
