@@ -186,6 +186,8 @@ public sealed partial class S3Service
         var upload = FindUpload(id);
         if (upload is null || upload.Bucket != bucket.Name || upload.Key != key) throw S3Errors.NoSuchUpload(id);
         var stored = Db.Read(s => s.Query("SELECT " + PartRow.Columns + " FROM parts WHERE upload=$u", PartRow.Read, ("$u", id))).ToDictionary(p => p.Part);
+        for (var i = 1; i < requested.Count; i++)
+            if (requested[i].Number <= requested[i - 1].Number) throw S3Errors.Make("InvalidPartOrder", "The list of parts was not in ascending order. The parts list must be specified in order by part number.", 400, ("UploadId", id));
         var chosen = new List<PartRow>();
         var last = 0;
         for (var i = 0; i < requested.Count; i++)
