@@ -9,6 +9,9 @@ public sealed class AwsException(string code, string message, int status = 400) 
     /// <summary>Extra members for JSON errors or extra elements for XML errors.</summary>
     public Dictionary<string, string> Details { get; } = new();
 
+    /// <summary>Response headers to keep on the error response, such as a delete-marker flag or CORS headers.</summary>
+    public Dictionary<string, string> Headers { get; } = new();
+
     public static AwsException NotBuilt(string service, string operation) =>
         new("NotImplemented", $"{service}:{operation} is not built in Material Local Cloud.", 501);
 

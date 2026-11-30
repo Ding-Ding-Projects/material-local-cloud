@@ -145,7 +145,7 @@ public sealed class Gateway(EngineServices engine, IEnumerable<IAwsService> serv
         var target = request.Headers["X-Amz-Target"].ToString();
         if (target.Length > 0)
             return _services.Values.FirstOrDefault(s => s.Targets.Any(t => target.StartsWith(t + ".", StringComparison.Ordinal))) ?? throw new AwsException("UnknownOperationException", "The target is unknown.");
-        if (request.HasFormContentType || request.Query.ContainsKey("Action"))
+        if (request.Query.ContainsKey("Action") || request.HasFormContentType && !(request.ContentType ?? "").StartsWith("multipart/", StringComparison.OrdinalIgnoreCase))
         {
             // Unsigned Query calls are limited to the token service and public queues or topics.
             if (request.Path.Value!.Split('/').Length > 2 && _services.TryGetValue("sqs", out var queues)) return queues;
@@ -201,6 +201,7 @@ public sealed class Gateway(EngineServices engine, IEnumerable<IAwsService> serv
         http.Response.Clear();
         http.Response.Headers["x-amzn-RequestId"] = requestId;
         http.Response.Headers["x-amz-request-id"] = requestId;
+        foreach (var (name, value) in e.Headers) http.Response.Headers[name] = value;
         http.Response.StatusCode = e.Status;
         switch (protocol)
         {
