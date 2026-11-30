@@ -55,7 +55,8 @@ order, and every service and operation stays in the parity inventory until it is
 
 - [ ] Every remaining shared product feature
 - [ ] Wave 2: API Gateway, Step Functions, Kinesis, Firehose, Cognito, Route 53, ACM, ECR, SES, X-Ray
-- [ ] Wave 3: EC2, EBS, VPC, load balancing, RDS, Aurora, ElastiCache, EFS, Auto Scaling, Backup
+- [ ] EC2, EBS and VPC on real virtual machines (VMware Workstation first, VirtualBox as fallback)
+- [ ] Wave 3: load balancing, RDS, Aurora, ElastiCache, EFS, Auto Scaling, Backup
 - [ ] Wave 4: ECS, EKS, Batch, App Runner, OpenSearch, MSK, MQ, Redshift, Athena, Glue, EMR
 - [ ] Wave 5: Bedrock-shaped local models, SageMaker, Transcribe, Polly, Rekognition, Textract, Comprehend, Translate equivalents
 - [ ] Wave 6: Organizations, Config, CloudTrail, WAF, GuardDuty, Inspector, Macie, Systems Manager, Service Catalog
