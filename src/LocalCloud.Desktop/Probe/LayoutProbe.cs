@@ -26,7 +26,9 @@ internal static class LayoutProbe
         var shots = Path.Combine(folder, "shots"); Directory.CreateDirectory(shots);
         var findings = new List<Finding>();
         var checks = new List<object>();
-        if (LaunchOptions.ProbeDock) return DockProbe.Run(app, settings, folder);
+        // The probe never uses the real engine folder or the default engine port.
+        settings.Set("engine.data", Path.Combine(folder, "engine")); settings.Set("engine.port", FreePort());
+        if (LaunchOptions.ProbeDock) return DockProbe.Run(app, settings, folder, wordingFile);
         var window = new MainWindow(settings, true) { Left = 0, Top = 0 };
         app.MainWindow = window;
         window.Show();
@@ -68,12 +70,13 @@ internal static class LayoutProbe
             if (reduced != TimeSpan.Zero) findings.Add(new("motion-ignores-reduced", kind, "duration is not zero with reduced motion"));
             motion.Add(new { kind, normalMs = normal.TotalMilliseconds, reducedMs = reduced.TotalMilliseconds });
         }
+        foreach (var kind in Motion.KindIds) if (Motion.Map.All(m => m.Kind != kind)) findings.Add(new("motion-no-surface", kind, "no surface is listed for this kind"));
         checks.Add(new { name = "motion", kinds = motion });
 
         // Personal wording seam: with a synthetic file loaded, no visible non-literal English text may still hold a replaceable phrase.
         if (wordingFile is not null)
         {
-            var bytes = File.ReadAllBytes(wordingFile);
+            var bytes = wordingFile == "auto" ? WordingProbe.Auto(folder) : File.ReadAllBytes(wordingFile);
             var load = Wording.Load(bytes, null);
             if (!load.Ok) findings.Add(new("wording-load", wordingFile, load.Error ?? "refused"));
             window.RebuildAll();
@@ -98,7 +101,11 @@ internal static class LayoutProbe
             }
             checks.Add(new { name = "wording", entries = load.Count, textBlocksSeen = seen, skipped });
             Wording.Clear(null);
+            WordingProbe.Behaviours(window, settings, folder, findings, checks);
         }
+
+        try { HomeProbe.Run(window, settings, shots, findings, checks); }
+        catch (Exception e) { findings.Add(new("home-probe-crashed", "home", e.ToString())); }
 
         // The two-key dialog in each state, in the light and dark themes.
         foreach (var theme in themes)
@@ -121,11 +128,20 @@ internal static class LayoutProbe
             view.ProbeClose(); Pump();
         }
 
+        foreach (var u in Program.Uncaught) findings.Add(new("uncaught-exception", "dispatcher", u.Length > 600 ? u[..600] : u));
+        checks.Add(new { name = "motion-played", played = Motion.PlayedKinds.Order().ToList(), notPlayedInThisRun = Motion.KindIds.Except(Motion.PlayedKinds).ToList() });
         window.Close();
         var report = new { generated = DateTimeOffset.Now, pages, findings = findings.Count, checks, items = findings };
         File.WriteAllText(Path.Combine(folder, "layout-report.json"), JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine($"probe: {pages.Count} pages, {shot} captures, {findings.Count} findings");
         return findings.Count == 0 ? 0 : 1;
+    }
+
+    /// <summary>A free loopback port, so the probe engine never meets a real engine or a stray one.</summary>
+    private static int FreePort()
+    {
+        var l = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); l.Start();
+        var port = ((System.Net.IPEndPoint)l.LocalEndpoint).Port; l.Stop(); return port;
     }
 
     /// <summary>Waits for entrance motion, so a capture shows the page a person sees.</summary>

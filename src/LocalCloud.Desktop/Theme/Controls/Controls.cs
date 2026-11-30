@@ -164,7 +164,7 @@ public sealed class Flashbar : StackPanel
             Grid.SetColumn(x, 2); row.Children.Add(x);
         }
         Children.Add(card);
-        Motion.Enter(card, "toast");
+        Motion.Enter(card, "message-bar");
     }
 }
 
@@ -244,7 +244,7 @@ public sealed class SplitPanel : Grid
         if (!IsOpen) { _bottom.Height = new GridLength(height); _bottom.MinHeight = 120; _gap.Height = new GridLength(14); }
         _splitter.Visibility = Visibility.Visible; _splitterPill.Visibility = Visibility.Visible;
         IsOpen = true;
-        Motion.Enter(details, "sheet");
+        Motion.Enter(details, "split-panel");
     }
 
     public void Close()

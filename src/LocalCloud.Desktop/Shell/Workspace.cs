@@ -78,6 +78,7 @@ public sealed class PlainWorkspace : IWorkspace
     private readonly Border _content = new();
     private readonly Dictionary<string, (ToggleButton Tab, FrameworkElement Content)> _tabs = new();
     private readonly Dictionary<string, Button> _closeButtons = new();
+    private Button? _more;
 
     public PlainWorkspace()
     {
@@ -91,6 +92,9 @@ public sealed class PlainWorkspace : IWorkspace
         header.Children.Add(scroller);
         Button? more = null; more = LocalCloud.Desktop.Theme.Ui.IconButton(0xe5d3, LocalCloud.Desktop.Services.Loc.T("tabs.overflow"), () => ShowAllTabs(more!));
         Grid.SetColumn(more, 1); more.Margin = new Thickness(0, 4, 8, 0); header.Children.Add(more);
+        _more = more;
+        void Relabel() { var name = LocalCloud.Desktop.Services.Loc.T("tabs.overflow"); System.Windows.Automation.AutomationProperties.SetName(_more, name); _more.ToolTip = name; }
+        LocalCloud.Desktop.Services.Loc.Changed += Relabel; LocalCloud.Desktop.Services.Wording.Changed += Relabel;
         LocalCloud.Desktop.Theme.Ui.Paint(header, Panel.BackgroundProperty, "S0");
         _root.Children.Add(header);
         Grid.SetRow(_content, 1);

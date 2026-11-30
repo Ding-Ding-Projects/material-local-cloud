@@ -36,8 +36,9 @@ public static class Tokens
     public static bool IsDark { get; private set; }
     public static string Accent { get; private set; } = DefaultAccent;
 
-    public static FontFamily Sans { get; } = new("Roboto Flex, Segoe UI Variable Text, Segoe UI");
-    public static FontFamily Mono { get; } = new("JetBrains Mono, Cascadia Mono, Consolas");
+    // Both typefaces ship inside the app (Assets/Fonts, see scripts/vendor-fonts.mjs); the system faces are only a fallback.
+    public static FontFamily Sans { get; } = new(new Uri("pack://application:,,,/"), "./Assets/Fonts/#Roboto Flex, Segoe UI Variable Text, Segoe UI");
+    public static FontFamily Mono { get; } = new(new Uri("pack://application:,,,/"), "./Assets/Fonts/#JetBrains Mono, Cascadia Mono, Consolas");
     public static FontFamily Symbols { get; } = new(new Uri("pack://application:,,,/"), "./Assets/Fonts/#Material Symbols Rounded Outline");
 
     public static bool SystemPrefersDark()
@@ -100,6 +101,7 @@ public static class Tokens
         Put(resources, "AccentContainer", container);
         Put(resources, "OnAccentContainer", onContainer);
         // The vault stage is always dark, so its key colours are bright in both themes.
+        Put(resources, "StageGood", Parse("#5FD79B")); Put(resources, "StageBad", Parse("#FF8F86")); Put(resources, "StageWarn", Parse("#F2C94C")); Put(resources, "StageDim", Parse("#8791A8"));
         Put(resources, "KeyA", Parse("#F2C94C"));
         Put(resources, "KeyB", Parse("#7DB8FF"));
         Put(resources, "GbTx", Parse("#E8EAF1"));

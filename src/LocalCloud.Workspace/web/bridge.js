@@ -5,6 +5,7 @@
   const lib = window['dockview-core'];
   const hosts = new Map();
   let labels = { close: 'Close {0}' };
+  const tabs = new Set();
   let queued = false;
   let restoring = false;
 
@@ -23,6 +24,7 @@
 
   class Tab {
     constructor() {
+      tabs.add(this);
       this.element = document.createElement('div');
       this.element.className = 'lc-tab';
       this.label = document.createElement('span');
@@ -31,12 +33,19 @@
       this.button.textContent = '×';
       this.element.append(this.label, this.button);
     }
+    // The close button's words follow the language and wording sent by the native side.
+    relabel() {
+      const text = labels.close.replace('{0}', this.title || '');
+      this.button.setAttribute('aria-label', text);
+      this.button.title = text;
+    }
+    dispose() { tabs.delete(this); }
     init(params) {
+      this.title = params.title;
       const show = (title) => {
+        this.title = title;
         this.label.textContent = title || '';
-        const text = labels.close.replace('{0}', title || '');
-        this.button.setAttribute('aria-label', text);
-        this.button.title = text;
+        this.relabel();
       };
       show(params.title);
       params.api.onDidTitleChange((e) => show(e.title));
@@ -128,7 +137,7 @@
     close(m) { const p = dock.getPanel(m.id); if (p) p.api.close(); settle(); },
     title(m) { const p = dock.getPanel(m.id); if (p) p.api.setTitle(m.title); },
     theme(m) { for (const k of Object.keys(m.colors)) document.documentElement.style.setProperty('--' + k, m.colors[k]); },
-    labels(m) { labels = Object.assign(labels, m.values); },
+    labels(m) { labels = Object.assign(labels, m.values); for (const t of tabs) t.relabel(); },
     restore(m) {
       restoring = true;
       try {

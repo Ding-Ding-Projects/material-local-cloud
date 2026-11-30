@@ -34,5 +34,9 @@ internal static class SettingsStrings
         ["motion.page-entry"] = new("Page entry", "頁面進入"), ["motion.list-stagger"] = new("List stagger", "清單依序出現"), ["motion.dialog"] = new("Dialogs", "對話框"),
         ["motion.menu"] = new("Menus", "選單"), ["motion.sheet"] = new("Sheets", "底部面板"), ["motion.toast"] = new("Toasts", "提示訊息"),
         ["motion.tab-change"] = new("Tab changes", "分頁切換"), ["motion.progress"] = new("Progress", "進度"), ["motion.live-pulse"] = new("Live pulses", "即時脈衝"), ["motion.hover-lift"] = new("Hover lift", "懸停浮起"),
+        ["motion.card"] = new("Cards", "卡片"), ["motion.cascade"] = new("Menu cascade", "選單逐項展開"), ["motion.split-panel"] = new("Split panel", "分割面板"),
+        ["motion.message-bar"] = new("Message bars", "訊息列"), ["motion.tooltip"] = new("Tooltips", "提示框"), ["motion.switch"] = new("Switches", "開關"),
+        ["motion.chart"] = new("Charts", "圖表"), ["motion.table-row"] = new("Table rows", "表格列"), ["motion.press"] = new("Press", "按下"),
+        ["motion.focus"] = new("Focus", "焦點"), ["motion.engine"] = new("Engine graphic", "引擎圖像"), ["motion.map"] = new("Region map", "區域地圖"), ["motion.takeover"] = new("Success and failure", "成功與失敗全螢幕"),
     };
 }

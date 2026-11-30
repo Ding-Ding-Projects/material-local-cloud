@@ -64,7 +64,8 @@ public sealed partial class MainWindow
         var inner = new Grid();
         inner.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); inner.ColumnDefinitions.Add(new ColumnDefinition()); inner.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         inner.Children.Add(Ui.Icon(0xef7a, 18, "GbDim"));
-        var hint = Ui.Text(_compactRail || Loc.Language == LocalCloud.Desktop.Services.Language.Both ? Loc.T("bar.searchShort") : Loc.T("bar.search"), Tokens.Type.Body, "GbDim", wrap: false); hint.Margin = new Thickness(10, 0, 12, 0); Grid.SetColumn(hint, 1); inner.Children.Add(hint);
+        var narrowBoth = _compactRail && Loc.Language == LocalCloud.Desktop.Services.Language.Both;
+        var hint = Ui.Text(_compactRail || Loc.Language == LocalCloud.Desktop.Services.Language.Both ? Loc.T("bar.searchShort") : Loc.T("bar.search"), Tokens.Type.Body, "GbDim", wrap: false); hint.Margin = new Thickness(10, 0, 12, 0); Grid.SetColumn(hint, 1); if (!narrowBoth) inner.Children.Add(hint);
         var key = Ui.Text("Alt+S", Tokens.Type.Caption, "GbDim", mono: true, wrap: false); Grid.SetColumn(key, 2); Literal(key); if (!_compactRail) inner.Children.Add(key);
         search.Content = inner; AutomationProperties.SetName(search, Loc.T("bar.search"));
         Ui.Paint(search, BackgroundProperty, "GbHover");
@@ -158,6 +159,7 @@ public sealed partial class MainWindow
     private void ShowServices(FrameworkElement anchor)
     {
         Popup? popup = null;
+        var cascade = 0;
         var search = new SearchBox(Loc.T("svc.search"), Loc.T("svc.search"));
         var list = new StackPanel();
         void Row(ServiceInfo svc)
@@ -174,6 +176,7 @@ public sealed partial class MainWindow
             star.Width = 32; star.Height = 32; star.MinHeight = 32; star.IsEnabled = available;
             Grid.SetColumn(star, 1); grid.Children.Add(star);
             list.Children.Add(grid);
+            Motion.Enter(grid, "cascade", Math.Min(cascade++, 14));
         }
         void Section(string title, IEnumerable<ServiceInfo> items)
         {
@@ -185,7 +188,7 @@ public sealed partial class MainWindow
         }
         void Render()
         {
-            list.Children.Clear();
+            list.Children.Clear(); cascade = 0;
             var shown = ServiceCatalogue.All.Where(s => search.Matches(s.Name)).ToList();
             if (shown.Count == 0) { list.Children.Add(new Border { Padding = new Thickness(12), Child = Ui.Muted(Loc.T("svc.none")) }); return; }
             var favs = Favourites();
@@ -270,6 +273,7 @@ public sealed partial class MainWindow
             var available = HasPage(id) || ServiceCatalogue.All.Any(s => s.Id == id && s.Engine);
             var name = NameOf(id);
             var b = new Button { Style = (Style)FindResource("Quiet"), Padding = new Thickness(8, 0, 10, 0), MinHeight = 28, Height = 28, Margin = new Thickness(0, 1, 0, 1) };
+            if (ServiceCatalogue.All.Any(s => s.Id == id)) b.Tag = "literal";
             var label = Ui.Text(name, Tokens.Type.Label, available ? "Tx" : "Mut", wrap: false); label.Margin = new Thickness(6, 0, 0, 0);
             if (ServiceCatalogue.All.Any(s => s.Id == id)) Literal(label);
             b.Content = Ui.Row(Ui.Icon(IconOf(id), 16, available ? "Dim" : "Mut"), label);
@@ -380,7 +384,9 @@ public sealed partial class MainWindow
         Add(Loc.T("status.offline"));
         Add(Loc.T("status.account", c?.Account ?? "000000000000"));
         Add(Loc.T("status.region", _engine.Region));
-        Add(Loc.T("status.iam", _engine.Health?["iam"]?.ToString() ?? _engine.IamMode));
+        // The mode is shown in its own localised words, so personal wording reaches it like every other word.
+        var mode = _engine.Health?["iam"]?.ToString() ?? _engine.IamMode;
+        Add(Loc.T("status.iam", mode switch { "Enforce" => Loc.T("acct.enforce"), "Open" => Loc.T("acct.open"), _ => mode }));
         Add(Loc.T("status.affiliation"));
         foreach (var item in _features.StatusItems()) { var t = Ui.Text(item.Text, Tokens.Type.Caption, "Mut", wrap: false); t.Margin = new Thickness(0, 0, 18, 0); t.ToolTip = item.Tooltip; if (item.Literal) Literal(t); left.Children.Add(t); }
         var grid = new Grid { Margin = new Thickness(16, 2, 8, 2) };

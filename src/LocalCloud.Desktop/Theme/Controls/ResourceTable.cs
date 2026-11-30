@@ -37,6 +37,8 @@ public sealed class ResourceTable<T> : Border
     private List<T> _items = [];
     private Phase _phase = Phase.Loading;
     private string? _error, _sortKey, _active;
+    private readonly HashSet<string> _shownIds = new();
+    private bool _rendered, _resort;
     private bool _asc = true;
     private int _page, _size = 10;
     private readonly HashSet<string> _selected = [], _hidden = [];
@@ -174,6 +176,8 @@ public sealed class ResourceTable<T> : Border
                 break;
         }
         _body.Child = stack;
+        if (_items.Count > 0) _rendered = true;
+        _resort = false;
         AutomationProperties.SetName(_body, _name);
     }
 
@@ -202,7 +206,7 @@ public sealed class ResourceTable<T> : Border
             var key = c.Key;
             var b = new Button { Content = content, Style = (Style)Application.Current.FindResource("Quiet"), HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 0, 8, 0), MinHeight = 36, IsEnabled = c.Sortable };
             AutomationProperties.SetName(b, c.Sortable ? Loc.T("tbl.sortBy", c.Header) : c.Header);
-            b.Click += (_, _) => { if (_sortKey == key) _asc = !_asc; else { _sortKey = key; _asc = true; } Render(); };
+            b.Click += (_, _) => { if (_sortKey == key) _asc = !_asc; else { _sortKey = key; _asc = true; } _resort = true; Render(); };
             Grid.SetColumn(b, col++); grid.Children.Add(b);
         }
         return grid;
@@ -233,8 +237,10 @@ public sealed class ResourceTable<T> : Border
         }
         var row = new ToggleButton { Content = grid, Style = (Style)Application.Current.FindResource("Row"), IsChecked = _active == id || _selected.Contains(id), HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(0), MinHeight = 38 };
         AutomationProperties.SetName(row, string.Join(", ", Visible.Select(c => c.Text(item))));
-        row.Click += (_, _) => { _active = id; Render(); ActiveChanged?.Invoke(item); };
-        Motion.Enter(row, "list-stagger", Math.Min(index, 12));
+        row.Click += (_, _) => { _active = id; Render(); ActiveChanged?.Invoke(item); if (_body.Child is Panel p) { var chosen = p.Children.OfType<ToggleButton>().FirstOrDefault(b => b.IsChecked == true); if (chosen is not null) Motion.Flash(chosen, "table-row"); } };
+        var isNew = _shownIds.Add(id);
+        if (!_rendered || _resort) Motion.Enter(row, _resort ? "table-row" : "list-stagger", Math.Min(index, 12));
+        else if (isNew) Motion.Enter(row, "table-row", Math.Min(index, 12));
         return row;
     }
 
@@ -262,7 +268,7 @@ public sealed class ResourceTable<T> : Border
     private void RenderPager(int pages)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal };
-        var prev = Ui.IconButton(0xe5cb, Loc.T("tbl.prev"), () => { _page--; Render(); }); prev.IsEnabled = _page > 0;
+        var prev = Ui.IconButton(0xe5cb, Loc.T("tbl.prev"), () => { _page--; _resort = true; Render(); }); prev.IsEnabled = _page > 0;
         row.Children.Add(prev);
         var first = Math.Max(0, Math.Min(_page - 2, pages - 5)); var last = Math.Min(pages - 1, first + 4);
         for (var p = first; p <= last; p++)
@@ -271,10 +277,10 @@ public sealed class ResourceTable<T> : Border
             var digit = Ui.Text((p + 1).ToString(CultureInfo.InvariantCulture), Tokens.Type.Body, "Tx", wrap: false); digit.HorizontalAlignment = HorizontalAlignment.Center; digit.Tag = "literal";
             var b = new ToggleButton { Content = digit, IsChecked = p == _page, Style = (Style)Application.Current.FindResource("Row"), MinWidth = 36, Width = 36, Height = 32, MinHeight = 32, Padding = new Thickness(2, 0, 2, 0), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 2, 0) };
             AutomationProperties.SetName(b, Loc.T("tbl.page", p + 1));
-            b.Click += (_, _) => { _page = index; Render(); };
+            b.Click += (_, _) => { _page = index; _resort = true; Render(); };
             row.Children.Add(b);
         }
-        var next = Ui.IconButton(0xe5cc, Loc.T("tbl.next"), () => { _page++; Render(); }); next.IsEnabled = _page < pages - 1;
+        var next = Ui.IconButton(0xe5cc, Loc.T("tbl.next"), () => { _page++; _resort = true; Render(); }); next.IsEnabled = _page < pages - 1;
         row.Children.Add(next);
         _pagerHost.Child = row;
     }

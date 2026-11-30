@@ -18,7 +18,7 @@ namespace LocalCloud.Desktop.Probe;
 /// </summary>
 internal static class DockProbe
 {
-    public static int Run(Application app, Settings settings, string folder)
+    public static int Run(Application app, Settings settings, string folder, string? wording = null)
     {
         var shots = Path.Combine(folder, "dock-shots"); Directory.CreateDirectory(shots);
         var findings = new List<Finding>();
@@ -81,6 +81,7 @@ internal static class DockProbe
             }
         }
         checks.Add(new { name = "scales-not-run", skipped });
+        if (wording is not null) { try { WordingOnWeb(window, settings, folder, findings, checks); } catch (Exception e) { findings.Add(new("wording-web-crashed", "web", e.ToString())); } }
         CheckReadingOrder(window, findings, checks);
         checks.Add(new { name = "pane-follows-tab", samples = latencies.Count, medianMs = latencies.Count == 0 ? 0 : latencies.OrderBy(x => x).ElementAt(latencies.Count / 2), maxMs = latencies.Count == 0 ? 0 : latencies.Max() });
         return Finish(window, folder, pages, findings, checks, shot);
@@ -93,6 +94,43 @@ internal static class DockProbe
         File.WriteAllText(Path.Combine(folder, "dock-report.json"), JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine($"dock probe: {pages.Count} pages, {shots} captures, {findings.Count} findings");
         return findings.Count == 0 ? 0 : 1;
+    }
+
+    private static string Script(MainWindow window, string script)
+    {
+        var task = Dock(window)!.Web.ExecuteScriptAsync(script);
+        LayoutProbe.PumpUntil(() => task.IsCompleted);
+        return JsonSerializer.Deserialize<string>(task.Result) ?? "";
+    }
+
+    /// <summary>
+    /// A wording file dropped over the web layer takes the same route as one dropped on the window: the page's own drop handler
+    /// reads it and hands it to the native side. Afterwards the words of the tab strip and the close buttons follow it too.
+    /// </summary>
+    private static void WordingOnWeb(MainWindow window, Settings settings, string folder, List<Finding> findings, List<object> checks)
+    {
+        Wording.Clear(settings.Folder); settings.Remove("wording.loaded");
+        window.Width = 1440; window.Height = 960; settings.Set("lang", "en"); settings.Set("theme", "light"); window.ApplySettings(); LayoutProbe.Settle();
+        var bytes = WordingProbe.Auto(folder);
+        var drop = "(()=>{const b=atob('" + Convert.ToBase64String(bytes) + "');const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const dt=new DataTransfer();dt.items.add(new File([u],'wording.json',{type:'application/json'}));window.dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}));return 'sent'})()";
+        var sounds = Sounds.Log.Count;
+        Dock(window)!.Web.ExecuteScriptAsync(drop);
+        var deadline = Stopwatch.StartNew();
+        LayoutProbe.PumpUntil(() => Wording.Loaded || deadline.ElapsedMilliseconds > 5000);
+        LayoutProbe.Settle();
+        if (!Wording.Loaded) { findings.Add(new("wording-web-drop-not-applied", "web", "a file dropped over the web layer did not load")); return; }
+        if (Sounds.Log.Count != sounds + 1 || Sounds.Log[^1] != "success") findings.Add(new("wording-web-drop-sound", "web", string.Join(",", Sounds.Log.Skip(sounds))));
+        var json = Script(window, "JSON.stringify({tabs:[...document.querySelectorAll('.dv-tab span')].map(e=>e.textContent),close:[...document.querySelectorAll('.lc-close')].map(e=>e.getAttribute('aria-label'))})");
+        var seen = JsonDocument.Parse(json).RootElement;
+        var words = seen.GetProperty("tabs").EnumerateArray().Select(e => e.GetString() ?? "").Concat(seen.GetProperty("close").EnumerateArray().Select(e => e.GetString() ?? "")).ToList();
+        foreach (var w in words.Where(Wording.HasReplaceablePhrase)) findings.Add(new("wording-web-skipped-seam", "web", w));
+        // A refused file over the web layer changes nothing.
+        var count = Wording.Count;
+        Dock(window)!.Web.ExecuteScriptAsync("(()=>{const dt=new DataTransfer();dt.items.add(new File(['not json'],'x.json'));window.dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}))})()");
+        var wait = Stopwatch.StartNew(); LayoutProbe.PumpUntil(() => Sounds.Log[^1] == "invalid" || wait.ElapsedMilliseconds > 4000);
+        if (Wording.Count != count || Sounds.Log[^1] != "invalid") findings.Add(new("wording-web-refused", "web", "a refused file over the web layer changed the wording or did not sound"));
+        checks.Add(new { name = "wording-over-web", entries = count, words = words.Count });
+        Wording.Clear(settings.Folder); settings.Remove("wording.loaded"); window.RebuildAll(); LayoutProbe.Settle();
     }
 
     private static DockHost? Dock(MainWindow window) => (window.Workspace as DockWorkspace)?.Dock;
