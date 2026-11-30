@@ -120,7 +120,11 @@ public static class Ui
     {
         var t = new ToggleButton { Content = Text(label), IsChecked = on, Style = (Style)Application.Current.FindResource("Switch") };
         AutomationProperties.SetName(t, label);
-        t.Click += (_, _) => changed(t.IsChecked == true);
+        t.Click += (_, _) =>
+        {
+            if (t.Template?.FindName("thumb", t) is FrameworkElement thumb) Motion.Glide(thumb, "switch", t.IsChecked == true ? -24 : 24);
+            changed(t.IsChecked == true);
+        };
         return t;
     }
 

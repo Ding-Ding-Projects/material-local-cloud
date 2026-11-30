@@ -1,0 +1,226 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using LocalCloud.Desktop.Shell;
+
+namespace LocalCloud.Desktop.Probe;
+
+internal sealed record Finding(string Kind, string Where, string Detail);
+
+/// <summary>The layout detectors the probe runs on every captured state. Each one exists because a real defect once got past the ones before it.</summary>
+internal static class Detectors
+{
+    /// <summary>AutomationId prefix the shell sets on its chrome areas, so a detector can tell chrome from page content.</summary>
+    public const string ChromePrefix = "chrome.";
+
+    public static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
+    {
+        var count = VisualTreeHelper.GetChildrenCount(root);
+        for (var i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T t) yield return t;
+            foreach (var d in Descendants<T>(child)) yield return d;
+        }
+    }
+
+    public static bool IsShown(FrameworkElement e) => e.IsVisible && e.ActualWidth > 0 && e.ActualHeight > 0;
+
+    private static bool IsAncestor(DependencyObject maybeAncestor, DependencyObject e)
+    {
+        for (var c = VisualTreeHelper.GetParent(e); c is not null; c = VisualTreeHelper.GetParent(c)) if (c == maybeAncestor) return true;
+        return false;
+    }
+
+    private static string? ChromeArea(DependencyObject e)
+    {
+        for (DependencyObject? c = e; c is not null; c = VisualTreeHelper.GetParent(c))
+            if (c is FrameworkElement f && AutomationProperties.GetAutomationId(f) is { } id && id.StartsWith(ChromePrefix, StringComparison.Ordinal)) return id;
+        return null;
+    }
+
+    private static DependencyObject? Layer(Window window, DependencyObject e)
+    {
+        var root = window.Content as DependencyObject;
+        DependencyObject? last = null;
+        for (var c = e; c is not null; c = VisualTreeHelper.GetParent(c)) { if (VisualTreeHelper.GetParent(c) == root) return c; last = c; }
+        return last;
+    }
+
+    private static Rect Bounds(Window window, FrameworkElement e) => e.TransformToAncestor(window).TransformBounds(new Rect(0, 0, e.ActualWidth, e.ActualHeight));
+
+    // ---- sibling overlap --------------------------------------------------------------------------------------
+
+    /// <summary>Visible text, buttons, inputs and scroll bars that cover each other. Layers (the dialog over the page) are separate.</summary>
+    public static void Overlaps(Window window, string where, List<Finding> findings)
+    {
+        var items = new List<(FrameworkElement E, Rect R, DependencyObject? Layer)>();
+        foreach (var e in Descendants<FrameworkElement>(window))
+        {
+            if (!IsShown(e) || e is Window) continue;
+            var isText = e is TextBlock { Text.Length: > 0 } tb && !string.IsNullOrWhiteSpace(tb.Text);
+            if (!(isText || e is Button or ToggleButton or TextBox or ScrollBar)) continue;
+            if (e is ScrollBar sb && sb.Visibility != Visibility.Visible) continue;
+            Rect r;
+            try { r = Bounds(window, e); } catch (InvalidOperationException) { continue; }
+            // Skip what a clip already hides: an element wholly outside the window is handled by the bounds detector.
+            r = ClipToScrollers(window, e, r);
+            if (r.IsEmpty || r.Width < 1 || r.Height < 1) continue;
+            items.Add((e, r, Layer(window, e)));
+        }
+        for (var i = 0; i < items.Count; i++)
+            for (var j = i + 1; j < items.Count; j++)
+            {
+                var (a, ra, la) = items[i]; var (b, rb, lb) = items[j];
+                if (la != lb || IsAncestor(a, b) || IsAncestor(b, a)) continue;
+                var inter = Rect.Intersect(ra, rb);
+                if (inter.IsEmpty || inter.Width < 3 || inter.Height < 3) continue;
+                // A scroll bar over text, or two pieces of text and controls over each other, are both defects.
+                if (a is ScrollBar && InsideOwnScroller(a, b) || b is ScrollBar && InsideOwnScroller(b, a)) continue;
+                findings.Add(new("overlap", where, $"{Describe(a)} and {Describe(b)} share {inter.Width:0}x{inter.Height:0}px"));
+            }
+    }
+
+    /// <summary>The part of the rectangle a person can see: scroll viewers and zero-width hosts cut what lies outside them.</summary>
+    private static Rect ClipToScrollers(Window window, FrameworkElement e, Rect r)
+    {
+        for (var c = VisualTreeHelper.GetParent(e); c is not null && !r.IsEmpty; c = VisualTreeHelper.GetParent(c))
+        {
+            if (c is ScrollViewer sv && sv.ActualWidth > 0) { var vb = Bounds(window, sv); r = Rect.Intersect(r, vb); }
+            else if (c is FrameworkElement { ClipToBounds: true } f && f.ActualWidth >= 0) r = Rect.Intersect(r, Bounds(window, f));
+        }
+        return r;
+    }
+
+    private static bool InsideOwnScroller(FrameworkElement bar, FrameworkElement other)
+    {
+        for (var c = VisualTreeHelper.GetParent(bar); c is not null; c = VisualTreeHelper.GetParent(c))
+            if (c is ScrollViewer sv) return IsAncestor(sv, other) && ChromeArea(sv) is null;
+        return false;
+    }
+
+    private static string Describe(FrameworkElement e) => e switch
+    {
+        TextBlock t => "text '" + (t.Text.Length > 24 ? t.Text[..24] : t.Text) + "'",
+        _ => e.GetType().Name + (AutomationProperties.GetName(e) is { Length: > 0 } n ? " '" + (n.Length > 24 ? n[..24] : n) + "'" : ""),
+    };
+
+    // ---- cut text ---------------------------------------------------------------------------------------------
+
+    /// <summary>Text in a chrome area (favourites, status, title, tabs) that is cut by an ellipsis, and a tab strip that shows a scroll bar.</summary>
+    public static void ChromeCut(Window window, string where, List<Finding> findings)
+    {
+        foreach (var tb in Descendants<TextBlock>(window))
+        {
+            if (!IsShown(tb) || string.IsNullOrWhiteSpace(tb.Text) || ChromeArea(tb) is not { } area) continue;
+            if (tb.TextTrimming == TextTrimming.None && tb.TextWrapping == TextWrapping.NoWrap) continue; // handled by clipped-text
+            var ft = new FormattedText(tb.Text, CultureInfo.CurrentCulture, tb.FlowDirection, new Typeface(tb.FontFamily, tb.FontStyle, tb.FontWeight, tb.FontStretch), tb.FontSize, Brushes.Black, 1.0);
+            if (tb.TextWrapping == TextWrapping.NoWrap && ft.WidthIncludingTrailingWhitespace > tb.ActualWidth + 1.5) findings.Add(new("cut-text", where, area + ": " + tb.Text));
+        }
+        foreach (var bar in Descendants<ScrollBar>(window))
+            if (bar.Visibility == Visibility.Visible && bar.ActualWidth > 0 && ChromeArea(bar) is { } area) findings.Add(new("chrome-scrollbar", where, area));
+        // The chrome rows must also hold their content: a row whose children are wider than the window is cut by the window edge.
+        foreach (var e in Descendants<FrameworkElement>(window))
+        {
+            if (!IsShown(e) || e is not (Border or Grid) || AutomationProperties.GetAutomationId(e) is not { } id || !id.StartsWith(ChromePrefix, StringComparison.Ordinal)) continue;
+            if (id == "chrome.tabs") continue;
+            e.UpdateLayout();
+            if (e is Border { Child: FrameworkElement child } && child.DesiredSize.Width > e.ActualWidth + 1.5) findings.Add(new("chrome-wider-than-window", where, $"{id}: needs {child.DesiredSize.Width:0}px, has {e.ActualWidth:0}px"));
+        }
+    }
+
+    // ---- contrast ---------------------------------------------------------------------------------------------
+
+    private static Color Over(Color top, Color under, double opacity)
+    {
+        var a = top.A / 255.0 * opacity;
+        return Color.FromRgb((byte)(top.R * a + under.R * (1 - a)), (byte)(top.G * a + under.G * (1 - a)), (byte)(top.B * a + under.B * (1 - a)));
+    }
+
+    private static Brush? BackgroundOf(DependencyObject d) => d switch
+    {
+        Border b => b.Background,
+        System.Windows.Controls.Panel p => p.Background,
+        // A control whose background comes from the framework default is painted by its own template, not by that value.
+        Control c => DependencyPropertyHelper.GetValueSource(c, Control.BackgroundProperty).BaseValueSource is BaseValueSource.Default or BaseValueSource.DefaultStyle or BaseValueSource.DefaultStyleTrigger ? null : c.Background,
+        Shape s => s.Fill,
+        _ => null,
+    };
+
+    /// <summary>The colour behind an element: opaque layers composited from the first opaque ancestor down to the element.</summary>
+    private static Color? BackdropOf(DependencyObject e, Color fallback)
+    {
+        var layers = new List<(Color C, double Opacity)>();
+        Brush? lastBrush = null;
+        for (var c = VisualTreeHelper.GetParent(e); c is not null; c = VisualTreeHelper.GetParent(c))
+        {
+            var opacity = c is UIElement u ? u.Opacity : 1;
+            if (BackgroundOf(c) is { } br)
+            {
+                if (br is not SolidColorBrush sb) { if (br is GradientBrush or ImageBrush or DrawingBrush) return null; continue; }
+                // A template that binds the control background repaints the same brush on a child; count it once.
+                if (lastBrush is not null && ReferenceEquals(lastBrush, br)) continue;
+                lastBrush = br;
+                layers.Add((sb.Color, opacity * sb.Opacity));
+                if (sb.Color.A == 255 && opacity * sb.Opacity > 0.99) break;
+            }
+        }
+        var result = fallback;
+        for (var i = layers.Count - 1; i >= 0; i--) result = Over(layers[i].C, result, layers[i].Opacity);
+        return result;
+    }
+
+    /// <summary>Visible, enabled text whose colour against its backdrop is below 4.5:1 (3:1 for large text and icon glyphs).</summary>
+    public static void Contrast(Window window, string where, List<Finding> findings)
+    {
+        var fallback = window.Background is SolidColorBrush w ? w.Color : Colors.White;
+        foreach (var tb in Descendants<TextBlock>(window))
+        {
+            if (!IsShown(tb) || string.IsNullOrWhiteSpace(tb.Text) || !tb.IsEnabled || tb.Foreground is not SolidColorBrush fg || tb.Opacity < 0.5) continue;
+            var back = BackdropOf(tb, fallback);
+            if (back is null) continue;
+            var text = Over(fg.Color, back.Value, tb.Opacity * fg.Opacity);
+            var large = tb.FontSize >= 24 || (tb.FontSize >= 18.66 && tb.FontWeight >= FontWeights.Bold);
+            var icon = tb.FontFamily.Source.Contains("Symbols", StringComparison.OrdinalIgnoreCase) || tb.Text.Length == 1 && tb.Text[0] >= 0xE000;
+            var need = large || icon ? 3.0 : 4.5;
+            var ratio = Theme.Tokens.Contrast(text, back.Value);
+            if (ratio < need) findings.Add(new("low-contrast", where, $"{ratio:0.0}:1 (needs {need:0.0}) {text} on {back.Value} '{(tb.Text.Length > 30 ? tb.Text[..30] : tb.Text)}'"));
+        }
+    }
+
+    // ---- inputs, duplicate labels ----------------------------------------------------------------------------
+
+    /// <summary>A text box whose text is wider than the box, and a button whose label is wider than the button, are cut.</summary>
+    public static void CutControls(Window window, string where, List<Finding> findings)
+    {
+        foreach (var box in Descendants<TextBox>(window))
+        {
+            if (!IsShown(box) || box.Text.Length == 0 || box.TextWrapping != TextWrapping.NoWrap || box.AcceptsReturn) continue;
+            var ft = new FormattedText(box.Text, CultureInfo.CurrentCulture, box.FlowDirection, new Typeface(box.FontFamily, box.FontStyle, box.FontWeight, box.FontStretch), box.FontSize, Brushes.Black, 1.0);
+            var room = box.ActualWidth - box.Padding.Left - box.Padding.Right - box.BorderThickness.Left - box.BorderThickness.Right;
+            if (ft.WidthIncludingTrailingWhitespace > room + 1) findings.Add(new("cut-input", where, AutomationProperties.GetName(box) + ": " + box.Text));
+        }
+        foreach (var b in Descendants<ToggleButton>(window))
+        {
+            if (!IsShown(b) || b.Content is not string s || s.Length == 0) continue;
+            var ft = new FormattedText(s, CultureInfo.CurrentCulture, b.FlowDirection, new Typeface(b.FontFamily, b.FontStyle, b.FontWeight, b.FontStretch), b.FontSize, Brushes.Black, 1.0);
+            if (ft.WidthIncludingTrailingWhitespace > b.ActualWidth - b.Padding.Left - b.Padding.Right + 1) findings.Add(new("cut-button", where, s));
+        }
+    }
+
+    /// <summary>Two destinations with the same visible name in the current language cannot be told apart.</summary>
+    public static void DuplicateLabels(MainWindow window, string where, List<Finding> findings)
+    {
+        var seen = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var p in window.Pages)
+        {
+            var title = Services.Loc.T(p.Meta.TitleKey);
+            if (seen.TryGetValue(title, out var other)) findings.Add(new("duplicate-label", where, $"'{title}' names both {other} and {p.Meta.Id}"));
+            else seen[title] = p.Meta.Id;
+        }
+    }
+}

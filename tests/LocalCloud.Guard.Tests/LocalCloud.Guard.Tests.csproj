@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <ProjectReference Include="..\..\src\LocalCloud.Client\LocalCloud.Client.csproj" />
+    <!-- Built so the tests can start them as real processes; the tests never load them. -->
+    <ProjectReference Include="..\..\src\LocalCloud.Guard\LocalCloud.Guard.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\LocalCloud.Host\LocalCloud.Host.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\LocalCloud.Guard.FakeApp\LocalCloud.Guard.FakeApp.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>
