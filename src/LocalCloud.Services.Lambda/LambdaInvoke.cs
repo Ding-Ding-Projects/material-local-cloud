@@ -45,7 +45,7 @@ public sealed partial class LambdaService
             catch (Exception e) when (e is FormatException or JsonException) { throw new AwsException("InvalidRequestContentException", "Client context is not valid Base64-encoded JSON."); }
         }
         var limit = type == "Event" ? AsyncPayloadLimit : SyncPayloadLimit;
-        if (c.Body.Length > limit) throw new AwsException("RequestEntityTooLargeException", $"Request must be smaller than {limit} bytes for the InvokeFunction operation", 413);
+        if (c.Body.Length > limit) throw new AwsException("RequestTooLargeException", $"Request must be smaller than {limit} bytes for the InvokeFunction operation", 413);
         var payload = c.Body.Length == 0 ? "{}"u8.ToArray() : c.Body;
         try { using var _ = JsonDocument.Parse(payload); }
         catch (JsonException e) { throw new AwsException("InvalidRequestContentException", "Could not parse request body into json: Could not parse payload into json: " + e.Message); }

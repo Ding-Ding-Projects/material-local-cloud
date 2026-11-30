@@ -155,7 +155,7 @@ public sealed partial class LambdaService
         c.Authorize("iam:PassRole", roleArn, conditions: [("iam:PassedToService", "lambda.amazonaws.com")]);
     }
 
-    private void CheckLayers(AwsContext c, List<string> layers)
+    private void CheckLayers(AwsContext c, List<string> layers, List<string> already)
     {
         if (layers.Count > 5) throw Invalid("1 validation error detected: Value at 'layers' failed to satisfy constraint: Member must have length less than or equal to 5");
         foreach (var arn in layers)
@@ -164,7 +164,9 @@ public sealed partial class LambdaService
             if (parts.Length != 8 || parts[2] != "lambda" || parts[5] != "layer" || !long.TryParse(parts[7], out var version))
                 throw Invalid($"1 validation error detected: Value '{arn}' at 'layers.1.member' failed to satisfy constraint: Member must satisfy regular expression pattern: arn:[a-zA-Z0-9-]+:lambda:[a-zA-Z0-9-]+:\\d{{12}}:layer:[a-zA-Z0-9-_]+:[0-9]+");
             if (parts[3] != c.Region || parts[4] != c.AccountId) throw Invalid($"Layer version {arn} must be in the region and the account of the function.");
-            if (c.Store().Read(s => s.Get<LayerVersionRecord>("layerversion", $"{parts[6]}/{version:D10}")) is null) throw Invalid($"Layer version {arn} does not exist.");
+            var record = c.Store().Read(s => s.Get<LayerVersionRecord>("layerversion", $"{parts[6]}/{version:D10}"));
+            // A deleted version keeps serving the functions that already use it, but nothing new can adopt it.
+            if (record is null || (record.Deleted && !already.Contains(arn))) throw Invalid($"Layer version {arn} does not exist.");
         }
     }
 
@@ -228,7 +230,7 @@ public sealed partial class LambdaService
         if (b.Array("Layers") is { } layerArray)
         {
             var layers = layerArray.Select(n => n!.GetValue<string>()).ToList();
-            CheckLayers(c, layers);
+            CheckLayers(c, layers, f.Layers);
             f.Layers = layers;
         }
         if (b.Object("TracingConfig") is { } tracing && tracing.Text("Mode") is { } mode)
