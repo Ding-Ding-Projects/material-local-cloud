@@ -20,7 +20,11 @@ public abstract class CloudFormationTestBase : IAsyncLifetime
     protected virtual IamMode Mode => IamMode.Enforce;
 
     public async Task InitializeAsync() => Engine = await EngineFixture.StartAsync(Mode);
-    public async Task DisposeAsync() => await Engine.DisposeAsync();
+    public async Task DisposeAsync()
+    {
+        LocalCloud.Services.CloudFormation.CloudFormationService.ResetHooks();
+        await Engine.DisposeAsync();
+    }
 
     protected AmazonCloudFormationClient Cfn(AWSCredentials? credentials = null) => new(credentials ?? Engine.Root, Engine.Configure(new AmazonCloudFormationConfig()));
     protected AmazonS3Client S3() => new(Engine.Root, Engine.Configure(new AmazonS3Config { ForcePathStyle = true }));

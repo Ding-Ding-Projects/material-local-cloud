@@ -29,6 +29,11 @@ public sealed partial class CloudFormationService : IAwsService, IBackgroundWork
     /// <summary>A test seam: called before a resource is provisioned, so a test can hold a deployment in the middle.</summary>
     internal static Func<string, string, CancellationToken, Task>? BeforeResource;
 
+    /// <summary>A test seam: called after a resource exists but before the stack records it, the moment a stopped engine is most likely to double-create.</summary>
+    internal static Func<string, string, CancellationToken, Task>? AfterResource;
+
+    internal static void ResetHooks() { BeforeResource = null; AfterResource = null; }
+
     public CloudFormationService(EngineServices engine)
     {
         _engine = engine;

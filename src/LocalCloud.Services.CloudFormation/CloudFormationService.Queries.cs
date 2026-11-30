@@ -75,7 +75,7 @@ public sealed partial class CloudFormationService
         {
             var d = Require(s, name);
             c.Authorize("cloudformation:DescribeStackEvents", Resolve(c, d, ""));
-            return s.List<EventDoc>("event", d.StackId + "/").OrderByDescending(e => e.Time).ThenByDescending(e => e.EventId, StringComparer.Ordinal).ToList();
+            return s.List<EventDoc>("event", d.StackId + "/").AsEnumerable().Reverse().ToList();
         });
         return Task.FromResult(Page(c, "StackEvents", events, e => new XElement("member",
             new XElement("StackId", e.StackId), new XElement("EventId", e.EventId), new XElement("StackName", e.StackName), new XElement("LogicalResourceId", e.Logical),

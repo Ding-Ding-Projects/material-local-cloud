@@ -282,11 +282,14 @@ public sealed partial class CloudFormationService
     {
         var evaluator = EvaluatorFor(d, plan, s);
         var outputs = new List<OutputDoc>();
+        var secrets = d.Parameters.Where(p => p.NoEcho).Select(p => ValueOf(p, d.StackId)).SelectMany(v => new[] { v.Value, v.Effective }).Where(v => v.Length > 0).Distinct().ToList();
         foreach (var (name, body) in plan.Template.Outputs)
         {
             var output = (JsonObject)body!;
             if (output["Condition"] is { } cond && !evaluator.Condition(Evaluator.Text(cond))) continue;
             var value = evaluator.Evaluate(output["Value"]);
+            var plain = value is JsonArray many ? string.Join(",", many.Select(Evaluator.Text)) : Evaluator.Text(value);
+            if (secrets.Any(x => plain.Contains(x, StringComparison.Ordinal))) value = JsonValue.Create(Masked);
             var export = output["Export"] is JsonObject e ? Evaluator.Text(evaluator.Evaluate(e["Name"])) : null;
             outputs.Add(new OutputDoc { Key = name, Value = value is JsonArray list ? string.Join(",", list.Select(Evaluator.Text)) : Evaluator.Text(value), Description = output["Description"]?.ToString(), ExportName = export });
         }
@@ -460,6 +463,7 @@ public sealed partial class CloudFormationService
             catch (AwsException e) when (resumed && IsAlreadyThere(e)) { result = await provider.ReadAsync(context, hint, props) ?? throw new AwsException(e.Code, e.Message, e.Status); }
         }
         else result = await provider.UpdateAsync(context, oldProps!, res.Physical!);
+        if (AfterResource is { } after) await after(d.Name, logical, _stop);
 
         store.Write(s =>
         {
@@ -545,7 +549,10 @@ public sealed partial class CloudFormationService
             var provider = ProviderOf(this, target.Type);
             var principal = PrincipalOf(d.Caller, d.RoleArn);
             var props = OpenProps(d, target);
-            var context = ContextFor(d, principal, logical, target.NameHint, await ResolveDynamicAsync(props, principal, RegionOf(d), _stop));
+            JsonObject resolved;
+            try { resolved = await ResolveDynamicAsync(props, principal, RegionOf(d), _stop); }
+            catch (AwsException) { resolved = props; }
+            var context = ContextFor(d, principal, logical, target.NameHint, resolved);
             var physical = target.Physical;
             if (physical is null)
             {
