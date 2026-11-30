@@ -13,6 +13,12 @@
     <BuildTimestamp Condition="'$(BuildTimestamp)' == ''">$([System.DateTime]::UtcNow.ToString("o"))</BuildTimestamp>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="LibGit2Sharp" Version="0.32.0" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+    <PackageReference Include="ZXing.Net" Version="0.16.10" />
+    <PackageReference Include="Otp.NET" Version="1.2.2" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\LocalCloud.Client\LocalCloud.Client.csproj" />
     <ProjectReference Include="..\LocalCloud.Workspace\LocalCloud.Workspace.csproj" />
     <ProjectReference Include="..\LocalCloud.Host\LocalCloud.Host.csproj" ReferenceOutputAssembly="false" />

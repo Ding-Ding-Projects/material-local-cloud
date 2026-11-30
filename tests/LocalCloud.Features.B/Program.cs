@@ -11,6 +11,8 @@ var thread = new Thread(() =>
     PaletteChecks.Run(c);
     SoundChecks.Run(c);
     AdhdChecks.Run(c);
+    SchoolChecks.Run(c);
+    HistoryChecks.Run(c);
     code = c.Finish();
 });
 thread.SetApartmentState(ApartmentState.STA);
@@ -27,7 +29,7 @@ namespace LocalCloud.Desktop.Features.Checks
         public void Check(string name, bool ok) { Console.WriteLine((ok ? "PASS " : "FAIL ") + name); if (!ok) _failures++; }
         public int Finish()
         {
-            try { Directory.Delete(Scratch, true); } catch (IOException) { }
+            FolderMover.RemoveOld(Scratch);
             Console.WriteLine(_failures == 0 ? "all checks passed" : _failures + " checks failed");
             return _failures == 0 ? 0 : 1;
         }
