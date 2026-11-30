@@ -12,4 +12,4 @@ folder is reported, never silently replaced.
 
 - Checks: 43 history, folder-rule, move and location checks, including history intact after a move.
 - Gaps: the shell must read `ProfileLocation.Resolve()` in `Program.cs` before opening the settings store (a shell file); until
-  then the chosen profile folder is recorded and verified but not yet used at launch. The optional dew to a hui is not built.
+  then the chosen profile folder is recorded and verified but not yet used at launch. The optional push to a remote is not built.

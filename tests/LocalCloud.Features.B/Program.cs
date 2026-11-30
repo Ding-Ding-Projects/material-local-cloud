@@ -21,6 +21,7 @@ var thread = new Thread(() =>
     ProgressFormsChecks.Run(c);
     DimSumChecks.Run(c);
     ExtensionChecks.Run(c);
+    ForgeChecks.Run(c);
     code = c.Finish();
 });
 thread.SetApartmentState(ApartmentState.STA);
