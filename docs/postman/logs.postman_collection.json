@@ -1,0 +1,326 @@
+{
+  "info": {
+    "name": "Material Local Cloud, CloudWatch Logs",
+    "description": "Example CloudWatch Logs requests for the local endpoint. Which operations the engine implements is listed in docs/parity.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "endpoint",
+      "value": "",
+      "description": "Local endpoint printed by mlc env, for example http://127.0.0.1:port"
+    },
+    {
+      "key": "region",
+      "value": "",
+      "description": "Region from mlc env"
+    },
+    {
+      "key": "accessKeyId",
+      "value": "",
+      "description": "Dummy access key id from mlc env"
+    },
+    {
+      "key": "secretAccessKey",
+      "value": "",
+      "description": "Dummy secret from mlc env; never save a real secret here"
+    }
+  ],
+  "item": [
+    {
+      "name": "CreateLogGroup",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "logs",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-amz-json-1.1"
+          },
+          {
+            "key": "X-Amz-Target",
+            "value": "Logs_20140328.CreateLogGroup"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"logGroupName\": \"/app/example\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "CreateLogStream",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "logs",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-amz-json-1.1"
+          },
+          {
+            "key": "X-Amz-Target",
+            "value": "Logs_20140328.CreateLogStream"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"logGroupName\": \"/app/example\",\n  \"logStreamName\": \"main\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PutLogEvents",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "logs",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-amz-json-1.1"
+          },
+          {
+            "key": "X-Amz-Target",
+            "value": "Logs_20140328.PutLogEvents"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"logGroupName\": \"/app/example\",\n  \"logStreamName\": \"main\",\n  \"logEvents\": [\n    {\n      \"timestamp\": 1760000000000,\n      \"message\": \"hello\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GetLogEvents",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "logs",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-amz-json-1.1"
+          },
+          {
+            "key": "X-Amz-Target",
+            "value": "Logs_20140328.GetLogEvents"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"logGroupName\": \"/app/example\",\n  \"logStreamName\": \"main\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "DescribeLogGroups",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "logs",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-amz-json-1.1"
+          },
+          {
+            "key": "X-Amz-Target",
+            "value": "Logs_20140328.DescribeLogGroups"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

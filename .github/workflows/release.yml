@@ -52,8 +52,12 @@ jobs:
         if: steps.detect.outputs.desktop == 'true'
         shell: pwsh
         run: node scripts/line-counts.mjs out/receipts/line-counts.json
+      - name: Note that task branches never publish
+        if: steps.detect.outputs.desktop == 'true' && github.ref_name != 'main'
+        shell: pwsh
+        run: Write-Host "::notice::Built $env:GITHUB_SHA on a task branch. Only main publishes a release, so none was created."
       - name: Publish unique normal release
-        if: steps.detect.outputs.desktop == 'true'
+        if: steps.detect.outputs.desktop == 'true' && github.ref_name == 'main'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'

@@ -24,6 +24,25 @@ if (probe !== -1 && process.argv[probe + 1]) {
     console.error(error.message);
     app.exit(1);
   }
+} else if (process.argv.includes('--pdf')) {
+  // Prints the phone-size edition: --pdf <print.html> <output.pdf>. Opens no visible window.
+  const at = process.argv.indexOf('--pdf');
+  const input = process.argv[at + 1];
+  const output = process.argv[at + 2];
+  app.whenReady().then(async () => {
+    try {
+      const win = new BrowserWindow({show: false, webPreferences: {sandbox: true, contextIsolation: true}});
+      await win.loadFile(input);
+      const pdf = await win.webContents.printToPDF({
+        preferCSSPageSize: true, printBackground: true, generateTaggedPDF: true, generateDocumentOutline: true,
+      });
+      fs.writeFileSync(output, pdf);
+      app.exit(0);
+    } catch (error) {
+      console.error(error.message);
+      app.exit(1);
+    }
+  });
 } else {
   const root = pathToFileURL(siteFolder()).href;
   app.whenReady().then(() => {

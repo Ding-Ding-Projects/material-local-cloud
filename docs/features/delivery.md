@@ -51,6 +51,8 @@ of contents and working links. The release workflow attaches it.
 
 ## Verification state
 
-Verified on the author's PC: `build.bat /s`, the site at 360 and 1440 pixels in both themes, the PDF's
-page size, outline and links, and both companions launching on a hidden desktop. Not verified: the
-installer (no desktop app yet), the release workflow on GitHub, and the Pages deployment.
+Verified on the author's PC: `build.bat /s` (self-contained desktop app, engine and command line), the published
+app run from a copy outside the repository on a hidden desktop (86 captures, no layout findings), `build-installer.bat /s`
+producing a Squirrel.Windows package whose extracted payload was launched the same way, the site at 360 and 1440
+pixels in both themes, the PDF's page size, outline and links, and both companions launching on a hidden desktop.
+Not verified: installing `Setup.exe` (and so updating), the release workflow on GitHub, and the Pages deployment.

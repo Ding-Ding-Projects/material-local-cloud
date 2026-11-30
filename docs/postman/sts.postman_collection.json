@@ -1,0 +1,224 @@
+{
+  "info": {
+    "name": "Material Local Cloud, STS",
+    "description": "Example STS requests for the local endpoint. Which operations the engine implements is listed in docs/parity.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "endpoint",
+      "value": "",
+      "description": "Local endpoint printed by mlc env, for example http://127.0.0.1:port"
+    },
+    {
+      "key": "region",
+      "value": "",
+      "description": "Region from mlc env"
+    },
+    {
+      "key": "accessKeyId",
+      "value": "",
+      "description": "Dummy access key id from mlc env"
+    },
+    {
+      "key": "secretAccessKey",
+      "value": "",
+      "description": "Dummy secret from mlc env; never save a real secret here"
+    }
+  ],
+  "item": [
+    {
+      "name": "GetCallerIdentity",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "sts",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "Action",
+              "value": "GetCallerIdentity",
+              "type": "text"
+            },
+            {
+              "key": "Version",
+              "value": "2011-06-15",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "AssumeRole",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "sts",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "Action",
+              "value": "AssumeRole",
+              "type": "text"
+            },
+            {
+              "key": "Version",
+              "value": "2011-06-15",
+              "type": "text"
+            },
+            {
+              "key": "RoleArn",
+              "value": "arn:aws:iam::000000000000:role/app",
+              "type": "text"
+            },
+            {
+              "key": "RoleSessionName",
+              "value": "demo",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GetSessionToken",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "sts",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "Action",
+              "value": "GetSessionToken",
+              "type": "text"
+            },
+            {
+              "key": "Version",
+              "value": "2011-06-15",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

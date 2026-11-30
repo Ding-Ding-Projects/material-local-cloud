@@ -1,8 +1,8 @@
 # Start the cloud
 
 Material Local Cloud is a local engine that answers AWS-style requests on your own PC. This guide
-starts it and checks that it answers. The desktop app is not in the source yet, so these steps use the
-`mlc` command, which ships with every build.
+starts it and checks that it answers. These steps use the
+`mlc` command, which ships with every build; the desktop app starts and stops the same engine from its title bar.
 
 ## Before you start
 

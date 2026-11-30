@@ -1,0 +1,385 @@
+{
+  "info": {
+    "name": "Material Local Cloud, SQS",
+    "description": "Example SQS requests for the local endpoint. Which operations the engine implements is listed in docs/parity.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "endpoint",
+      "value": "",
+      "description": "Local endpoint printed by mlc env, for example http://127.0.0.1:port"
+    },
+    {
+      "key": "region",
+      "value": "",
+      "description": "Region from mlc env"
+    },
+    {
+      "key": "accessKeyId",
+      "value": "",
+      "description": "Dummy access key id from mlc env"
+    },
+    {
+      "key": "secretAccessKey",
+      "value": "",
+      "description": "Dummy secret from mlc env; never save a real secret here"
+    }
+  ],
+  "item": [
+    {
+      "name": "CreateQueue",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "sqs",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-amz-json-1.0"
+          },
+          {
+            "key": "X-Amz-Target",
+            "value": "AmazonSQS.CreateQueue"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"QueueName\": \"orders\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "ListQueues",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "sqs",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-amz-json-1.0"
+          },
+          {
+            "key": "X-Amz-Target",
+            "value": "AmazonSQS.ListQueues"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GetQueueUrl",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "sqs",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-amz-json-1.0"
+          },
+          {
+            "key": "X-Amz-Target",
+            "value": "AmazonSQS.GetQueueUrl"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"QueueName\": \"orders\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "SendMessage",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "sqs",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-amz-json-1.0"
+          },
+          {
+            "key": "X-Amz-Target",
+            "value": "AmazonSQS.SendMessage"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"QueueUrl\": \"{{endpoint}}/000000000000/orders\",\n  \"MessageBody\": \"hello\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "ReceiveMessage",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "sqs",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-amz-json-1.0"
+          },
+          {
+            "key": "X-Amz-Target",
+            "value": "AmazonSQS.ReceiveMessage"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"QueueUrl\": \"{{endpoint}}/000000000000/orders\",\n  \"WaitTimeSeconds\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "DeleteQueue",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "awsv4",
+          "awsv4": [
+            {
+              "key": "accessKey",
+              "value": "{{accessKeyId}}",
+              "type": "string"
+            },
+            {
+              "key": "secretKey",
+              "value": "{{secretAccessKey}}",
+              "type": "string"
+            },
+            {
+              "key": "region",
+              "value": "{{region}}",
+              "type": "string"
+            },
+            {
+              "key": "service",
+              "value": "sqs",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{endpoint}}/",
+          "host": [
+            "{{endpoint}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-amz-json-1.0"
+          },
+          {
+            "key": "X-Amz-Target",
+            "value": "AmazonSQS.DeleteQueue"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"QueueUrl\": \"{{endpoint}}/000000000000/orders\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

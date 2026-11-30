@@ -1,0 +1,46 @@
+{
+  "services": [
+    {"id": "sqs", "name": "SQS", "signingName": "sqs", "protocol": "json", "target": "AmazonSQS", "jsonVersion": "1.0", "operations": [
+      {"name": "CreateQueue", "body": {"QueueName": "orders"}},
+      {"name": "ListQueues", "body": {}},
+      {"name": "GetQueueUrl", "body": {"QueueName": "orders"}},
+      {"name": "SendMessage", "body": {"QueueUrl": "{{endpoint}}/000000000000/orders", "MessageBody": "hello"}},
+      {"name": "ReceiveMessage", "body": {"QueueUrl": "{{endpoint}}/000000000000/orders", "WaitTimeSeconds": 1}},
+      {"name": "DeleteQueue", "body": {"QueueUrl": "{{endpoint}}/000000000000/orders"}}
+    ]},
+    {"id": "dynamodb", "name": "DynamoDB", "signingName": "dynamodb", "protocol": "json", "target": "DynamoDB_20120810", "jsonVersion": "1.0", "operations": [
+      {"name": "CreateTable", "body": {"TableName": "items", "KeySchema": [{"AttributeName": "id", "KeyType": "HASH"}], "AttributeDefinitions": [{"AttributeName": "id", "AttributeType": "S"}], "BillingMode": "PAY_PER_REQUEST"}},
+      {"name": "ListTables", "body": {}},
+      {"name": "PutItem", "body": {"TableName": "items", "Item": {"id": {"S": "1"}, "name": {"S": "first"}}}},
+      {"name": "GetItem", "body": {"TableName": "items", "Key": {"id": {"S": "1"}}}},
+      {"name": "Scan", "body": {"TableName": "items"}},
+      {"name": "DeleteTable", "body": {"TableName": "items"}}
+    ]},
+    {"id": "kms", "name": "KMS", "signingName": "kms", "protocol": "json", "target": "TrentService", "jsonVersion": "1.1", "operations": [
+      {"name": "CreateKey", "body": {"Description": "example key"}},
+      {"name": "ListKeys", "body": {}},
+      {"name": "Encrypt", "body": {"KeyId": "alias/example", "Plaintext": "aGVsbG8="}},
+      {"name": "Decrypt", "body": {"CiphertextBlob": "{{ciphertext}}"}},
+      {"name": "GenerateDataKey", "body": {"KeyId": "alias/example", "KeySpec": "AES_256"}}
+    ]},
+    {"id": "logs", "name": "CloudWatch Logs", "signingName": "logs", "protocol": "json", "target": "Logs_20140328", "jsonVersion": "1.1", "operations": [
+      {"name": "CreateLogGroup", "body": {"logGroupName": "/app/example"}},
+      {"name": "CreateLogStream", "body": {"logGroupName": "/app/example", "logStreamName": "main"}},
+      {"name": "PutLogEvents", "body": {"logGroupName": "/app/example", "logStreamName": "main", "logEvents": [{"timestamp": 1760000000000, "message": "hello"}]}},
+      {"name": "GetLogEvents", "body": {"logGroupName": "/app/example", "logStreamName": "main"}},
+      {"name": "DescribeLogGroups", "body": {}}
+    ]},
+    {"id": "iam", "name": "IAM", "signingName": "iam", "protocol": "query", "version": "2010-05-08", "operations": [
+      {"name": "CreateUser", "params": {"UserName": "alice"}},
+      {"name": "ListUsers", "params": {}},
+      {"name": "CreateRole", "params": {"RoleName": "app", "AssumeRolePolicyDocument": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"*\"},\"Action\":\"sts:AssumeRole\"}]}"}},
+      {"name": "ListRoles", "params": {}},
+      {"name": "CreateAccessKey", "params": {"UserName": "alice"}}
+    ]},
+    {"id": "sts", "name": "STS", "signingName": "sts", "protocol": "query", "version": "2011-06-15", "operations": [
+      {"name": "GetCallerIdentity", "params": {}},
+      {"name": "AssumeRole", "params": {"RoleArn": "arn:aws:iam::000000000000:role/app", "RoleSessionName": "demo"}},
+      {"name": "GetSessionToken", "params": {}}
+    ]}
+  ]
+}
