@@ -36,6 +36,7 @@ public sealed class Engine : IAsyncDisposable
         };
         var services = Discover().Select(t => (IAwsService)Activator.CreateInstance(t, Services)!).ToList();
         Gateway = new Gateway(Services, services);
+        Services.Share(new InProcessCaller(Services, Gateway.Services));
 
         var builder = WebApplication.CreateSlimBuilder();
         builder.Logging.ClearProviders();

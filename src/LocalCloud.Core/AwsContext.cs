@@ -236,7 +236,13 @@ public static class Wire
     public static string Iso(DateTimeOffset time) => time.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
     public static string? Text(this JsonObject o, string name) => o.TryGetPropertyValue(name, out var v) && v is JsonValue value && value.GetValueKind() == JsonValueKind.String ? value.GetValue<string>() : null;
     public static string Required(this JsonObject o, string name) => o.Text(name) is { Length: > 0 } v ? v : throw AwsException.Invalid($"{name} is required.");
-    public static long? Number(this JsonObject o, string name) => o.TryGetPropertyValue(name, out var v) && v is JsonValue value && value.GetValueKind() == JsonValueKind.Number ? (long)value.GetValue<double>() : null;
+    public static long? Number(this JsonObject o, string name) => o.Double(name) is { } d ? (long)d : null;
+
+    /// <summary>Reads any JSON or CBOR number, whatever CLR type the decoder produced.</summary>
+    public static double? Double(this JsonObject o, string name) => o.TryGetPropertyValue(name, out var v) ? v.AsDouble() : null;
+
+    public static double? AsDouble(this JsonNode? node) => node is JsonValue value && value.GetValueKind() == JsonValueKind.Number
+        ? double.Parse(value.ToJsonString(), CultureInfo.InvariantCulture) : null;
     public static bool? Flag(this JsonObject o, string name) => o.TryGetPropertyValue(name, out var v) && v is JsonValue value && value.GetValueKind() is JsonValueKind.True or JsonValueKind.False && v is JsonValue b ? b.GetValue<bool>() : null;
     public static JsonObject? Object(this JsonObject o, string name) => o.TryGetPropertyValue(name, out var v) ? v as JsonObject : null;
     public static JsonArray? Array(this JsonObject o, string name) => o.TryGetPropertyValue(name, out var v) ? v as JsonArray : null;
