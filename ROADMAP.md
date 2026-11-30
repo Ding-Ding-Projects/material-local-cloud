@@ -29,8 +29,8 @@ A tick means implemented and verified.
 - [x] KMS (first operation set, see docs/parity/kms.md)
 - [x] Secrets Manager (first operation set)
 - [x] SSM Parameter Store (first operation set)
-- [ ] CloudWatch (Logs on main; metrics and alarms open)
-- [ ] EventBridge
+- [x] CloudWatch (first operation set)
+- [x] EventBridge (first operation set; the separate Scheduler service is open)
 
 ## 6. Services C
 - [ ] Lambda
