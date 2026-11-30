@@ -1,0 +1,779 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-30T06:33:46Z"
+ },
+ "title": "Material Local Cloud",
+ "launch": {
+  "view": "canvas",
+  "page": "shell"
+ },
+ "pages": [
+  {
+   "id": "shell",
+   "name": "Shell and workspace"
+  },
+  {
+   "id": "home",
+   "name": "Home"
+  },
+  {
+   "id": "storage",
+   "name": "Storage"
+  },
+  {
+   "id": "messaging",
+   "name": "Messaging"
+  },
+  {
+   "id": "compute",
+   "name": "Compute and deployment"
+  },
+  {
+   "id": "security",
+   "name": "Security, keys and secrets"
+  },
+  {
+   "id": "observe",
+   "name": "Observe"
+  },
+  {
+   "id": "settings",
+   "name": "Settings and onboarding"
+  },
+  {
+   "id": "stages",
+   "name": "Stages and errors"
+  },
+  {
+   "id": "safety",
+   "name": "Safety: super confirmation"
+  },
+  {
+   "id": "machines",
+   "name": "EC2 with Windows virtual machines"
+  },
+  {
+   "id": "features",
+   "name": "application features"
+  },
+  {
+   "id": "updates",
+   "name": "Updates"
+  },
+  {
+   "id": "site",
+   "name": "website and phone"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Shell and docked workspace",
+   "page": "shell",
+   "is_interactive": true
+  },
+  "ShellMin.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 960,
+   "h": 720,
+   "title": "Shell at the minimum Windows size",
+   "page": "shell",
+   "is_interactive": true
+  },
+  "Palette.dc.html": {
+   "x": 3360,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Command palette and New tab catalog",
+   "page": "shell",
+   "is_interactive": true
+  },
+  "Home.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Home: engine health and live requests",
+   "page": "home",
+   "is_interactive": true
+  },
+  "S3.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "S3: buckets, objects and uploads",
+   "page": "storage",
+   "is_interactive": true
+  },
+  "DynamoDb.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "DynamoDB: items, query builder, stream",
+   "page": "storage",
+   "is_interactive": true
+  },
+  "Queues.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "SQS and SNS: fan-out and dead letters",
+   "page": "messaging",
+   "is_interactive": true
+  },
+  "LambdaStudio.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Lambda studio",
+   "page": "compute",
+   "is_interactive": true
+  },
+  "Deploy.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "CloudFormation studio",
+   "page": "compute",
+   "is_interactive": true
+  },
+  "Iam.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "IAM: policy editor and simulator",
+   "page": "security",
+   "is_interactive": true
+  },
+  "KeysAndSecrets.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "KMS, secrets and parameters",
+   "page": "security",
+   "is_interactive": true
+  },
+  "Requests.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Request inspector",
+   "page": "observe",
+   "is_interactive": true
+  },
+  "Topology.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Topology map",
+   "page": "observe",
+   "is_interactive": true
+  },
+  "Settings.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Settings",
+   "page": "settings",
+   "is_interactive": true
+  },
+  "Onboarding.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "First-run wizard",
+   "page": "settings",
+   "is_interactive": true
+  },
+  "Stages.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Stages: loading, empty, offline, success, error",
+   "page": "stages",
+   "is_interactive": true
+  },
+  "Site.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1180,
+   "title": "website home",
+   "page": "site",
+   "is_interactive": true
+  },
+  "SitePhone.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 360,
+   "h": 1480,
+   "title": "website home on a phone",
+   "page": "site",
+   "is_interactive": true
+  },
+  "SuperConfirm.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Super confirmation: two keys and a full slide",
+   "page": "safety",
+   "is_interactive": true
+  },
+  "SuperConfirmNarrow.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Super confirmation at narrow width",
+   "page": "safety",
+   "is_interactive": true
+  },
+  "Ec2Instances.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "EC2 instances on Windows virtual machines",
+   "page": "machines",
+   "is_interactive": true
+  },
+  "Ec2Launch.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Launch a Windows virtual machine",
+   "page": "machines",
+   "is_interactive": true
+  },
+  "Ec2Network.dc.html": {
+   "x": 3840,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "VPC map and security groups",
+   "page": "machines",
+   "is_interactive": true
+  },
+  "Ec2Storage.dc.html": {
+   "x": 5760,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Volumes, snapshots and images",
+   "page": "machines",
+   "is_interactive": true
+  },
+  "AppearanceEditor.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Appearance and colour editor",
+   "page": "features",
+   "is_interactive": true
+  },
+  "MotionEditor.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Motion editor",
+   "page": "features",
+   "is_interactive": true
+  },
+  "RegexBuilder.dc.html": {
+   "x": 3840,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Regex builder",
+   "page": "features",
+   "is_interactive": true
+  },
+  "Notifications.dc.html": {
+   "x": 5760,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Notifications: toasts and centre",
+   "page": "features",
+   "is_interactive": true
+  },
+  "Locks.dc.html": {
+   "x": 0,
+   "y": 1080,
+   "w": 1440,
+   "h": 960,
+   "title": "Locks, unlock ladder, authenticator, tickets",
+   "page": "features",
+   "is_interactive": true
+  },
+  "Tools.dc.html": {
+   "x": 1920,
+   "y": 1080,
+   "w": 1440,
+   "h": 960,
+   "title": "Tools: base64, converter, types, offline docs",
+   "page": "features",
+   "is_interactive": true
+  },
+  "Tour.dc.html": {
+   "x": 3840,
+   "y": 1080,
+   "w": 1440,
+   "h": 960,
+   "title": "Guided tour",
+   "page": "features",
+   "is_interactive": true
+  },
+  "Updates.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Update coming soon, success and error takeovers",
+   "page": "updates",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "ShellMin.dc.html",
+  "Palette.dc.html",
+  "Home.dc.html",
+  "S3.dc.html",
+  "DynamoDb.dc.html",
+  "Queues.dc.html",
+  "LambdaStudio.dc.html",
+  "Deploy.dc.html",
+  "Iam.dc.html",
+  "KeysAndSecrets.dc.html",
+  "Requests.dc.html",
+  "Topology.dc.html",
+  "Settings.dc.html",
+  "Onboarding.dc.html",
+  "Stages.dc.html",
+  "Site.dc.html",
+  "SitePhone.dc.html",
+  "SuperConfirm.dc.html",
+  "SuperConfirmNarrow.dc.html",
+  "Ec2Instances.dc.html",
+  "Ec2Launch.dc.html",
+  "Ec2Network.dc.html",
+  "Ec2Storage.dc.html",
+  "AppearanceEditor.dc.html",
+  "MotionEditor.dc.html",
+  "RegexBuilder.dc.html",
+  "Notifications.dc.html",
+  "Locks.dc.html",
+  "Tools.dc.html",
+  "Tour.dc.html",
+  "Updates.dc.html"
+ ],
+ "notes": {
+  "t_shell": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1900,
+   "maxW": 3200,
+   "page": "shell",
+   "text": "Shell and workspace"
+  },
+  "t_home": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1440,
+   "maxW": 1840,
+   "page": "home",
+   "text": "Home"
+  },
+  "t_storage": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1440,
+   "maxW": 3000,
+   "page": "storage",
+   "text": "Storage"
+  },
+  "t_messaging": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1440,
+   "maxW": 1840,
+   "page": "messaging",
+   "text": "Messaging"
+  },
+  "t_compute": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1900,
+   "maxW": 3000,
+   "page": "compute",
+   "text": "Compute and deployment"
+  },
+  "t_security": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1900,
+   "maxW": 3000,
+   "page": "security",
+   "text": "Security, keys and secrets"
+  },
+  "t_observe": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1440,
+   "maxW": 3000,
+   "page": "observe",
+   "text": "Observe"
+  },
+  "t_settings": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1900,
+   "maxW": 3000,
+   "page": "settings",
+   "text": "Settings and onboarding"
+  },
+  "t_stages": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1440,
+   "maxW": 1840,
+   "page": "stages",
+   "text": "Stages and errors"
+  },
+  "t_site": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1900,
+   "maxW": 2200,
+   "page": "site",
+   "text": "website and phone"
+  },
+  "t_safety": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1900,
+   "maxW": 2400,
+   "page": "safety",
+   "text": "Safety: super confirmation"
+  },
+  "t_machines": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1900,
+   "maxW": 3000,
+   "page": "machines",
+   "text": "EC2 with Windows virtual machines"
+  },
+  "s_main": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "shell",
+   "text": "The application shell with a console feeling: dark global bar, Services menu, favourites bar, service navigation, breadcrumbs, docked tabs, a bucket table over a split panel, and live logs beside it. Try: Services, the region menu (map sweep), tick buckets, sort, the split panel grip; stage: workspace, dragging, dropped, services menu, region menu. Tweaks: accent, dark, motion, density, stage. Unbuilt: all of it; dragging is a stage, not a real drag."
+  },
+  "s_shellmin": {
+   "x": 2960,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "shell",
+   "text": "The same application at 960 x 720, the smallest Windows size. Nothing is dropped: details become a drawer, logs share the pane, navigation folds. Try: the menu button in the navigation, Open details, Logs, More. Tweaks: accent, dark, motion, density. Unbuilt: all of it; keyboard order is not proved here."
+  },
+  "s_palette": {
+   "x": 4880,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "shell",
+   "text": "One finder in two views: commands (Alt+S) and the New tab catalog with every destination. The search has its own regex builder beside it. Try: type, the regex switch, the chips; stage: commands, catalog. Tweaks: accent, dark, motion, stage. Unbuilt: all of it."
+  },
+  "s_home": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "home",
+   "text": "Console home with widgets: the engine as a living cloud, calls per second, recently visited, service health, free usage, build a solution, what just happened. Try: Stop engine then Start engine (the cloud wakes, services light up), hover the chart; stage: running, starting, stopped. Tweaks: accent, dark, motion, density, stage. Unbuilt: all of it; figures are sample data."
+  },
+  "s_s3": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "storage",
+   "text": "Bucket detail page: summary, tabs, object table, object side panel, and the create wizard with its info panel and review. Uploading streams parts into the bucket graphic. Try: every tab, Upload, Create bucket; stage: browsing, uploading, uploaded, create wizard. Tweaks: accent, dark, motion, density, stage. Unbuilt: all of it; no file moves."
+  },
+  "s_dynamodb": {
+   "x": 3440,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "storage",
+   "text": "Explore items: query builder made of controls, item table, item, index and stream panel. Try: Query and Scan, change the condition, Run, tick rows, Indexes, Stream. Tweaks: accent, dark, motion, density. Unbuilt: all of it."
+  },
+  "s_queues": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "messaging",
+   "text": "One SNS topic fanning out to SQS queues and a Lambda function, with the dead letter queue. Try: Publish test message, pick a queue, Redrive; stage: flowing, backlog (the error path in alarm colour), redriven. Tweaks: accent, dark, motion, density, stage. Unbuilt: all of it."
+  },
+  "s_lambdastudio": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "compute",
+   "text": "Code, test event, invocation timeline with cold start heat, and logs. Try: Invoke (the empty cart event ends in a error), hover the timeline, the tabs; stage: succeeded, ready, running, failed. Tweaks: accent, dark, motion, stage. Unbuilt: all of it; nothing is executed."
+  },
+  "s_deploy": {
+   "x": 3440,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "compute",
+   "text": "CloudFormation studio: template, dependency graph made of placed elements, change set, events, outputs. Deploying lights node by node; a error rolls back with edges running backwards in alarm colour. Try: pick a node, Deploy; stage: review, deploying, complete, rollback. Tweaks: accent, dark, motion, stage. Unbuilt: all of it."
+  },
+  "s_iam": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "security",
+   "text": "Policy editor beside a simulator. The gate graphic opens on allow and slams shut on deny, and the trace says why. Try: change the action, flip WriteInvoices to Deny, Run again; stage: allow, explicit deny, implicit deny. Tweaks: accent, dark, motion, stage. Unbuilt: all of it."
+  },
+  "s_keysandsecrets": {
+   "x": 3440,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "security",
+   "text": "KMS keys, secrets with rotation and hidden values, parameters. Try: Reveal (it hides again), Rotate now, pick a key (its dial turns); stage: secrets, keys, parameters. Tweaks: accent, dark, motion, density, stage. Unbuilt: all of it; no real secrets is on this board."
+  },
+  "s_requests": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "observe",
+   "text": "Every call the engine answered, with request, response and permission trace. Try: filter, sort, Replay, the tabs. Tweaks: accent, dark, motion, density. Unbuilt: all of it; Replay adds a sample row."
+  },
+  "s_topology": {
+   "x": 3440,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "observe",
+   "text": "Map of resources and what calls what. Wires move only where there is traffic. Try: pick a resource, the layer chips; stage: live, quiet, failing. Tweaks: accent, dark, motion, stage. Unbuilt: all of it; positions are fixed."
+  },
+  "s_settings": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "settings",
+   "text": "Settings with search and its regex builder right beside it. Language preview in English, Cantonese and both. Try: search, the regex button, accent, theme, Choose folder; stage: english, cantonese, bilingual. Tweaks: accent, dark, motion, stage. Unbuilt: all of it."
+  },
+  "s_onboarding": {
+   "x": 3440,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "settings",
+   "text": "First run inside the application: language, folder, engine, tools, ready. Each step does something and shows its result. Try: Next, Back, Skip, Start engine; stage: language, folder, engine, profile, done. Tweaks: accent, dark, motion, stage. Unbuilt: all of it; checks are sample results."
+  },
+  "s_stages": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "stages",
+   "text": "The stages every surface needs. The error takeover shows command, exit code, last lines and recovery, and stays until dismissed. Stage: failure, loading, empty, offline, success. Tweaks: accent, dark, motion, stage. Unbuilt: all of it."
+  },
+  "s_site": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "site",
+   "text": "The website home. It looks like a site on purpose and says it is not the runtime. The walk is labelled as a demonstration. Try: the walk, task cards, search with regex. Tweaks: accent, dark, motion. Unbuilt: the website itself."
+  },
+  "s_sitephone": {
+   "x": 2360,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "site",
+   "text": "The website on a phone, 360 wide: nothing removed, every target at least 48 px. Try: the menu, the walk, the tasks. Tweaks: accent, dark, motion. Unbuilt: the website itself."
+  },
+  "s_superconfirm": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "safety",
+   "text": "The super confirmation anchored beside Delete bucket: exact facts, two keys in any order, a full slide, then the real result. Try: turn both keys, drag the slider and let go early (it springs back), slide fully, Emergency exit, Esc (focus goes back to Delete bucket). Stages: untouched to cancelled. Tweaks: accent, dark, motion, stage. Unbuilt: all of it; nothing is deleted."
+  },
+  "s_superconfirmnarrow": {
+   "x": 2390,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "safety",
+   "text": "The same super confirmation at 390 wide, with 48 px targets and the vault above the keys. Same stages and Tweaks. Unbuilt: all of it."
+  },
+  "s_ec2instances": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "machines",
+   "text": "Instances that are Windows virtual machines: table, bulk state actions, Connect menu, split panel with seven tabs, live guest screen. Says plainly that rules are enforced inside the guest. Try: tick rows then Instance state, Connect, the tabs; stage: running, starting, terminated. Tweaks: accent, dark, motion, density, stage. Unbuilt: all of it; the screen is drawn."
+  },
+  "s_ec2launch": {
+   "x": 3440,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "machines",
+   "text": "Launch wizard with media the person registered, a host capacity meter, rules, storage, hypervisor with its reason, summary and review, then the build-up stage. Try: pick m5.2xlarge (it does not fit), Launch; stage: wizard, review, installing, ready, failed. Tweaks: accent, dark, motion, stage. Unbuilt: all of it."
+  },
+  "s_ec2network": {
+   "x": 5360,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "machines",
+   "text": "VPC map with subnets, gateways and security group flow. Allowed packets travel, denied packets hit the wall. Says rules run inside the guest. Stage: allowed, denied, quiet. Tweaks: accent, dark, motion, stage. Unbuilt: all of it."
+  },
+  "s_ec2storage": {
+   "x": 7280,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "machines",
+   "text": "Volumes, the snapshot chain and images. Try: Take snapshot (it drops onto the chain), Grow volume; stage: volumes, snapshots, images. Tweaks: accent, dark, motion, density, stage. Unbuilt: all of it."
+  },
+  "t_features": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1900,
+   "maxW": 3000,
+   "page": "features",
+   "text": "application features"
+  },
+  "s_appearanceeditor": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "features",
+   "text": "Theme, per-element editor and colour picker with a live contrast check. Try: pick an element, the colour field, radius, size; stage: theme, element, colour. Tweaks: accent, dark, motion, stage. Unbuilt: all of it."
+  },
+  "s_motioneditor": {
+   "x": 3440,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "features",
+   "text": "Animation and transition editor: every kind with duration, delay, stagger, distance, an easing curve you drag with sliders, profiles and a live preview. Reduced motion always wins. Try: Play, profiles, the curve. Tweaks: accent, dark, motion, stage. Unbuilt: all of it."
+  },
+  "s_regexbuilder": {
+   "x": 5360,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "features",
+   "text": "The full regex builder anchored to its search field: tokens, pattern, flags, explanation, test text with matches, library. Try: add tokens, flags, break the pattern; stage: building, invalid, library. Tweaks: accent, dark, motion, stage. Unbuilt: engine parity; this board uses the browser engine."
+  },
+  "t_updates": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1900,
+   "maxW": 3000,
+   "page": "updates",
+   "text": "Updates"
+  },
+  "s_notifications": {
+   "x": 7280,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "features",
+   "text": "Toasts that never block and a notification centre with filters and quiet hours. Try: Send a sample, Dismiss, Undo, filters; stage: toasts, centre, quiet. Tweaks: accent, dark, motion, stage. Unbuilt: all of it."
+  },
+  "s_locks": {
+   "x": 1520,
+   "y": 1080,
+   "w": 320,
+   "fill": "yellow",
+   "page": "features",
+   "text": "What is locked, the unlock ladder, the authenticator code and the support ticket route. Try: lock a section, climb the ladder; stage: list, ladder, authenticator, ticket. Tweaks: accent, dark, motion, stage. Unbuilt: all of it; no real code is checked."
+  },
+  "s_tools": {
+   "x": 3440,
+   "y": 1080,
+   "w": 320,
+   "fill": "yellow",
+   "page": "features",
+   "text": "Base64, converter, JSON to types and the offline docs reader in one place. Try: type in each tool; stage: base64, converter, types, docs. Tweaks: accent, dark, motion, stage. Unbuilt: the types tool only knows simple JSON here."
+  },
+  "s_tour": {
+   "x": 5360,
+   "y": 1080,
+   "w": 320,
+   "fill": "yellow",
+   "page": "features",
+   "text": "The guided tour over the real shell: spotlight, steps, progress, skip and resume. Try: Next, Back, Skip; stage: step one to finished. Tweaks: accent, dark, motion, stage. Unbuilt: all of it."
+  },
+  "s_updates": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "updates",
+   "text": "Update coming soon with every stage and its time, then the install success takeover and the install error takeover that stays until dismissed. Stage: coming soon, ready, installing, success, failed. Tweaks: accent, dark, motion, stage. Unbuilt: all of it; nothing is installed."
+  }
+ },
+ "designSystems": []
+}
