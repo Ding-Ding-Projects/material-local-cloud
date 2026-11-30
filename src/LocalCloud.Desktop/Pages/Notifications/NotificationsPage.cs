@@ -65,7 +65,7 @@ public sealed class NotificationsPage : PageBase
             FeatureUi.Setting("notif.quietStart", "notif.quietStart.help", TimeField("notif.quiet.start", "notif.quietStart", "22:00")),
             FeatureUi.Setting("notif.quietEnd", "notif.quietEnd.help", TimeField("notif.quiet.end", "notif.quietEnd", "07:00")),
             FeatureUi.SwitchSetting("notif.quietErrors", "notif.quietErrors.help", s.GetBool("notif.quiet.errors", true), v => s.Set("notif.quiet.errors", v)),
-            quietNow,
+            quietNow, PresetBar.Build(Context, BlankEditorsFeature.Quiet),
             FeatureUi.Setting("notif.capacity", "notif.capacity.help", capacity),
             Ui.Row(Ui.Action(Loc.T("notif.test"), () => NotificationHub.Post(Loc.T("notif.testText"), "info", "notifications"), "Tonal", 0xe7f5), new Border { Width = 8 },
                 FeatureUi.Reset("notif.reset", () => { foreach (var k in new[] { "notif.toasts", "notif.seconds", "notif.quiet.on", "notif.quiet.start", "notif.quiet.end", "notif.quiet.errors", "notif.capacity" }) s.Remove(k); Context.Notify(Loc.T("notif.resetDone"), "good"); Context.Rebuild?.Invoke(); })));
