@@ -63,5 +63,14 @@ internal static class Scenarios
             s.Expect(s.L("sim.run"), "the form"); s.Shot("form");
             s.Click(s.L("sim.run")); s.Wait(1500); s.ScrollEnd(); s.Shot("trace");
         }),
+        new("logs", s =>
+        {
+            s.Expect("/app/orders", "the seeded group is listed"); s.Shot("groups");
+            s.Click("/app/orders"); s.Wait(); s.Shot("details");
+            foreach (var tab in new[] { "logs.tab.streams", "logs.tab.metric", "logs.tab.subscription" }) { s.Click(s.L(tab), false); s.Wait(1000); s.Shot(tab.Split('.')[^1]); }
+            s.Click(s.L("logs.create")); s.Wait(); s.Shot("create"); s.Click(s.L("wiz.cancel"));
+            s.Nav("events"); s.Wait(1500); s.Shot("events"); s.Type(s.L("logs.filter.pattern"), "ERROR"); s.Click(s.L("logs.events.run")); s.Wait(1200); s.Shot("events-filtered");
+            s.Nav("insights"); s.Wait(); s.Type(s.L("logs.insights.query"), "stats count(*) as events by @logStream"); s.Click(s.L("logs.insights.run")); s.Wait(1500); s.ScrollEnd(); s.Shot("insights");
+        }),
     ];
 }

@@ -99,7 +99,25 @@ public static class K
         t.AcceptsReturn = true; t.AcceptsTab = true; t.TextWrapping = TextWrapping.NoWrap; t.IsReadOnly = readOnly;
         t.VerticalScrollBarVisibility = ScrollBarVisibility.Auto; t.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
         t.FontFamily = Tokens.Mono; t.FontSize = Tokens.Type.Label; t.MinHeight = height; t.MaxHeight = Math.Max(height, 420); t.VerticalContentAlignment = VerticalAlignment.Top; t.Tag = "literal";
+        t.Template = CodeTemplate;
         return t;
+    }
+
+    /// <summary>A text box template that keeps the text at the top of a tall box, which the theme's single-line template does not.</summary>
+    private static readonly ControlTemplate CodeTemplate = BuildCodeTemplate();
+
+    private static ControlTemplate BuildCodeTemplate()
+    {
+        var border = new FrameworkElementFactory(typeof(Border));
+        border.SetValue(Border.CornerRadiusProperty, Tokens.Sm);
+        border.SetBinding(Border.BackgroundProperty, new System.Windows.Data.Binding("Background") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+        border.SetBinding(Border.BorderBrushProperty, new System.Windows.Data.Binding("BorderBrush") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+        border.SetBinding(Border.BorderThicknessProperty, new System.Windows.Data.Binding("BorderThickness") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+        border.SetBinding(Border.PaddingProperty, new System.Windows.Data.Binding("Padding") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+        var host = new FrameworkElementFactory(typeof(ScrollViewer)) { Name = "PART_ContentHost" };
+        host.SetValue(ScrollViewer.FocusableProperty, false);
+        border.AppendChild(host);
+        return new ControlTemplate(typeof(TextBox)) { VisualTree = border };
     }
 
     public static TextBox Line(string text, string name, string? hint = null, bool literal = true)

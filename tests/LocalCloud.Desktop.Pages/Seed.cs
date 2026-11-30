@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using LocalCloud.Desktop.Pages.DynamoDb;
 using LocalCloud.Desktop.Pages.Iam;
 using LocalCloud.Desktop.Pages.Kms;
+using LocalCloud.Desktop.Pages.Logs;
 using LocalCloud.Desktop.Pages.Sqs;
 
 namespace LocalCloud.Desktop.PageChecks;
@@ -15,6 +16,7 @@ internal static class Seed
         await DynamoAsync(run);
         await KmsAsync(run);
         await IamAsync(run);
+        await LogsAsync(run);
     }
 
     private static async Task SqsAsync(EngineRun run)
@@ -66,5 +68,16 @@ internal static class Seed
         await ops.SetTagsAsync(IamKind.User, "alice", [("team", "shop")]);
         await ops.CreateRoleAsync("deployer", IamOps.ServiceTrust("ec2.amazonaws.com"), "Deploys the shop");
         await ops.CreateInstanceProfileAsync("deploy-profile"); await ops.AddRoleToProfileAsync("deploy-profile", "deployer");
+    }
+
+    private static async Task LogsAsync(EngineRun run)
+    {
+        var ops = new LogsOps(run.Root);
+        await ops.CreateGroupAsync("/app/orders", [("team", "shop")]);
+        await ops.CreateGroupAsync("/app/web"); await ops.SetRetentionAsync("/app/web", 30);
+        await ops.WriteAsync("/app/orders", "web-1", "INFO order 1001 accepted", "ERROR payment failed code=402 order=1002", "INFO order 1003 accepted", "WARN slow upstream 1.4s");
+        await ops.WriteAsync("/app/orders", "web-2", "{\"level\":\"error\",\"latency\":340}", "{\"level\":\"info\",\"latency\":12}");
+        await ops.PutMetricFilterAsync("/app/orders", new MetricFilterInfo("errors", "ERROR", "ErrorCount", "Shop", "1"));
+        await ops.PutSubscriptionAsync("/app/orders", new SubscriptionInfo("to-sink", "ERROR", $"arn:aws:lambda:{run.Connection.Region}:{run.Connection.Account}:function:sink", ""));
     }
 }
