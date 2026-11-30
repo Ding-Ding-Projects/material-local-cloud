@@ -12,7 +12,7 @@ public static class ExportAttach
 {
     public static Button Button(string tableName, Func<(IReadOnlyList<string> Headers, IReadOnlyList<string[]> Rows)> source, PageContext context)
     {
-        var button = Ui.Action(Loc.T("exp.export"), () => { }, "Outlined", 0xe2c4, Loc.T("exp.export") + ": " + tableName);
+        var button = Ui.Action(Loc.T("exp.export"), () => { }, "Outlined", 0xe14d, Loc.T("exp.export") + ": " + tableName);
         button.Click += (_, _) =>
         {
             var menu = new ContextMenu { PlacementTarget = button };

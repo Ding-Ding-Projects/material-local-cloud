@@ -8,5 +8,6 @@ internal static class Groups
         ("base64", Base64Checks.Run),
         ("exports", ExportChecks.Run),
         ("quicktype", QuicktypeChecks.Run),
+        ("colour", ColourChecks.Run),
     ];
 }

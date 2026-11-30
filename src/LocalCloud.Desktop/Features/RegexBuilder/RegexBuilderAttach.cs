@@ -18,7 +18,7 @@ public static class RegexBuilderAttach
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition()); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.Children.Add(box);
-        var open = Ui.Action(Loc.T("rx.open"), () => Open(box, owner, context), "Outlined", 0xe8b6, Loc.T("rx.open") + ": " + owner);
+        var open = Ui.Action(Loc.T("rx.open"), () => Open(box, owner, context), "Outlined", 0xef7a, Loc.T("rx.open") + ": " + owner);
         open.Margin = new Thickness(8, 0, 0, 0); open.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(open, 1); grid.Children.Add(open);
         if (RegexOwners.Pattern(owner).Length == 0 && box.Text.Length > 0) RegexOwners.SetPattern(owner, box.Text);

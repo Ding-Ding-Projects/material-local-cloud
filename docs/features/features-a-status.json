@@ -2,7 +2,7 @@
   {
     "id": "regex-builder",
     "state": "partial",
-    "gap": "Builder attaches through RegexBuilderAttach.Wrap; not yet on every SearchBox until the Shell feature seam lands. Folder search, replacement-token editor have logic but no panel. Explanations English only. No hidden-desktop capture yet.",
+    "gap": "Attaches via RegexBuilderAttach.Wrap; not yet on every SearchBox until the Shell feature seam lands. Folder search and replacement-token editor have logic but no panel. Explanations English only. Layout probe clean on hidden desktop (all languages, themes, 2 sizes).",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- regex"
   },
   {
@@ -28,5 +28,11 @@
     "state": "partial",
     "gap": "Own inference and nine targets plus tree editor built and tested. No date/enum/union detection. No hidden-desktop capture yet.",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- quicktype"
+  },
+  {
+    "id": "colour-picker",
+    "state": "partial",
+    "gap": "Sliders and text input, nine notations, contrast, palettes, saved colours built and tested; probe clean. No colour wheel, eyedropper or colour-blindness simulation.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- colour"
   }
 ]
