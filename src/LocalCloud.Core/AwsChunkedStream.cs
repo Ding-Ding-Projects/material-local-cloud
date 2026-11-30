@@ -42,7 +42,11 @@ public sealed class AwsChunkedStream(Stream inner, Signature? signature, string?
             throw new AwsException("InvalidChunkSizeError", "A chunk has an invalid size.");
         _chunk = new byte[size];
         _position = 0;
-        if (size > 0) await _inner.ReadExactlyAsync(_chunk, cancel);
+        if (size > 0)
+        {
+            try { await _inner.ReadExactlyAsync(_chunk, cancel); }
+            catch (EndOfStreamException) { throw new AwsException("IncompleteBody", "The body ended before the declared length."); }
+        }
         if (signedChunks)
         {
             var given = parts.Length == 2 && parts[1].StartsWith("chunk-signature=", StringComparison.Ordinal) ? parts[1][16..] : "";
