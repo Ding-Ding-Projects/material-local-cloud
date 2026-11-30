@@ -7,7 +7,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Progress;
 
-[Page("operations", 410, "ops.page", Icon = 0xe887, Group = "system")]
+[Page("operations", 410, "ops.page", Icon = 0xe887, Group = "tools")]
 public sealed class ProgressPage : PageBase
 {
     private bool _includeGit;

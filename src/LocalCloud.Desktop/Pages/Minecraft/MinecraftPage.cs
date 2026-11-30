@@ -11,7 +11,7 @@ using Microsoft.Win32;
 
 namespace LocalCloud.Desktop.Pages.Minecraft;
 
-[Page("minecraft", 450, "mc.page", Icon = 0xe1db, Group = "system")]
+[Page("minecraft", 450, "mc.page", Icon = 0xe1db, Group = "tools")]
 public sealed class MinecraftPage : PageBase
 {
     private string? _selected;

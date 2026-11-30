@@ -6,7 +6,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Adhd;
 
-[Page("adhd", 260, "adhd.page", Icon = 0xe8f4, Group = "system")]
+[Page("adhd", 260, "adhd.page", Icon = 0xe8f4, Group = "customise")]
 public sealed class AdhdPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => AdhdStrings.All;

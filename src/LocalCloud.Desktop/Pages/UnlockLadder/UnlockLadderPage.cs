@@ -5,7 +5,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.UnlockLadder;
 
-[Page("unlock-ladder", 300, "ladder.page", Icon = 0xe8d5, Group = "system")]
+[Page("unlock-ladder", 300, "ladder.page", Icon = 0xe8d5, Group = "customise")]
 public sealed class UnlockLadderPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => UnlockLadderStrings.All;

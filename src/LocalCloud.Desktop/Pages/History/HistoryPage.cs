@@ -7,7 +7,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.History;
 
-[Page("history", 280, "hist.page", Icon = 0xe8b3, Group = "system")]
+[Page("history", 280, "hist.page", Icon = 0xe8b3, Group = "tools")]
 public sealed class HistoryPage : PageBase
 {
     private string _action = "";

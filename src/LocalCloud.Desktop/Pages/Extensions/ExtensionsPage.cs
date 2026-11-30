@@ -8,7 +8,7 @@ using Microsoft.Win32;
 
 namespace LocalCloud.Desktop.Pages.Extensions;
 
-[Page("extensions", 430, "ext.page", Icon = 0xe87b, Group = "system")]
+[Page("extensions", 430, "ext.page", Icon = 0xe87b, Group = "tools")]
 public sealed class ExtensionsPage : PageBase
 {
     private Action? _handler;

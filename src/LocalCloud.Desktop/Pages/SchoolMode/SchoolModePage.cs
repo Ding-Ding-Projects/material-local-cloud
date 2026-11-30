@@ -8,7 +8,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.SchoolMode;
 
-[Page("school-mode", 270, "school.page", Icon = 0xe8d4, Group = "system")]
+[Page("school-mode", 270, "school.page", Icon = 0xe8d4, Group = "customise")]
 public sealed class SchoolModePage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => SchoolModeStrings.All;

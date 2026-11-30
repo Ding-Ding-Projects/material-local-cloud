@@ -7,7 +7,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.QrPairing;
 
-[Page("qr-pairing", 340, "qr.page", Icon = 0xe3b4, Group = "system")]
+[Page("qr-pairing", 340, "qr.page", Icon = 0xe3b4, Group = "tools")]
 public sealed class QrPairingPage : PageBase
 {
     private byte[]? _secret;

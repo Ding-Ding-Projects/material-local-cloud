@@ -6,7 +6,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.InfoIcons;
 
-[Page("info-icons", 230, "info.page", Icon = 0xe88e, Group = "system")]
+[Page("info-icons", 230, "info.page", Icon = 0xe88e, Group = "customise")]
 public sealed class InfoIconsPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => InfoIconsStrings.All;

@@ -5,7 +5,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.BlankEditors;
 
-[Page("blank-editors", 390, "be.page", Icon = 0xe3c9, Group = "system")]
+[Page("blank-editors", 390, "be.page", Icon = 0xe3c9, Group = "tools")]
 public sealed class BlankEditorsPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => BlankEditorsStrings.All;

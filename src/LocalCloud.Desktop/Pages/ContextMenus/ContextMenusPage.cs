@@ -6,7 +6,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.ContextMenus;
 
-[Page("context-menus", 220, "ctx.page", Icon = 0xe5d4, Group = "system")]
+[Page("context-menus", 220, "ctx.page", Icon = 0xe5d4, Group = "customise")]
 public sealed class ContextMenusPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => ContextMenusStrings.All;

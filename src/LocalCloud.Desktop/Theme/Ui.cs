@@ -136,6 +136,8 @@ public static class Ui
         foreach (var (value, label) in options)
         {
             var b = new ToggleButton { Content = label, IsChecked = value == current, Style = (Style)Application.Current.FindResource("Choice"), Margin = new Thickness(0, 0, 6, 6) };
+            // A label that is only its own value is a technical name (a format, an easing), not wording.
+            if (string.Equals(label, value, StringComparison.OrdinalIgnoreCase)) b.Tag = "literal";
             AutomationProperties.SetName(b, name + ": " + label);
             b.Click += (_, _) =>
             {

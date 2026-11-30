@@ -7,7 +7,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Notifications;
 
-[Page("notifications", 200, "notif.page", Icon = 0xe7f5, Group = "system")]
+[Page("notifications", 200, "notif.page", Icon = 0xe7f5, Group = "customise")]
 public sealed class NotificationsPage : PageBase
 {
     private readonly HashSet<string> _kinds = [];

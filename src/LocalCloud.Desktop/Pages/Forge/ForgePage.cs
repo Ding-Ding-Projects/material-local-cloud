@@ -10,7 +10,7 @@ using Microsoft.Win32;
 
 namespace LocalCloud.Desktop.Pages.Forge;
 
-[Page("forge", 440, "forge.page", Icon = 0xe2c3, Group = "system")]
+[Page("forge", 440, "forge.page", Icon = 0xe2c3, Group = "tools")]
 public sealed class ForgePage : PageBase
 {
     private string _folder = "", _account = "", _owner = "", _name = "", _upstream = "";

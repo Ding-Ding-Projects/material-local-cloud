@@ -6,7 +6,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Tour;
 
-[Page("tour", 370, "tour.page", Icon = 0xe887, Group = "system")]
+[Page("tour", 370, "tour.page", Icon = 0xe887, Group = "help")]
 public sealed class TourPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => TourStrings.All;

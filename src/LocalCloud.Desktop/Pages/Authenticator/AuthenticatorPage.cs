@@ -11,7 +11,7 @@ using Microsoft.Win32;
 
 namespace LocalCloud.Desktop.Pages.Authenticator;
 
-[Page("authenticator", 330, "auth.page", Icon = 0xe899, Group = "system")]
+[Page("authenticator", 330, "auth.page", Icon = 0xe899, Group = "tools")]
 public sealed class AuthenticatorPage : PageBase
 {
     private sealed record Live(OtpAccount Account, TextBlock Code, TextBlock Next, TextBlock Seconds, ProgressBar Bar);
