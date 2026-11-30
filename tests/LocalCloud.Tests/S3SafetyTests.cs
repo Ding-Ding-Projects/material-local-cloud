@@ -305,4 +305,35 @@ public sealed class S3SafetyTests : S3TestBase
         var echoed = await Raw().SendAsync("GET", $"/{bucket}/h");
         Assert.Null(echoed.Header("X-Injected"));
     }
+
+    [Fact]
+    public async Task A_chunk_header_claiming_a_huge_size_does_not_reserve_that_memory_up_front()
+    {
+        var s3 = S3();
+        var bucket = await NewBucketAsync(s3);
+        var before = GC.GetTotalMemory(true);
+        var tasks = Enumerable.Range(0, 16).Select(i => Raw().SendAsync("PUT", $"/{bucket}/huge{i}", body: "3FFFFFF\r\nabc"u8.ToArray(),
+            headers: new() { ["Content-Encoding"] = "aws-chunked", ["x-amz-decoded-content-length"] = "100" }, payloadHash: "STREAMING-UNSIGNED-PAYLOAD-TRAILER"));
+        var responses = await Task.WhenAll(tasks);
+        Assert.All(responses, r => Assert.Equal(400, r.Status));
+        Assert.True(GC.GetTotalMemory(false) - before < 256L * 1024 * 1024, "sixteen 64 MiB claims must not each take 64 MiB");
+    }
+
+    [Fact]
+    public async Task Non_ascii_metadata_and_broken_percent_escapes_do_not_crash_the_service()
+    {
+        var s3 = S3();
+        var bucket = await NewBucketAsync(s3);
+        // The SDK refuses non-ASCII header text itself, so the bytes are sent by hand.
+        var put = await Raw().SendAsync("PUT", $"/{bucket}/meta", body: [1], headers: new() { ["x-amz-meta-greeting"] = "café" });
+        Assert.True(put.Status < 500, put.Text);
+        var got = await Raw().SendAsync("GET", $"/{bucket}/meta");
+        Assert.Equal(200, got.Status);
+        Assert.StartsWith("=?UTF-8?B?", got.Header("x-amz-meta-greeting"));
+        foreach (var target in new[] { "/%zz", "/%", "/%C0%AF", "/%ff%fe", "/a%2" })
+        {
+            var response = await Raw().SendAsync("PUT", $"/{bucket}{target}", body: [1]);
+            Assert.True(response.Status < 500, target + " gave " + response.Status);
+        }
+    }
 }

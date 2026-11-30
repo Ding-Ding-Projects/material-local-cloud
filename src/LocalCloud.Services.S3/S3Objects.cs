@@ -40,13 +40,31 @@ public sealed partial class S3Service
         return list;
     }
 
+    /// <summary>
+    /// A stored value can only travel in a response header as printable ASCII. Anything else is written as an RFC 2047 encoded word,
+    /// so a value some caller stored can never make the response itself fail.
+    /// </summary>
+    private static string HeaderSafe(string value)
+    {
+        static bool Plain(char ch) => ch is '	' or (>= ' ' and <= '~');
+        if (value.All(Plain)) return value;
+        var bytes = value.All(ch => ch <= 0xFF) ? Encoding.Latin1.GetBytes(value) : null;
+        string text = value;
+        if (bytes is not null)
+        {
+            try { text = new UTF8Encoding(false, true).GetString(bytes); }
+            catch (ArgumentException) { text = value; }
+        }
+        return "=?UTF-8?B?" + Convert.ToBase64String(Encoding.UTF8.GetBytes(text)) + "?=";
+    }
+
     private static void WriteStoredHeaders(AwsContext c, Bucket bucket, ObjectRow row, bool includeChecksums)
     {
         var h = c.Http.Response.Headers;
         h.ETag = Quote(row.Etag);
         h.LastModified = Rfc1123(Seconds(row.ModifiedTime));
         if (Versioned(bucket, row)) h["x-amz-version-id"] = row.Version;
-        foreach (var (name, value) in row.Headers) h[name] = value;
+        foreach (var (name, value) in row.Headers) h[name] = HeaderSafe(value);
         if (row.StorageClass != "STANDARD") h["x-amz-storage-class"] = row.StorageClass;
         if (row.Encryption is not null) h["x-amz-server-side-encryption"] = row.Encryption;
         if (row.Kms is not null) h["x-amz-server-side-encryption-aws-kms-key-id"] = row.Kms;
