@@ -7,7 +7,7 @@ A tick means implemented and verified.
 
 ## 1. Workspace proof and design
 - [ ] dockview hosted in WPF with native panels (18 of 18 checks at 150% scale; other scales and screen-reader order open)
-- [ ] Reviewed design boards for the shell, Home and S3
+- [ ] Reviewed design boards (32 drafts in design/canvas; independent review open)
 
 ## 2. Platform
 - [x] Local gateway, protocol families, request signing checks
@@ -17,20 +17,20 @@ A tick means implemented and verified.
 - [ ] Build entrypoints and release workflow
 
 ## 3. Desktop shell
-- [ ] Theme, languages, settings, command palette, onboarding, notifications
+- [ ] Theme, languages, settings, command palette, onboarding, notifications (first shell on main; console layout and shared controls open)
 
 ## 4. Services A
-- [ ] S3
-- [ ] SQS
-- [ ] SNS
-- [ ] DynamoDB
+- [x] S3 (first operation set, see docs/parity/s3.md)
+- [x] SQS (first operation set, see docs/parity/sqs.md)
+- [x] SNS (first operation set)
+- [ ] DynamoDB (on main; expiry, fuzz and deliberate-failure proof open)
 
 ## 5. Services B
-- [ ] KMS
-- [ ] Secrets Manager
-- [ ] SSM Parameter Store
-- [ ] CloudWatch
-- [ ] EventBridge
+- [x] KMS (first operation set, see docs/parity/kms.md)
+- [x] Secrets Manager (first operation set)
+- [x] SSM Parameter Store (first operation set)
+- [x] CloudWatch (first operation set)
+- [x] EventBridge (first operation set; the separate Scheduler service is open)
 
 ## 6. Services C
 - [ ] Lambda

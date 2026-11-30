@@ -40,9 +40,17 @@ public sealed class AwsChunkedStream(Stream inner, Signature? signature, string?
         var parts = line.Split(';', 2);
         if (!int.TryParse(parts[0], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var size) || size is < 0 or > MaxChunk)
             throw new AwsException("InvalidChunkSizeError", "A chunk has an invalid size.");
-        _chunk = new byte[size];
         _position = 0;
-        if (size > 0) await _inner.ReadExactlyAsync(_chunk, cancel);
+        // A header can claim a huge chunk and then send nothing, so memory is taken only as the bytes actually arrive.
+        var data = new MemoryStream(Math.Min(size, 64 * 1024));
+        var piece = new byte[Math.Min(Math.Max(size, 1), 64 * 1024)];
+        while (data.Length < size)
+        {
+            var read = await _inner.ReadAsync(piece.AsMemory(0, (int)Math.Min(piece.Length, size - data.Length)), cancel);
+            if (read == 0) throw new AwsException("IncompleteBody", "The body ended before the declared length.");
+            data.Write(piece, 0, read);
+        }
+        _chunk = data.ToArray();
         if (signedChunks)
         {
             var given = parts.Length == 2 && parts[1].StartsWith("chunk-signature=", StringComparison.Ordinal) ? parts[1][16..] : "";

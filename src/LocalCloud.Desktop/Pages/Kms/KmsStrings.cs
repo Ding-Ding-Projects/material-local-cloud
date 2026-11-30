@@ -1,0 +1,61 @@
+using LocalCloud.Desktop.Pages.Kit;
+using LocalCloud.Desktop.Services;
+
+namespace LocalCloud.Desktop.Pages.Kms;
+
+internal static class KmsStrings
+{
+    public static IReadOnlyDictionary<string, Str> All { get; } = KitStrings.With(new Dictionary<string, Str>
+    {
+        ["kms.title"] = new("KMS", "KMS"), ["kms.group.keys"] = new("Keys", "金鑰"), ["kms.group.tools"] = new("Tools", "工具"),
+        ["kms.nav.keys"] = new("Keys", "金鑰"), ["kms.nav.aliases"] = new("Aliases", "別名"), ["kms.nav.tools"] = new("Crypto tool", "加密工具"),
+        ["kms.keys.help"] = new("Encryption and signing keys on this engine. Select a key for its policy, aliases, rotation, grants and tags.", "此引擎上的加密和簽署金鑰。選取金鑰可查看政策、別名、輪換、授權和標籤。"),
+        ["kms.filter"] = new("Filter keys", "篩選金鑰"), ["kms.empty"] = new("No keys yet. Create one to encrypt or sign data.", "暫時沒有金鑰。建立一把來加密或簽署資料。"),
+        ["kms.create"] = new("Create key", "建立金鑰"),
+        ["kms.col.alias"] = new("Alias", "別名"), ["kms.col.id"] = new("Key ID", "金鑰編號"), ["kms.col.state"] = new("State", "狀態"), ["kms.col.spec"] = new("Key spec", "金鑰規格"), ["kms.col.usage"] = new("Key usage", "金鑰用途"),
+        ["kms.act.tools"] = new("Use in crypto tool", "用加密工具"), ["kms.act.enable"] = new("Enable", "啟用"), ["kms.act.disable"] = new("Disable", "停用"),
+        ["kms.act.schedule"] = new("Schedule deletion", "排定刪除"), ["kms.act.cancel"] = new("Cancel deletion", "取消刪除"), ["kms.act.copyArn"] = new("Copy ARN", "複製 ARN"),
+        ["kms.enabled"] = new("{0} key(s) enabled.", "已啟用 {0} 把金鑰。"), ["kms.disabled"] = new("{0} key(s) disabled.", "已停用 {0} 把金鑰。"),
+        ["kms.days"] = new("Waiting period (days)", "等待期(天)"), ["kms.daysBad"] = new("Enter a whole number from 7 to 30.", "請輸入 7 至 30 的整數。"),
+        ["kms.schedule.help"] = new("The key stops working at once and is erased when the waiting period ends. You can cancel until then.", "金鑰會立即停止運作,等待期結束後被清除。在此之前可以取消。"),
+        ["kms.confirm.schedule"] = new("Schedule deletion of {0}", "排定刪除 {0}"), ["kms.confirm.scheduleWarn"] = new("The key is erased after {0} days. Everything encrypted with it can no longer be decrypted.", "金鑰會在 {0} 天後被清除。用它加密的資料將無法再解密。"),
+        ["kms.scheduled"] = new("Deletion of {0} is scheduled.", "已排定刪除 {0}。"), ["kms.cancelled"] = new("Deletion of {0} was cancelled.", "已取消刪除 {0}。"),
+        ["kms.created"] = new("Key {0} was created.", "金鑰 {0} 已建立。"), ["kms.saved"] = new("{0} was updated.", "{0} 已更新。"),
+        ["kms.tab.general"] = new("General", "一般"), ["kms.tab.policy"] = new("Key policy", "金鑰政策"), ["kms.tab.aliases"] = new("Aliases", "別名"), ["kms.tab.rotation"] = new("Rotation", "輪換"), ["kms.tab.grants"] = new("Grants", "授權"), ["kms.tab.tags"] = new("Tags", "標籤"),
+        ["kms.manager"] = new("Key manager", "金鑰管理者"), ["kms.origin"] = new("Origin", "來源"), ["kms.deletionDate"] = new("Deletion date", "刪除日期"),
+        ["kms.pendingNote"] = new("This key is waiting for deletion on {0}. It cannot be used until the deletion is cancelled.", "此金鑰等待在 {0} 刪除。取消刪除前無法使用。"),
+        ["kms.editDescription"] = new("Edit description", "編輯說明"),
+        ["kms.policy.help"] = new("The policy decides who may use and manage this key. Changes take effect at once.", "政策決定誰可以使用和管理此金鑰。變更會立即生效。"),
+        ["kms.policy.save"] = new("Save policy", "儲存政策"), ["kms.policy.default"] = new("Default: the account has full access", "預設:帳戶擁有完整權限"),
+        ["kms.policy.errors"] = new("Fix the errors above before saving.", "請先修正上面的錯誤才能儲存。"),
+        ["kms.alias.name"] = new("Alias name", "別名名稱"), ["kms.alias.hint"] = new("Letters, digits, slashes, hyphens and underscores. alias/ is added for you.", "英文字母、數字、斜線、連字號和底線。會自動加上 alias/。"),
+        ["kms.alias.add"] = new("Add alias", "新增別名"), ["kms.alias.none"] = new("This key has no alias.", "此金鑰沒有別名。"), ["kms.alias.bad"] = new("The alias name uses characters that are not allowed.", "別名名稱含有不允許的字元。"),
+        ["kms.alias.created"] = new("Alias {0} was created.", "別名 {0} 已建立。"), ["kms.alias.deleted"] = new("Alias {0} was deleted.", "別名 {0} 已刪除。"), ["kms.alias.delete"] = new("Delete alias {0}", "刪除別名 {0}"),
+        ["kms.alias.filter"] = new("Filter aliases", "篩選別名"), ["kms.alias.empty"] = new("No alias yet.", "暫時沒有別名。"), ["kms.alias.help"] = new("Every alias and the key it points at.", "所有別名和它們指向的金鑰。"),
+        ["kms.confirm.alias"] = new("Delete alias {0}", "刪除別名 {0}"), ["kms.confirm.aliasWarn"] = new("The alias is removed. The key stays, but anything that used the alias stops finding it.", "別名會被移除。金鑰保留,但使用該別名的程式將找不到它。"),
+        ["kms.rot.help"] = new("Automatic rotation makes new key material on a schedule. Old material stays so earlier data still decrypts.", "自動輪換會按時間表產生新的金鑰內容。舊內容會保留,因此以往的資料仍可解密。"),
+        ["kms.rot.enable"] = new("Rotate this key automatically", "自動輪換此金鑰"), ["kms.rot.period"] = new("Rotation period (days)", "輪換週期(天)"), ["kms.rot.periodBad"] = new("The period must be 90 to 2560 days.", "週期必須是 90 至 2560 天。"),
+        ["kms.rot.now"] = new("Rotate now", "立即輪換"), ["kms.rot.done"] = new("The key was rotated.", "金鑰已輪換。"), ["kms.rot.symmetricOnly"] = new("Only symmetric keys rotate.", "只有對稱金鑰可以輪換。"),
+        ["kms.grant.none"] = new("No grant on this key.", "此金鑰沒有授權。"), ["kms.grant.create"] = new("Create grant", "建立授權"), ["kms.grant.revoke"] = new("Revoke grant", "撤銷授權"),
+        ["kms.grant.grantee"] = new("Grantee principal", "被授權的主體"), ["kms.grant.name"] = new("Grant name (optional)", "授權名稱(可選)"), ["kms.grant.ops"] = new("Operations", "操作"), ["kms.grant.id"] = new("Grant ID", "授權編號"),
+        ["kms.grant.bad"] = new("Enter the grantee and choose at least one operation.", "請輸入被授權者並至少選擇一項操作。"), ["kms.grant.created"] = new("The grant was created.", "授權已建立。"), ["kms.grant.revoked"] = new("The grant was revoked.", "授權已撤銷。"),
+        ["kms.confirm.grant"] = new("Revoke grant", "撤銷授權"), ["kms.confirm.grantWarn"] = new("The grantee loses this access at once.", "被授權者會立即失去此權限。"),
+        ["kms.w.type"] = new("Key type", "金鑰類型"), ["kms.w.typeInfo"] = new("A symmetric key encrypts and decrypts. An asymmetric key signs and verifies, or encrypts with a public key.", "對稱金鑰用於加密和解密。非對稱金鑰用於簽署和驗證,或用公開金鑰加密。"),
+        ["kms.w.symmetric"] = new("Symmetric", "對稱"), ["kms.w.asymmetric"] = new("Asymmetric", "非對稱"), ["kms.usage.sign"] = new("Sign and verify", "簽署和驗證"), ["kms.usage.encrypt"] = new("Encrypt and decrypt", "加密和解密"),
+        ["kms.w.eccNoEncrypt"] = new("Elliptic-curve keys can only sign and verify.", "橢圓曲線金鑰只能簽署和驗證。"),
+        ["kms.w.label"] = new("Alias and description", "別名和說明"), ["kms.w.labelInfo"] = new("An alias is a friendly name you can use in place of the key id.", "別名是可代替金鑰編號使用的易記名稱。"),
+        ["kms.w.policy"] = new("Key policy", "金鑰政策"), ["kms.w.policyInfo"] = new("The default policy gives this account full control. Write your own to share the key.", "預設政策讓此帳戶完全控制。要與他人共用,請自行撰寫政策。"),
+        ["kms.w.customPolicy"] = new("Write a custom policy", "撰寫自訂政策"), ["kms.w.custom"] = new("Custom", "自訂"), ["kms.w.review"] = new("Tags and review", "標籤和檢查"),
+        ["kms.tools.help"] = new("Encrypt, decrypt, sign and verify with a key on this engine. Nothing leaves this computer.", "用此引擎上的金鑰加密、解密、簽署和驗證。資料不會離開這部電腦。"),
+        ["kms.tools.noKeys"] = new("Create and enable a key first.", "請先建立並啟用一把金鑰。"), ["kms.tools.key"] = new("Key", "金鑰"), ["kms.tools.operation"] = new("Operation", "操作"),
+        ["kms.tools.encrypt"] = new("Encrypt", "加密"), ["kms.tools.decrypt"] = new("Decrypt", "解密"), ["kms.tools.generate"] = new("Generate data key", "產生資料金鑰"), ["kms.tools.sign"] = new("Sign", "簽署"), ["kms.tools.verify"] = new("Verify", "驗證"),
+        ["kms.tools.input"] = new("Input", "輸入"), ["kms.tools.plaintext"] = new("Text to encrypt", "要加密的文字"), ["kms.tools.ciphertext"] = new("Ciphertext (base64)", "密文(base64)"), ["kms.tools.message"] = new("Message", "訊息"),
+        ["kms.tools.signature"] = new("Signature", "簽章"), ["kms.tools.base64"] = new("base64 text", "base64 文字"), ["kms.tools.algorithm"] = new("Signing algorithm", "簽署演算法"),
+        ["kms.tools.context"] = new("Encryption context", "加密情境"), ["kms.tools.contextHint"] = new("Optional pairs that must match when decrypting.", "可選的鍵值對,解密時必須相符。"),
+        ["kms.tools.run"] = new("Run", "執行"), ["kms.tools.output"] = new("Result", "結果"),
+        ["kms.tools.encrypted"] = new("Encrypted. The result is base64 ciphertext.", "已加密。結果是 base64 密文。"), ["kms.tools.decryptedBy"] = new("Decrypted with key {0}.", "已用金鑰 {0} 解密。"),
+        ["kms.tools.generated"] = new("A data key was generated. Keep the plaintext copy secret.", "已產生資料金鑰。請妥善保管明文版本。"), ["kms.tools.signed"] = new("Signed.", "已簽署。"),
+        ["kms.tools.valid"] = new("The signature is valid.", "簽章有效。"), ["kms.tools.invalid"] = new("The signature does not match.", "簽章不相符。"),
+        ["kms.tools.needSigning"] = new("This key cannot sign. Choose a key made for signing.", "此金鑰不能簽署。請選擇用於簽署的金鑰。"), ["kms.tools.needEncrypt"] = new("This key cannot encrypt. Choose a key made for encryption.", "此金鑰不能加密。請選擇用於加密的金鑰。"),
+    });
+}
