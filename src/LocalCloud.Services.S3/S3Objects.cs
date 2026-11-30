@@ -15,6 +15,16 @@ public sealed partial class S3Service
         catch (AwsException e) when (e.Code == "AccessDenied") { return false; }
     }
 
+    /// <summary>
+    /// Authorizes a read. For a key that does not exist, a caller who may list the bucket is told so (404) even when no grant names
+    /// the missing object, while everyone else stays at 403 so absence is not revealed.
+    /// </summary>
+    private void GateRead(AwsContext c, Bucket bucket, string bucketName, string key, string? version, ObjectRow? row)
+    {
+        try { Gate(c, bucket, version is null ? "s3:GetObject" : "s3:GetObjectVersion", ObjectArn(bucketName, key), version is null ? null : [("s3:VersionId", version)], row?.Acl); }
+        catch (AwsException e) when (row is null && e.Code == "AccessDenied" && CanList(c, bucket)) { }
+    }
+
     private static List<(string, string)> PutConditions(AwsContext c, Dictionary<string, string> tags)
     {
         var list = new List<(string, string)>();
@@ -107,7 +117,7 @@ public sealed partial class S3Service
         var key = r.Key!;
         var version = r.Param("versionId");
         var row = FindObject(bucket.Name, key, version);
-        Gate(c, bucket, version is null ? "s3:GetObject" : "s3:GetObjectVersion", ObjectArn(bucket.Name, key), version is null ? null : [("s3:VersionId", version)], row?.Acl);
+        GateRead(c, bucket, bucket.Name, key, version, row);
         var overrides = new Dictionary<string, string>
         {
             ["response-content-type"] = "Content-Type", ["response-content-language"] = "Content-Language", ["response-expires"] = "Expires",
@@ -314,7 +324,7 @@ public sealed partial class S3Service
         var key = r.Key!;
         var version = r.Param("versionId");
         var row = FindObject(bucket.Name, key, version);
-        Gate(c, bucket, version is null ? "s3:GetObject" : "s3:GetObjectVersion", ObjectArn(bucket.Name, key), version is null ? null : [("s3:VersionId", version)], row?.Acl);
+        GateRead(c, bucket, bucket.Name, key, version, row);
         var wanted = (H(c, "x-amz-object-attributes") ?? throw S3Errors.InvalidArgument("Invalid Attribute Name specified.", "x-amz-object-attributes", ""))
             .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
         foreach (var w in wanted)

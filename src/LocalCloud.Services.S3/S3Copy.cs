@@ -32,7 +32,7 @@ public sealed partial class S3Service
         var bucket = FindBucket(name) ?? throw S3Errors.NoSuchBucket(name);
         if (H(c, "x-amz-source-expected-bucket-owner") is { } owner && owner != bucket.Account) throw S3Errors.Denied();
         var row = FindObject(name, key, version);
-        Gate(c, bucket, version is null ? "s3:GetObject" : "s3:GetObjectVersion", ObjectArn(name, key), version is null ? null : [("s3:VersionId", version)], row?.Acl);
+        GateRead(c, bucket, name, key, version, row);
         if (row is null)
         {
             if (!CanList(c, bucket)) throw S3Errors.Denied();
