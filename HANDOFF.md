@@ -1,19 +1,17 @@
 # Handoff
 
-## State (2026-11-30)
-- `main`: dockview workspace proof, engine core, IAM and STS, local client, `mlc` command.
-- In progress on branches: `ai/feature/20261130-s3`, `ai/feature/20261130-messaging` (SQS, SNS), `ai/feature/20261130-dynamodb`.
-- In progress outside the repository: the first design boards.
-- Services on `main`: 2 of the 12 first-release areas are started (IAM and STS count as one area).
-- No desktop shell, no installer, no release workflow and no release yet.
+## On main (2026-11-30, afternoon)
+- Engine: IAM, STS, S3, SQS, DynamoDB, KMS, CloudWatch Logs.
+- Desktop: console shell, two-key confirmation, feature seam, close and crash guard, 34 product tools.
+- Checks: 564 engine tests pass, 2 skipped; desktop and feature checks pass; 17 guard process tests pass.
+- Known defects in the merged app: 186 layout findings (unstyled drop-down lists, swatch contrast), the guard file is
+  not copied beside a plain build, duplicate menu entry, plain feature pages, Home not yet to its design.
+- A data folder written before the S3 encryption change is not compatible.
 
-## Verification
-- `dotnet test tests/LocalCloud.Tests`: 32 passed. Signature, deny and no-outbound rules were each broken on purpose and turned red.
-- `tests/WorkspaceProbe`: 18 of 18 at 150% scale on a hidden desktop.
-- Not verified: other display scales, screen-reader order, the first web frame trailing native panes, AWS CLI, JavaScript and Python SDK runs.
+## On branches
+desktop (fixes in progress), pages (service pages), features-b, delivery (installer built, held), messaging (SNS empty),
+security (Secrets Manager and Parameter Store not written), observe (metrics and EventBridge not written), lambda and
+cloudformation (do not compile), ec2 (model), machines (drivers, no real machine proof).
 
 ## Next
-1. Review and merge each service branch after its own tests and a publication scan.
-2. Check and publish the design boards into `design/`, then build the desktop shell to match.
-3. Add `build.bat`, `build-installer.bat` and the release workflow once the desktop project builds.
-4. KMS, Secrets Manager, SSM, CloudWatch, EventBridge, then Lambda and CloudFormation.
+Fix the merged-app defects, merge the remaining pages and features, then the installer and first release.

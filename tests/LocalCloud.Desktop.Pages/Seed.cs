@@ -1,0 +1,114 @@
+using System.Text.Json.Nodes;
+using LocalCloud.Desktop.Pages.DynamoDb;
+using LocalCloud.Desktop.Pages.Iam;
+using LocalCloud.Desktop.Pages.Kms;
+using LocalCloud.Desktop.Pages.Logs;
+using LocalCloud.Desktop.Pages.S3;
+using LocalCloud.Desktop.Pages.Sqs;
+
+namespace LocalCloud.Desktop.PageChecks;
+
+/// <summary>Data for the UI smoke run, written through the same Ops classes the pages use.</summary>
+internal static class Seed
+{
+    public static async Task RunAsync(EngineRun run)
+    {
+        await SqsAsync(run);
+        await DynamoAsync(run);
+        await KmsAsync(run);
+        await IamAsync(run);
+        await LogsAsync(run);
+        await S3Async(run);
+    }
+
+    private static async Task SqsAsync(EngineRun run)
+    {
+        var ops = new SqsOps(run.Root);
+        var dlq = await ops.CreateAsync("invoice-dlq", new Dictionary<string, string>());
+        var dlqArn = (await ops.DescribeAsync(dlq)).Arn;
+        var orders = await ops.CreateAsync("orders", new Dictionary<string, string> { ["VisibilityTimeout"] = "45", ["RedrivePolicy"] = SqsOps.RedrivePolicy(dlqArn, 5) }, [("team", "billing"), ("env", "dev")]);
+        await ops.CreateAsync("render-jobs.fifo", new Dictionary<string, string> { ["ContentBasedDeduplication"] = "true" });
+        for (var i = 1; i <= 6; i++) await ops.SendAsync(orders, "{\"order\":" + i + ",\"total\":" + (i * 12.5).ToString(System.Globalization.CultureInfo.InvariantCulture) + "}");
+    }
+
+    private static async Task DynamoAsync(EngineRun run)
+    {
+        var ops = new DynamoDbOps(run.Root);
+        await ops.CreateAsync(new TableSpec("orders", "customer", "S", "placed", "S", "PAY_PER_REQUEST", 0, 0, false, "NEW_AND_OLD_IMAGES", [new IndexSpec("by-state", true, "state", "S", "placed", "S", "ALL")]), [("team", "shop")]);
+        await ops.CreateAsync(new TableSpec("sessions", "token", "S", null, "S", "PROVISIONED", 5, 5, true, null, []));
+        string[] states = ["paid", "shipped", "refunded"];
+        for (var c = 1; c <= 3; c++)
+            for (var d = 1; d <= 12; d++)
+                await ops.PutAsync("orders", new JsonObject
+                {
+                    ["customer"] = new JsonObject { ["S"] = "cust-000" + c }, ["placed"] = new JsonObject { ["S"] = $"2026-11-{d:00}T09:11" }, ["state"] = new JsonObject { ["S"] = states[d % 3] },
+                    ["total"] = new JsonObject { ["N"] = (d * 12.5).ToString(System.Globalization.CultureInfo.InvariantCulture) },
+                    ["lines"] = new JsonObject { ["L"] = new JsonArray(new JsonObject { ["M"] = new JsonObject { ["sku"] = new JsonObject { ["S"] = "TEA-014" }, ["qty"] = new JsonObject { ["N"] = "2" } } }) },
+                });
+    }
+
+    private static async Task KmsAsync(EngineRun run)
+    {
+        var ops = new KmsOps(run.Root);
+        var key = await ops.CreateAsync("Encrypts order payloads", "SYMMETRIC_DEFAULT", "ENCRYPT_DECRYPT", null, [("team", "shop")], "orders");
+        await ops.CreateAsync("Signs invoices", "ECC_NIST_P256", "SIGN_VERIFY", null, null, "invoice-signing");
+        await ops.CreateAsync("Old key kept for reading", "SYMMETRIC_DEFAULT", "ENCRYPT_DECRYPT", null);
+        await ops.CreateGrantAsync(key.Id, $"arn:aws:iam::{run.Connection.Account}:root", ["Encrypt", "Decrypt"], "console-grant");
+        var sqs = new SqsOps(run.Root);
+        var orders = (await sqs.ListAsync()).First(q => q.Name == "orders");
+        await sqs.SetAttributesAsync(orders.Url, new Dictionary<string, string> { ["KmsMasterKeyId"] = "alias/orders" });
+    }
+
+    private static async Task IamAsync(EngineRun run)
+    {
+        var ops = new IamOps(run.Root);
+        await ops.CreatePolicyAsync("s3-reader", IamOps.DefaultPolicy, "Reads objects");
+        await ops.CreatePolicyAsync("queue-sender", "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"sqs:SendMessage\",\"Resource\":\"*\"}]}");
+        var reader = (await ops.PoliciesAsync("Local")).First(p => p.Name == "s3-reader").Arn;
+        await ops.CreateUserAsync("alice"); await ops.CreateUserAsync("bob", "/team/");
+        await ops.CreateGroupAsync("admins"); await ops.AddToGroupAsync("alice", "admins");
+        await ops.AttachAsync(IamKind.User, "alice", reader);
+        await ops.PutInlineAsync(IamKind.User, "alice", "own-queue", "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"sqs:*\",\"Resource\":\"*\"}]}");
+        await ops.CreateAccessKeyAsync("alice");
+        await ops.SetTagsAsync(IamKind.User, "alice", [("team", "shop")]);
+        await ops.CreateRoleAsync("deployer", IamOps.ServiceTrust("ec2.amazonaws.com"), "Deploys the shop");
+        await ops.CreateInstanceProfileAsync("deploy-profile"); await ops.AddRoleToProfileAsync("deploy-profile", "deployer");
+    }
+
+    private static async Task LogsAsync(EngineRun run)
+    {
+        var ops = new LogsOps(run.Root);
+        await ops.CreateGroupAsync("/app/orders", [("team", "shop")]);
+        await ops.CreateGroupAsync("/app/web"); await ops.SetRetentionAsync("/app/web", 30);
+        await ops.WriteAsync("/app/orders", "web-1", "INFO order 1001 accepted", "ERROR payment failed code=402 order=1002", "INFO order 1003 accepted", "WARN slow upstream 1.4s");
+        await ops.WriteAsync("/app/orders", "web-2", "{\"level\":\"error\",\"latency\":340}", "{\"level\":\"info\",\"latency\":12}");
+        await ops.PutMetricFilterAsync("/app/orders", new MetricFilterInfo("errors", "ERROR", "ErrorCount", "Shop", "1"));
+        await ops.PutSubscriptionAsync("/app/orders", new SubscriptionInfo("to-sink", "ERROR", $"arn:aws:lambda:{run.Connection.Region}:{run.Connection.Account}:function:sink", ""));
+    }
+
+    private static async Task S3Async(EngineRun run)
+    {
+        var ops = new S3Ops(run.Root);
+        try { await ops.BucketsAsync(); } catch (LocalCloud.Client.EngineException) { return; }
+        var text = (string s) => System.Text.Encoding.UTF8.GetBytes(s);
+        await ops.CreateBucketAsync("orders-data", run.Connection.Region);
+        await ops.PutAsync("orders-data", "readme.txt", text("Orders export, November 2026."), "text/plain");
+        await ops.PutAsync("orders-data", "reports/2026/jan.csv", text("order,total" + (char)10 + "1001,12.5"), "text/csv");
+        await ops.PutAsync("orders-data", "reports/2026/feb.csv", text("order,total" + (char)10 + "1002,25"), "text/csv");
+        await ops.PutAsync("orders-data", "reports/summary.json", text("{" + (char)34 + "orders" + (char)34 + ":2}"), "application/json");
+        await ops.PutAsync("orders-data", "images/logo.png", Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="), "image/png");
+        await ops.CreateFolderAsync("orders-data", "archive");
+        await ops.SetTagsAsync("orders-data", null, [("team", "shop")]);
+        await ops.CreateBucketAsync("site-assets", run.Connection.Region);
+        await ops.SetVersioningAsync("site-assets", true);
+        await ops.PutAsync("site-assets", "index.html", text("<h1>one</h1>"), "text/html");
+        await ops.PutAsync("site-assets", "index.html", text("<h1>two</h1>"), "text/html");
+        await ops.SetLifecycleAsync("site-assets", [new LifecycleRule("expire-logs", "logs/", true, 30, 7, 3)]);
+        await ops.SetCorsAsync("site-assets", [new CorsRule(["https://example.test"], ["GET"], ["*"], [], 600)]);
+        await ops.SetPolicyAsync("site-assets", S3Ops.ReadOnlyPolicy("site-assets", run.Connection.Account));
+        var sqs = new SqsOps(run.Root);
+        var target = (await sqs.ListAsync()).First(q => q.Name == "orders");
+        await sqs.SetAttributesAsync(target.Url, new Dictionary<string, string> { ["Policy"] = "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"sqs:SendMessage\",\"Resource\":\"" + target.Arn + "\"}]}" });
+        await ops.SetNotificationsAsync("orders-data", [new NotificationRule("new-csv", "Queue", target.Arn, ["s3:ObjectCreated:*"], "reports/", ".csv")]);
+    }
+}

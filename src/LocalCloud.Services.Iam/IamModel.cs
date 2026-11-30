@@ -100,3 +100,9 @@ public static class BuiltInPolicies
     private static string Full(string service) => $$"""{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"{{service}}:*","Resource":"*"}]}""";
     public static string? Find(string arn) => arn.StartsWith("arn:aws:iam::aws:policy/", StringComparison.Ordinal) && All.TryGetValue(arn["arn:aws:iam::aws:policy/".Length..], out var d) ? d : null;
 }
+
+public sealed class InstanceProfileEntity : Entity
+{
+    /// <summary>Names of the roles in the profile. A profile holds at most one.</summary>
+    public List<string> Roles { get; set; } = [];
+}
