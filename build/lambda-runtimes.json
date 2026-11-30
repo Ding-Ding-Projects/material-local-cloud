@@ -1,5 +1,5 @@
 {
-  "note": "Pinned runtime archives for the local Lambda service. Node hashes come from the official SHASUMS256.txt of nodejs.org. python.org publishes MD5 and Sigstore files for the embeddable archives, so the SHA-256 values below were computed from the official download over HTTPS and are pinned here. Update url and sha256 together.",
+  "note": "Pinned runtime archives for the local Lambda service. Node hashes come from the official SHASUMS256.txt of nodejs.org. The Python SHA-256 values were computed from two separate official downloads over HTTPS and match the checksums in the SPDX documents python.org publishes beside each archive (checked 2026-11-30); the 3.12.10 release page also lists an MD5 that matches. Update url and sha256 together.",
   "runtimes": [
     { "id": "node22", "runtime": "nodejs22.x", "kind": "zip", "stripTopFolder": true, "executable": "node.exe",
       "url": "https://nodejs.org/dist/v22.23.5/node-v22.23.5-win-x64.zip",
