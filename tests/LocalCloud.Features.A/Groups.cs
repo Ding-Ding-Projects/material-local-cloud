@@ -10,5 +10,6 @@ internal static class Groups
         ("quicktype", QuicktypeChecks.Run),
         ("colour", ColourChecks.Run),
         ("motion", MotionChecks.Run),
+        ("changelog", ChangelogChecks.Run),
     ];
 }
