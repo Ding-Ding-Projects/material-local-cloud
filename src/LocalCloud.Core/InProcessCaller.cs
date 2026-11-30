@@ -18,6 +18,8 @@ public sealed class InProcessCaller(EngineServices engine, IReadOnlyCollection<I
 
     public bool Has(string service) => services.Any(s => s.Name == service);
 
+    private static void Begin(CancellationToken cancel) => cancel.ThrowIfCancellationRequested();
+
     private IAwsService Find(string name) =>
         services.FirstOrDefault(s => s.Name == name) ?? throw new AwsException("NotImplemented", $"The service {name} is not built in Material Local Cloud.", 501);
 
@@ -40,6 +42,7 @@ public sealed class InProcessCaller(EngineServices engine, IReadOnlyCollection<I
     /// <summary>A JSON protocol call: the operation is the X-Amz-Target member after the prefix.</summary>
     public async Task<JsonObject> CallJsonAsync(Principal principal, string region, string service, string operation, JsonObject? body = null, CancellationToken cancel = default)
     {
+        Begin(cancel);
         var target = Find(service);
         if (!target.Protocols.Contains(WireProtocol.Json)) throw new AwsException("NotImplemented", $"The service {service} does not answer the JSON protocol.", 501);
         var http = new DefaultHttpContext();
@@ -55,6 +58,7 @@ public sealed class InProcessCaller(EngineServices engine, IReadOnlyCollection<I
     /// <summary>A Query protocol call. Returns the response root element, or an empty element when the service wrote nothing.</summary>
     public async Task<XElement> CallQueryAsync(Principal principal, string region, string service, string action, IEnumerable<KeyValuePair<string, string>>? parameters = null, CancellationToken cancel = default)
     {
+        Begin(cancel);
         var target = Find(service);
         if (!target.Protocols.Contains(WireProtocol.Query)) throw new AwsException("NotImplemented", $"The service {service} does not answer the Query protocol.", 501);
         var http = new DefaultHttpContext();
@@ -71,6 +75,7 @@ public sealed class InProcessCaller(EngineServices engine, IReadOnlyCollection<I
     public async Task<RestResponse> CallRestAsync(Principal principal, string region, string service, string method, string path,
         IEnumerable<KeyValuePair<string, string>>? query = null, IEnumerable<KeyValuePair<string, string>>? headers = null, byte[]? body = null, CancellationToken cancel = default)
     {
+        Begin(cancel);
         var target = Find(service);
         var protocol = target.Protocols.Contains(WireProtocol.RestJson) ? WireProtocol.RestJson : target.Protocols.Contains(WireProtocol.RestXml) ? WireProtocol.RestXml
             : throw new AwsException("NotImplemented", $"The service {service} does not answer a REST protocol.", 501);
