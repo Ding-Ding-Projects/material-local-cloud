@@ -20,7 +20,7 @@ A tick means implemented and verified.
 - [ ] Theme, languages, settings, command palette, onboarding, notifications (first shell on main; console layout and shared controls open)
 
 ## 4. Services A
-- [ ] S3
+- [x] S3 (first operation set, see docs/parity/s3.md)
 - [x] SQS (first operation set, see docs/parity/sqs.md)
 - [ ] SNS
 - [ ] DynamoDB (on main; expiry, fuzz and deliberate-failure proof open)
