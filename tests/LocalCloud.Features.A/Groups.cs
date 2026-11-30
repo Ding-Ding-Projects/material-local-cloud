@@ -18,5 +18,6 @@ internal static class Groups
         ("updates", UpdatesChecks.Run),
         ("appearance", AppearanceChecks.Run),
         ("disks", VirtualDiskChecks.Run),
+        ("drawing", DrawingChecks.Run),
     ];
 }

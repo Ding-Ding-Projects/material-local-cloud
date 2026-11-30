@@ -88,5 +88,11 @@
     "state": "partial",
     "gap": "Header inspection and real VHD/VHDX creation verified by test; ISO/VHD parsing; super-confirmed delete built. Attach/detach through the elevation prompt not exercised (consent is the person's). No resize/convert/differencing; not probed on hidden desktop.",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- disks"
+  },
+  {
+    "id": "drawing",
+    "state": "partial",
+    "gap": "Seven pens with width behaviour, partial eraser, Shift lock, shortcuts, shape-changing toolbar, SVG and PNG 1-3x export, persistence built and tested. Undo history not saved across restart; no pressure; not joined to history/export catalogue/element locks; not probed on hidden desktop.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- drawing"
   }
 ]
