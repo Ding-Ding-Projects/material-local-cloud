@@ -9,7 +9,7 @@ using LocalCloud.Desktop.Theme.Controls;
 namespace LocalCloud.Desktop.Pages.Simulator;
 
 /// <summary>Asks the engine how it would decide actions for an identity, and draws the allow and deny trace for each one.</summary>
-[Page("simulator", 34, "sim.title", Icon = 0xe8e8)]
+[Page("simulator", 34, "sim.title", Icon = 0xe8e9)]
 public sealed class SimulatorPage : ConsolePage
 {
     private List<(string Label, string Arn)> _principals = [];

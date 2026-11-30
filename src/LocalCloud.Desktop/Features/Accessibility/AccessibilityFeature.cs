@@ -47,16 +47,6 @@ public static class AccessibilityFeature
         s.Changed += _ => Application.Current?.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, Apply);
         EventManager.RegisterClassHandler(typeof(UIElement), Keyboard.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((_, e) => { if (AccessibilitySettings.FocusRing(s) && e.NewFocus is FrameworkElement f) (_ring ??= new FocusRing()).Show(f, AccessibilitySettings.FocusWidth(s)); }));
         EventManager.RegisterClassHandler(typeof(UIElement), Keyboard.LostKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((_, _) => _ring?.Hide()));
-        if (FeatureRuntime.Layer is { } layer)
-        {
-            var button = new Button { Content = Ui.Icon(0x267F, 22, "OnAccent"), Width = 44, Height = 44, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), Style = (Style)Application.Current.FindResource("Filled"), Padding = new Thickness(0), Tag = "acc-button" };
-            System.Windows.Automation.AutomationProperties.SetName(button, Loc.T("acc.menu"));
-            button.ToolTip = Loc.T("acc.menu"); button.Click += (_, _) => ShowMenu(context);
-            layer.Children.Add(button);
-            void Sync() { button.Visibility = s.GetBool("acc.button", true) ? Visibility.Visible : Visibility.Collapsed; System.Windows.Automation.AutomationProperties.SetName(button, Loc.T("acc.menu")); button.ToolTip = Loc.T("acc.menu"); }
-            s.Changed += _ => Application.Current?.Dispatcher.BeginInvoke(Sync); Loc.Changed += () => Application.Current?.Dispatcher.BeginInvoke(Sync);
-            Sync();
-        }
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
         _timer.Tick += (_, _) => { if (AccessibilitySettings.LineHeight(s) > 1.0 || AccessibilitySettings.Dyslexia(s) || Touched.Any()) WalkText(s); };
         _timer.Start();

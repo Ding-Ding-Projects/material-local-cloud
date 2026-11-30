@@ -15,7 +15,7 @@ public sealed class PageAttribute(string id, int order, string titleKey) : Attri
     public int Order { get; } = order;
     public string TitleKey { get; } = titleKey;
     /// <summary>A Material Symbols code point for the rail.</summary>
-    public int Icon { get; init; } = 0xe871;
+    public int Icon { get; init; } = 0xf8ee;
     /// <summary>The rail group: "main", "build" or "system".</summary>
     public string Group { get; init; } = "main";
     /// <summary>False keeps the page out of the first-run set of open tabs; it stays in the New tab catalogue.</summary>

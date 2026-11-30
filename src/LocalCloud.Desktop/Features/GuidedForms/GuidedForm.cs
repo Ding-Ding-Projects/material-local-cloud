@@ -79,7 +79,7 @@ public static class GuidedFormView
             if (result is null) { message.Text = Loc.T("form.done"); ctx.Notify(Loc.T("form.done"), "good"); }
         }
         var submit = Ui.Action(Loc.T("form.submit"), Go, "Filled", 0xe877);
-        var wizard = Ui.Action(Loc.T("form.wizard"), () => Wizard(ctx, spec, anchorForWizard ?? FeatureRuntime.Window!, values), "Tonal", 0xe887);
+        var wizard = Ui.Action(Loc.T("form.wizard"), () => Wizard(ctx, spec, anchorForWizard ?? FeatureRuntime.Window!, values), "Tonal", 0xe8fd);
         rows.Add(Ui.Row(submit, new Border { Width = 8 }, wizard)); rows.Add(message);
         return Ui.Column(8, [.. rows]);
     }

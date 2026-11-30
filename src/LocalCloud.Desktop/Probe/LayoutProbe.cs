@@ -63,6 +63,8 @@ internal static class LayoutProbe
                 window.OpenPage(id); Settle();
                 var where = $"{id}/{lang}/{theme}/{w}x{h}";
                 Analyse(window, where, findings);
+                Detectors.FloatingCover(window, where, findings);
+                Detectors.RailLength(window, where, findings);
                 if (shot++ % 1 == 0) Save(window, Path.Combine(shots, $"{id}-{lang}-{theme}-{w}x{h}.png"));
             }
         }
@@ -120,6 +122,8 @@ internal static class LayoutProbe
             try { HomeProbe.Run(window, settings, shots, findings, checks); }
             catch (Exception e) { findings.Add(new("home-probe-crashed", "home", e.ToString())); }
         }
+
+        if (Stage("guard")) GuardProbe.Run(window, settings, shots, langs, themes, findings, checks);
 
         // The two-key dialog in each state, in the light and dark themes.
         foreach (var theme in Stage("super") ? themes : [])
@@ -220,6 +224,7 @@ internal static class LayoutProbe
             if (IsShown(e) && e.Opacity is > 0 and < 0.99 && e.IsEnabled && e is not System.Windows.Shapes.Shape && e.RenderTransform is TranslateTransform)
                 findings.Add(new("faded-after-entry", where, $"{e.GetType().Name} opacity {e.Opacity:0.00}"));
         Detectors.Overlaps(window, where, findings);
+        Detectors.MissingGlyphs(window, where, findings);
         Detectors.ChromeCut(window, where, findings);
         Detectors.Contrast(window, where, findings);
         Detectors.CutControls(window, where, findings);

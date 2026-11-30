@@ -25,7 +25,7 @@ public sealed class ConverterPage : PageBase
         var bar = new ProgressBar { Height = 6, Minimum = 0, Maximum = 1 }; System.Windows.Automation.AutomationProperties.SetName(bar, Loc.T("cv.progress"));
         var results = FeatureUi.Area(Loc.T("cv.results"), "", 120, true); var status = FeatureUi.Status();
         ConverterAdapter Current() => ConverterRegistry.Adapters[adapter.SelectedIndex];
-        void Describe() => description.Text = Current().Description;
+        void Describe() { var key = "cv.d." + Current().Id; description.Text = Loc.Has(key) ? Loc.T(key) : Current().Description; }
         adapter.SelectionChanged += (_, _) => Describe(); Describe();
         var add = Ui.Action(Loc.T("cv.add"), () =>
         {

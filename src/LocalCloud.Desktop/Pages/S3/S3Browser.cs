@@ -66,9 +66,9 @@ public sealed partial class S3Page
         _ = LoadObjects(false, quiet: _items.Count > 0);
 
         var more = _more = Ui.Action(Loc.T("s3.objects.more"), () => _ = LoadObjects(true), "Outlined", 0xe5db); more.Visibility = _next is null ? Visibility.Collapsed : Visibility.Visible; more.HorizontalAlignment = HorizontalAlignment.Left;
-        var upload = Ui.Action(Loc.T("s3.upload"), UploadFiles, "Filled", 0xe2c6);
-        var uploadFolder = Ui.Action(Loc.T("s3.uploadFolder"), UploadFolder, "Outlined", 0xe2cc);
-        var create = Ui.Action(Loc.T("s3.createFolder"), CreateFolder, "Outlined", 0xe2cc);
+        var upload = Ui.Action(Loc.T("s3.upload"), UploadFiles, "Filled", 0xe2c8);
+        var uploadFolder = Ui.Action(Loc.T("s3.uploadFolder"), UploadFolder, "Outlined", 0xe2c3);
+        var create = Ui.Action(Loc.T("s3.createFolder"), CreateFolder, "Outlined", 0xe2c3);
 
         var crumbs = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
         crumbs.Children.Add(Ui.Link(bucket, () => { _prefix = ""; _items = []; _next = null; Go("b.objects"); }));
@@ -208,7 +208,7 @@ public sealed partial class S3Page
             }
         }
         Render();
-        var clear = Ui.Action(Loc.T("s3.uploads.clear"), () => { _uploads.RemoveAll(j => j.Status is "done" or "failed"); Render(); }, "Quiet", 0xe872);
+        var clear = Ui.Action(Loc.T("s3.uploads.clear"), () => { _uploads.RemoveAll(j => j.Status is "done" or "failed"); Render(); }, "Quiet", 0xe92e);
         var card = Container.Create(Loc.T("s3.uploads"), host, Loc.T("s3.uploads.help"), clear);
         card.Unloaded += (_, _) => { foreach (var (j, h) in handlers) j.Changed -= h; handlers.Clear(); };
         return card;

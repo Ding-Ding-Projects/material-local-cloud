@@ -121,7 +121,7 @@ public sealed partial class IamPage : ConsolePage
         host.Children.Add(K.Props(rows, 3));
         if (kind == IamKind.Role)
         {
-            var edit = Ui.Action(Loc.T("iam.role.edit"), () => EditRole(e), "Outlined", 0xe3c9);
+            var edit = Ui.Action(Loc.T("iam.role.edit"), () => EditRole(e), "Outlined", 0xe9a2);
             if (e.Extra.Length > 0) host.Children.Add(K.Props([(Loc.T("kit.description"), e.Extra, true)], 1));
             host.Children.Add(K.Buttons(edit));
         }
@@ -204,8 +204,8 @@ public sealed partial class IamPage : ConsolePage
             foreach (var n in inline)
             {
                 var policyName = n;
-                var edit = Ui.IconButton(0xe3c9, Loc.T("kit.edit"), () => EditInline(kind, e, policyName, Load));
-                var del = Ui.IconButton(0xe872, Loc.T("iam.perm.deleteInline", policyName), async () =>
+                var edit = Ui.IconButton(0xe9a2, Loc.T("kit.edit"), () => EditInline(kind, e, policyName, Load));
+                var del = Ui.IconButton(0xe92e, Loc.T("iam.perm.deleteInline", policyName), async () =>
                 {
                     var ok = await Destroy(Loc.T("iam.confirm.inline", policyName), Loc.T("iam.confirm.inlineWarn"), [(Loc.T("iam.col.name"), e.Name), (Loc.T("iam.perm.policyName"), policyName)], () => Ops.DeleteInlineAsync(kind, e.Name, policyName));
                     if (ok) { Say("good", Loc.T("iam.perm.inlineDeleted", policyName)); Load(); }
@@ -313,7 +313,7 @@ public sealed partial class IamPage : ConsolePage
                     {
                         var key = k;
                         var toggle = Ui.Action(key.Status == "Active" ? Loc.T("iam.keys.deactivate") : Loc.T("iam.keys.activate"), async () => { if (await Do(() => Ops.SetAccessKeyStatusAsync(u.Name, key.Id, key.Status != "Active"), Loc.T("iam.saved", u.Name))) Load(); }, "Outlined");
-                        var del = Ui.IconButton(0xe872, Loc.T("iam.keys.delete", key.Id), async () =>
+                        var del = Ui.IconButton(0xe92e, Loc.T("iam.keys.delete", key.Id), async () =>
                         {
                             var ok = await Destroy(Loc.T("iam.confirm.key", key.Id), Loc.T("iam.confirm.keyWarn"), [(Loc.T("iam.col.name"), u.Name), (Loc.T("iam.keys.id"), key.Id)], () => Ops.DeleteAccessKeyAsync(u.Name, key.Id));
                             if (ok) { Say("good", Loc.T("iam.keys.deleted", key.Id)); Load(); }

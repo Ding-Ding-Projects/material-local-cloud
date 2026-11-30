@@ -25,6 +25,7 @@ internal static class GuardStrings
         ["guard.test.handled"] = new("Raise a handled error", "引發一個已處理錯誤"),
         ["guard.test.crash"] = new("Crash the app on purpose", "故意令 App 閃退"),
         ["guard.test.hang"] = new("Freeze the window for 25 seconds", "令視窗凍結 25 秒"),
+        ["guard.notStarted"] = new("The guard is not started in a check or probe run. Open the app normally to watch for crashes.", "檢查或探測模式唔會啟動守護。正常開啟應用程式先會監察閃退。"),
         ["guard.unavailable"] = new("The guard file is missing from this installation, so crashes are not watched.", "此安裝缺少守護檔案,所以唔會監察閃退。"),
 
         ["guard.close.title"] = new("Work is still running", "仍有工作進行中"),

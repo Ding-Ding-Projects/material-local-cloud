@@ -8,7 +8,7 @@ using Microsoft.Win32;
 
 namespace LocalCloud.Desktop.Pages.Schedules;
 
-[Page("schedules", 360, "sched.page", Icon = 0xe8b5, Group = "tools")]
+[Page("schedules", 360, "sched.page", Icon = 0xefd6, Group = "tools")]
 public sealed class SchedulesPage : PageBase
 {
     private string _setting = ScheduleSettings.Theme, _value = "Dark", _source = ScheduleSources.Local;

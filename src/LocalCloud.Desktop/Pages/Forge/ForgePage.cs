@@ -44,7 +44,7 @@ public sealed class ForgePage : PageBase
             var card = Ui.Card(Ui.Column(10, Ui.Heading(Loc.T("forge.signOut")), Ui.Text(Loc.T("forge.signOutAsk", l)),
                 Ui.Row(Ui.Action(Loc.T("forge.signOut"), () => { Context.HideDialog(); if (ForgeAccounts.SignOut(l)) { Context.Notify(Loc.T("forge.signedOut", l), "info"); Context.Rebuild?.Invoke(); } else Say(Loc.T("forge.actionFailed"), "Bad"); }, "Filled"), new Border { Width = 8 }, Ui.Action(Loc.T("forge.cancel"), Context.HideDialog, "Quiet"))), "S2", 20);
             card.Width = 440; Context.ShowDialog(card);
-        }, "Quiet", 0xe092);
+        }, "Quiet", 0xe864);
         var refresh = Ui.Action(Loc.T("forge.refresh"), () => Context.Rebuild?.Invoke(), "Quiet", 0xf053);
         var signIn = Ui.Action(Loc.T("forge.signIn"), () => SignInDialog(), "Filled", 0xe899);
 

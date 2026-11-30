@@ -126,7 +126,7 @@ public sealed partial class KmsPage : ConsolePage
         {
             var text = K.Line(k.Description, Loc.T("kit.description"));
             Form(Loc.T("kms.editDescription"), K.Field(Loc.T("kit.description"), text), Loc.T("kit.save"), async () => { await Ops.UpdateDescriptionAsync(k.Id, text.Text); Say("good", Loc.T("kms.saved", r.Title)); return null; }, () => _ = _keys!.ReloadAndReopenAsync());
-        }, "Outlined", 0xe3c9);
+        }, "Outlined", 0xe9a2);
         var tools = Ui.Action(Loc.T("kms.act.tools"), () => { _toolKey = k.Id; Go("tools"); }, "Filled", 0xe8b8);
         var note = k.Pending ? K.Notice("warn", Loc.T("kms.pendingNote", K.Time(k.DeletionDate))) : new Border();
         return new StackPanel { Margin = new Thickness(0, 12, 0, 0), Children = { note, K.Copyable(Loc.T("kms.col.id"), k.Id, Context), K.Copyable(Loc.T("kit.arn"), k.Arn, Context), K.Props(rows, 3), K.Buttons(tools, edit) } };
@@ -162,7 +162,7 @@ public sealed partial class KmsPage : ConsolePage
                 var line = new Grid { Margin = new Thickness(0, 0, 0, 6) };
                 line.ColumnDefinitions.Add(new ColumnDefinition()); line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 var t = Ui.Text(alias, Tokens.Type.Body, "Tx", mono: true, wrap: false); t.Tag = "literal";
-                var del = Ui.IconButton(0xe872, Loc.T("kms.alias.delete", alias), async () =>
+                var del = Ui.IconButton(0xe92e, Loc.T("kms.alias.delete", alias), async () =>
                 {
                     var ok = await Destroy(Loc.T("kms.confirm.alias", alias), Loc.T("kms.confirm.aliasWarn"), [(Loc.T("kms.alias.name"), alias), (Loc.T("kms.col.id"), r.Key.Id)], () => Ops.DeleteAliasAsync(alias));
                     if (ok) { Say("good", Loc.T("kms.alias.deleted", alias)); await _keys!.ReloadAndReopenAsync(); }
@@ -219,7 +219,7 @@ public sealed partial class KmsPage : ConsolePage
                 line.ColumnDefinitions.Add(new ColumnDefinition()); line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 var text = Ui.Column(2, Ui.Text(g.Name.Length > 0 ? g.Name : g.Id, Tokens.Type.Body, "Tx", FontWeights.Medium, mono: true, wrap: false), Ui.Text(g.Grantee, Tokens.Type.Label, "Dim", mono: true, wrap: false), Ui.Text(string.Join(", ", g.Operations), Tokens.Type.Label, "Mut"));
                 foreach (var t in text.Children.OfType<TextBlock>().Take(2)) t.Tag = "literal";
-                var revoke = Ui.IconButton(0xe872, Loc.T("kms.grant.revoke"), async () =>
+                var revoke = Ui.IconButton(0xe92e, Loc.T("kms.grant.revoke"), async () =>
                 {
                     var ok = await Destroy(Loc.T("kms.confirm.grant"), Loc.T("kms.confirm.grantWarn"), [(Loc.T("kms.col.id"), r.Key.Id), (Loc.T("kms.grant.id"), grant.Id), (Loc.T("kms.grant.grantee"), grant.Grantee)], () => Ops.RevokeGrantAsync(r.Key.Id, grant.Id));
                     if (ok) { Say("good", Loc.T("kms.grant.revoked")); Load(); }

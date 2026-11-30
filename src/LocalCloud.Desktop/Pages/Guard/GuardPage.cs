@@ -17,7 +17,9 @@ public sealed class GuardPage : PageBase
         var body = Ui.Column(16);
         if (GuardRuntime.Current is not { } g)
         {
-            body.Children.Add(Ui.Card(Ui.Muted(Loc.T("guard.unavailable"))));
+            // No runtime means this is a check or probe run, which never starts the guard; that is not a missing file.
+            var checks = Array.IndexOf(Environment.GetCommandLineArgs(), "--probe") >= 0 || LocalCloud.Desktop.Shell.LaunchOptions.EngineData is not null;
+            body.Children.Add(Ui.Card(Ui.Muted(Loc.T(checks || LocalCloud.Client.Guard.GuardLauncher.FindExecutable() is not null ? "guard.notStarted" : "guard.unavailable"))));
             return Ui.PageFrame(Loc.T("guard.title"), Loc.T("guard.help"), body);
         }
         var s = g.Settings;

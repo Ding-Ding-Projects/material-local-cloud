@@ -9,7 +9,7 @@ internal static class LocksStrings
         ["lock.page"] = new("Toy locks", "玩具鎖", "Toy locks (a speed bump with a keyhole)"),
         ["lock.help"] = new("Lock any tab or control with a PIN, a password or an authenticator code. A locked control is really disabled and asks for its own unlock. Every lock is just for fun, never security.", "用 PIN、密碼或驗證碼鎖住任何分頁或控制項。上鎖的控制項真的會停用,並要求各自的解鎖。所有鎖都只是為了好玩,不是保安。"),
         ["lock.disclosure"] = new("This lock is just for fun. It is not security, not encryption and not protection from anyone else who has this computer.", "這個鎖只是好玩,不是保安、不是加密,也不能防止其他能使用這台電腦的人。"),
-        ["lock.recovery"] = new("To reset every lock, delete this folder: {0}", "要重設所有鎖,請刪除這個資料夾:{0}"),
+        ["lock.recovery"] = new("To reset every lock, delete this folder:", "要重設所有鎖,請刪除這個資料夾:"),
         ["lock.policy.None"] = new("Confirm only", "只需確認"), ["lock.policy.Pin"] = new("PIN", "PIN"), ["lock.policy.Authenticator"] = new("Authenticator code", "驗證碼"),
         ["lock.policy.Password"] = new("Password", "密碼"), ["lock.policy.PinPassword"] = new("PIN plus password", "PIN 加密碼"), ["lock.policy.PasswordTotp"] = new("Password plus code", "密碼加驗證碼"),
         ["lock.policy.PinTotp"] = new("PIN plus code", "PIN 加驗證碼"), ["lock.policy.PasswordPinTotp"] = new("Password, PIN and code", "密碼、PIN 加驗證碼"),

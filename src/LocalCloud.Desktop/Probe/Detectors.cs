@@ -87,6 +87,56 @@ internal static class Detectors
             }
     }
 
+    /// <summary>An icon whose code point the shipped symbol font does not carry draws as an empty box.</summary>
+    public static void MissingGlyphs(Window window, string where, List<Finding> findings)
+    {
+        foreach (var tb in Descendants<TextBlock>(window))
+        {
+            if (!IsShown(tb) || tb.Text.Length != 1 || tb.Text[0] < 0xE000 || !tb.FontFamily.Source.Contains("Symbols", StringComparison.OrdinalIgnoreCase)) continue;
+            var face = new Typeface(tb.FontFamily, tb.FontStyle, tb.FontWeight, tb.FontStretch);
+            if (face.TryGetGlyphTypeface(out var glyphs) && !glyphs.CharacterToGlyphMap.ContainsKey(tb.Text[0]))
+                findings.Add(new("missing-glyph", where, $"U+{(int)tb.Text[0]:X4} is not in the symbol font"));
+        }
+    }
+
+    /// <summary>The left navigation lists more entries than a person can scan; tools belong behind the Services menu and the Tools page.</summary>
+    public static void RailLength(Window window, string where, List<Finding> findings, int limit = 24)
+    {
+        var entries = Descendants<ToggleButton>(window).Count(t => IsShown(t) && ChromeArea(t) == "chrome.rail");
+        if (entries > limit) findings.Add(new("rail-too-long", where, $"{entries} entries in the left navigation, limit {limit}"));
+    }
+
+    /// <summary>
+    /// A control or text that floats on a layer above the window (not the main layer) and covers the page's own text or controls.
+    /// Call it only when no dialog is open; a dialog is meant to cover the page.
+    /// </summary>
+    public static void FloatingCover(Window window, string where, List<Finding> findings)
+    {
+        if (window.Content is not DependencyObject root) return;
+        var layers = new List<DependencyObject>();
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++) layers.Add(VisualTreeHelper.GetChild(root, i));
+        if (layers.Count < 2) return;
+        var main = layers.OrderByDescending(l => Descendants<FrameworkElement>(l).Count()).First();
+        var floating = new List<(FrameworkElement E, Rect R)>();
+        var pageItems = new List<(FrameworkElement E, Rect R)>();
+        foreach (var e in Descendants<FrameworkElement>(window))
+        {
+            if (!IsShown(e) || e is Window) continue;
+            var isText = e is TextBlock { Text.Length: > 0 } tb && !string.IsNullOrWhiteSpace(tb.Text);
+            if (!(isText || e is Button or ToggleButton or TextBox)) continue;
+            Rect r; try { r = ClipToScrollers(window, e, Bounds(window, e)); } catch (InvalidOperationException) { continue; }
+            if (r.IsEmpty || r.Width < 1 || r.Height < 1) continue;
+            var layer = Layer(window, e);
+            if (layer == main) pageItems.Add((e, r)); else if (e is Button) floating.Add((e, r));
+        }
+        foreach (var (f, rf) in floating)
+            foreach (var (p, rp) in pageItems)
+            {
+                var inter = Rect.Intersect(rf, rp);
+                if (!inter.IsEmpty && inter.Width >= 3 && inter.Height >= 3) findings.Add(new("floating-cover", where, $"{Describe(f)} floats over {Describe(p)}"));
+            }
+    }
+
     /// <summary>The part of the rectangle a person can see: scroll viewers and zero-width hosts cut what lies outside them.</summary>
     private static Rect ClipToScrollers(Window window, FrameworkElement e, Rect r)
     {

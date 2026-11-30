@@ -19,13 +19,25 @@ public sealed class WidgetGrid : Panel
     private IEnumerable<(UIElement E, int Col, int Span, int Row)> Place(double width)
     {
         var cols = Columns(width); var col = 0; var row = 0;
+        var rows = new List<List<(UIElement E, int Span)>> { new() };
         foreach (UIElement e in InternalChildren)
         {
             if (e.Visibility == Visibility.Collapsed) continue;
             var span = cols == 1 ? 1 : Math.Clamp(GetSpan(e), 1, cols);
-            if (col + span > cols) { col = 0; row++; }
-            yield return (e, col, span, row);
+            if (col + span > cols) { col = 0; row++; rows.Add(new()); }
+            rows[row].Add((e, span));
             col += span;
+        }
+        // A row that does not use every column hands the rest to its last widget, so every row is filled edge to edge.
+        for (var r = 0; r < rows.Count; r++)
+        {
+            var used = rows[r].Sum(x => x.Span); var c = 0;
+            for (var i = 0; i < rows[r].Count; i++)
+            {
+                var span = rows[r][i].Span + (i == rows[r].Count - 1 ? cols - used : 0);
+                yield return (rows[r][i].E, c, span, r);
+                c += span;
+            }
         }
     }
 

@@ -7,7 +7,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Progress;
 
-[Page("operations", 410, "ops.page", Icon = 0xe887, Group = "tools")]
+[Page("operations", 410, "ops.page", Icon = 0xe8fd, Group = "tools")]
 public sealed class ProgressPage : PageBase
 {
     private bool _includeGit;
@@ -20,7 +20,7 @@ public sealed class ProgressPage : PageBase
         var s = Context.Settings;
         var list = new StackPanel(); var recovery = new StackPanel(); var interrupted = new StackPanel();
         var start = Ui.Action(Loc.T("ops.start"), () => { }, "Filled", 0xe037);
-        var failBtn = Ui.Action(Loc.T("ops.fail"), () => { }, "Tonal", 0xe002);
+        var failBtn = Ui.Action(Loc.T("ops.fail"), () => { }, "Tonal", 0xf083);
 
         async void StartVerify(int from, bool fail)
         {

@@ -20,7 +20,7 @@ public static class UpdateTakeover
     {
         var timer = outcome.Success ? new DispatcherTimer { Interval = TimeSpan.FromSeconds(SuccessSeconds) } : null;
         void Close() { timer?.Stop(); context.HideDialog(); }
-        var icon = Ui.Icon(outcome.Success ? 0xe86c : 0xe000, 72, outcome.Success ? "Good" : "Bad");
+        var icon = Ui.Icon(outcome.Success ? 0xf0be : 0xe000, 72, outcome.Success ? "Good" : "Bad");
         var title = Ui.Text(Loc.T(outcome.Success ? "up.success" : "up.failure"), 28, outcome.Success ? "Good" : "Bad", FontWeights.SemiBold);
         title.HorizontalAlignment = HorizontalAlignment.Center; title.TextAlignment = TextAlignment.Center;
         var facts = Ui.Column(4,

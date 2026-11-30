@@ -91,7 +91,7 @@ public sealed class MinecraftPage : PageBase
             void Send() { if (proc.Send(input.Text)) input.Clear(); }
             input.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) Send(); };
             detail.Children.Add(SettingKit.Section(Loc.T("mc.run"), eula, Ui.Muted(Loc.T("mc.eula.help")), Ui.Link(Loc.T("mc.eula.open"), () => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://aka.ms/MinecraftEULA") { UseShellExecute = true })),
-                SettingKit.Setting("mc.memory", "mc.memory.help", memory), memError, Ui.Row(start, new Border { Width = 8 }, stop, new Border { Width = 12 }, state, new Border { Width = 8 }, uptime), console, Ui.Row(input, new Border { Width = 8 }, Ui.Action(Loc.T("mc.console.send"), Send, "Tonal", 0xe163))));
+                SettingKit.Setting("mc.memory", "mc.memory.help", memory), memError, Ui.Row(start, new Border { Width = 8 }, stop, new Border { Width = 12 }, state, new Border { Width = 8 }, uptime), console, Ui.Row(input, new Border { Width = 8 }, Ui.Action(Loc.T("mc.console.send"), Send, "Tonal", 0xe164))));
             // ---- properties
             detail.Children.Add(SettingKit.Section(Loc.T("mc.properties"), PropertiesEditor(name, folder, Say)));
             // ---- backups
@@ -111,7 +111,7 @@ public sealed class MinecraftPage : PageBase
                 vlist.Children.Clear();
                 var shown = _versions.Where(v => (!_releasesOnly || v.Type == "release") && search.Matches(v.Id)).Take(40).ToList();
                 count.Text = Loc.T("mc.versions.count", _versions.Count(v => !_releasesOnly || v.Type == "release"));
-                foreach (var v in shown) { var ver = v; vlist.Children.Add(Ui.Action(v.Id + " · " + v.Type, () => _ = Pick(name, ver), "Tonal", 0xe2c4)); }
+                foreach (var v in shown) { var ver = v; vlist.Children.Add(Ui.Action(v.Id + " · " + v.Type, () => _ = Pick(name, ver), "Tonal", 0xf090)); }
             }
             search.Changed += RenderVersions;
             var releases = Ui.Switch(Loc.T("mc.versions.releases"), _releasesOnly, v => { _releasesOnly = v; RenderVersions(); });
@@ -139,7 +139,7 @@ public sealed class MinecraftPage : PageBase
                         string? result = null;
                         await OperationTracker.RunAsync(op, async (o, ct) => { result = await MinecraftFeature.DownloadAsync(name, dl, new Progress<double>(p => o.Progress = p), ct); if (result is not null) throw new IOException(result); });
                         Say(result is null ? Loc.T("mc.download.done", v.Id) : Loc.T(result == "hash" ? "mc.download.hash" : "mc.download.network"), result is null ? "Good" : "Bad"); RenderDetail();
-                    }, "Filled", 0xe2c4), new Border { Width = 8 }, Ui.Action(Loc.T("mc.cancel"), Context.HideDialog, "Quiet"))), "S2", 20);
+                    }, "Filled", 0xf090), new Border { Width = 8 }, Ui.Action(Loc.T("mc.cancel"), Context.HideDialog, "Quiet"))), "S2", 20);
                 card.Width = 560; Context.ShowDialog(card);
             }
             catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { Say(Loc.T("mc.versions.fail"), "Bad"); }

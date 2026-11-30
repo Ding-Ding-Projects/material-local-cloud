@@ -98,8 +98,8 @@ public sealed partial class DynamoDbPage : ConsolePage
             (Loc.T("ddb.stream"), t.StreamEnabled ? t.StreamView : Loc.T("kit.off"), t.StreamEnabled),
             (Loc.T("kit.created"), K.Time(t.Created), true),
         ], 4);
-        var edit = Ui.Action(Loc.T("ddb.editSettings"), () => EditSettings(t), "Outlined", 0xe3c9);
-        var explore = Ui.Action(Loc.T("ddb.act.explore"), () => { _exTable = t.Name; Go("items"); }, "Filled", 0xe8b6);
+        var edit = Ui.Action(Loc.T("ddb.editSettings"), () => EditSettings(t), "Outlined", 0xe9a2);
+        var explore = Ui.Action(Loc.T("ddb.act.explore"), () => { _exTable = t.Name; Go("items"); }, "Filled", 0xef7a);
         return new StackPanel { Margin = new Thickness(0, 12, 0, 0), Children = { K.Copyable(Loc.T("kit.arn"), t.Arn, Context), props, K.Buttons(explore, edit) } };
     }
 
@@ -141,7 +141,7 @@ public sealed partial class DynamoDbPage : ConsolePage
             grid.Children.Add(n); grid.Children.Add(kind); grid.Children.Add(keys); grid.Children.Add(state);
             if (i.Global)
             {
-                var del = Ui.IconButton(0xe872, Loc.T("ddb.deleteIndex", i.Name), async () =>
+                var del = Ui.IconButton(0xe92e, Loc.T("ddb.deleteIndex", i.Name), async () =>
                 {
                     var ok = await Destroy(Loc.T("ddb.confirm.deleteIndex", index.Name), Loc.T("ddb.confirm.deleteIndexWarn"), [(Loc.T("ddb.col.name"), t.Name), (Loc.T("ddb.index"), index.Name)], () => Ops.DeleteIndexAsync(t.Name, index.Name));
                     if (ok) { Say("good", Loc.T("ddb.indexDeleted", index.Name)); await _tables!.ReloadAndReopenAsync(); }

@@ -172,7 +172,7 @@ public sealed partial class DynamoDbPage
 
     private void InspectItem(TableInfo table, JsonObject item)
     {
-        var edit = Ui.Action(Loc.T("kit.edit"), () => EditItem(table, item), "Filled", 0xe3c9);
+        var edit = Ui.Action(Loc.T("kit.edit"), () => EditItem(table, item), "Filled", 0xe9a2);
         var typed = K.Code(K.Pretty(item.ToJsonString()), Loc.T("ddb.items.typedJson"), 220, readOnly: true);
         var plain = K.Code(K.Pretty(DynamoExpr.ItemToPlain(item).ToJsonString()), Loc.T("ddb.items.plainJson"), 220, readOnly: true);
         var types = K.Props(item.Select(p => (p.Key, DynamoExpr.TypeOf(p.Value), true)), 1);

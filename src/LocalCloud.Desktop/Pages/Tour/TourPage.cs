@@ -6,7 +6,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Tour;
 
-[Page("tour", 370, "tour.page", Icon = 0xe887, Group = "help")]
+[Page("tour", 370, "tour.page", Icon = 0xe8fd, Group = "help")]
 public sealed class TourPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => TourStrings.All;
@@ -26,7 +26,7 @@ public sealed class TourPage : PageBase
             var go = Ui.Action(Loc.T("tour.go", i + 1) + ": " + Loc.T("tour.title." + step.Id), () => { TourFeature.State.Resume(idx); TourFeature.Show(); }, "Quiet");
             steps.Children.Add(go);
         }
-        var start = Ui.Action(saved > 0 ? Loc.T("tour.resume", saved + 1) : Loc.T("tour.start"), () => TourFeature.Start(false), "Filled", 0xe887);
+        var start = Ui.Action(saved > 0 ? Loc.T("tour.resume", saved + 1) : Loc.T("tour.start"), () => TourFeature.Start(false), "Filled", 0xe8fd);
         var replay = Ui.Action(Loc.T("tour.replay"), () => TourFeature.Start(true), "Tonal", 0xf053);
         var body = Ui.Column(0,
             SettingKit.Section(Loc.T("tour.page"), Ui.Text(status, Tokens.Type.Body, "Tx", FontWeights.Medium), Ui.Row(start, new Border { Width = 8 }, replay),

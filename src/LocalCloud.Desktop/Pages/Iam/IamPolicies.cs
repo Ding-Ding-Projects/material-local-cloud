@@ -173,7 +173,7 @@ public sealed partial class IamPage
             }
             catch (Exception ex) when (ex is not OperationCanceledException) { await Application.Current.Dispatcher.InvokeAsync(() => Say("bad", Describe(ex))); }
         });
-        var edit = Ui.Action(Loc.T("iam.policy.newVersion"), () => NewVersion(p, box.Text), "Filled", 0xe3c9);
+        var edit = Ui.Action(Loc.T("iam.policy.newVersion"), () => NewVersion(p, box.Text), "Filled", 0xe9a2);
         var copy = Ui.Action(Loc.T("kit.copy", "JSON"), () => Ui.CopyToClipboard(box.Text), "Outlined", 0xe14d);
         return new StackPanel { Margin = new Thickness(0, 12, 0, 0), Children = { box, new Border { Height = 8 }, K.Buttons(edit, copy), Ui.Muted(Loc.T("iam.policy.attachedHint")) } };
     }
@@ -210,7 +210,7 @@ public sealed partial class IamPage
                         else
                         {
                             actions.Add(Ui.Action(Loc.T("iam.policy.setDefault"), async () => { if (await Do(() => Ops.SetDefaultVersionAsync(p.Arn, version.Id), Loc.T("iam.saved", p.Name))) Load(); }, "Outlined"));
-                            actions.Add(Ui.IconButton(0xe872, Loc.T("iam.policy.deleteVersion", version.Id), async () =>
+                            actions.Add(Ui.IconButton(0xe92e, Loc.T("iam.policy.deleteVersion", version.Id), async () =>
                             {
                                 var ok = await Destroy(Loc.T("iam.confirm.version", version.Id), Loc.T("iam.confirm.versionWarn"), [(Loc.T("iam.col.name"), p.Name), (Loc.T("iam.policy.version"), version.Id)], () => Ops.DeleteVersionAsync(p.Arn, version.Id));
                                 if (ok) { Say("good", Loc.T("iam.policy.versionDeleted", version.Id)); Load(); }

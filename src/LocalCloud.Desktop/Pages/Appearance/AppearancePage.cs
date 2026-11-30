@@ -52,7 +52,7 @@ public sealed class AppearancePage : PageBase
             {
                 var name = element; var cur = model.Effective(name, Theme);
                 var swatch = new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(14), Background = new SolidColorBrush(Color.FromArgb((byte)(cur.A * 255), (byte)cur.R, (byte)cur.G, (byte)cur.B)), BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 8, 0) };
-                Ui.Paint(swatch, Border.BorderBrushProperty, "Ln"); AutomationProperties.SetName(swatch, name);
+                Ui.Paint(swatch, Border.BorderBrushProperty, "Ln"); AutomationProperties.SetName(swatch, Loc.T("ap.el." + name));
                 var label = Ui.Text(Loc.T("ap.el." + name), Tokens.Type.Body, "Tx", wrap: false); label.Width = 200;
                 var input = Ui.Input(model.Overrides.TryGetValue(name, out var o) ? o : cur.Hex(), Loc.T("ap.el." + name)); input.Width = 120; input.Tag = "literal"; input.FontFamily = Tokens.Mono;
                 input.TextChanged += (_, _) =>
@@ -60,7 +60,7 @@ public sealed class AppearancePage : PageBase
                     if (!input.IsKeyboardFocusWithin) return;
                     if (model.TrySet(name, input.Text)) { ApplyOverrides(model); var c = model.Effective(name, Theme); swatch.Background = new SolidColorBrush(Color.FromRgb((byte)c.R, (byte)c.G, (byte)c.B)); status.Text = ""; Save(); } else status.Text = Loc.T("ap.bad");
                 };
-                var reset = Ui.Action(Loc.T("ap.reset"), () => { model.Reset(name); Save(); RestoreTheme(); BuildRows(); Report(); }, "Quiet", name: Loc.T("ap.reset") + " " + name);
+                var reset = Ui.Action(Loc.T("ap.reset"), () => { model.Reset(name); Save(); RestoreTheme(); BuildRows(); Report(); }, "Quiet", name: Loc.T("ap.reset") + " " + Loc.T("ap.el." + name));
                 rows.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4), Children = { swatch, label, input, reset } });
             }
         }

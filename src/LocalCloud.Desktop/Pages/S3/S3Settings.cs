@@ -104,7 +104,7 @@ public sealed partial class S3Page
             foreach (var r in rules)
             {
                 var rule = r;
-                var del = Ui.IconButton(0xe872, Loc.T("s3.notify.delete", rule.Id), async () =>
+                var del = Ui.IconButton(0xe92e, Loc.T("s3.notify.delete", rule.Id), async () =>
                 {
                     var ok = await Destroy(Loc.T("s3.confirm.notify", rule.Id), Loc.T("s3.confirm.notifyWarn"), [(Loc.T("s3.col.name"), bucket), (Loc.T("s3.notify.id"), rule.Id)], () => Ops.SetNotificationsAsync(bucket, rules.Where(x => x.Id != rule.Id).ToList()));
                     if (ok) { Say("good", Loc.T("s3.saved", bucket)); Notifications(rules.Where(x => x.Id != rule.Id).ToList()); }
@@ -192,7 +192,7 @@ public sealed partial class S3Page
                 {
                     var ok = await Destroy(Loc.T("s3.confirm.policy"), Loc.T("s3.confirm.policyWarn"), [(Loc.T("s3.col.name"), bucket)], () => Ops.DeletePolicyAsync(bucket));
                     if (ok) { Say("good", Loc.T("s3.saved", bucket)); Policy(null); }
-                }, "Outlined", 0xe872)));
+                }, "Outlined", 0xe92e)));
         }
         void Cors(List<CorsRule> rules)
         {
@@ -202,7 +202,7 @@ public sealed partial class S3Page
             for (var i = 0; i < rules.Count; i++)
             {
                 var index = i; var r = rules[i];
-                var del = Ui.IconButton(0xe872, Loc.T("s3.cors.delete"), async () =>
+                var del = Ui.IconButton(0xe92e, Loc.T("s3.cors.delete"), async () =>
                 {
                     var ok = await Destroy(Loc.T("s3.confirm.cors"), Loc.T("s3.confirm.corsWarn"), [(Loc.T("s3.col.name"), bucket), (Loc.T("s3.cors.origins"), string.Join(", ", r.Origins))], () => Ops.SetCorsAsync(bucket, rules.Where((_, n) => n != index).ToList()));
                     if (ok) { Say("good", Loc.T("s3.saved", bucket)); Cors(rules.Where((_, n) => n != index).ToList()); }
@@ -260,7 +260,7 @@ public sealed partial class S3Page
             {
                 var index = i; var r = rules[i];
                 var detail = (r.Prefix.Length == 0 ? "*" : r.Prefix) + "  ·  " + (r.Enabled ? Loc.T("kit.on") : Loc.T("kit.off")) + (r.ExpireDays is { } e ? "  ·  " + Loc.T("s3.life.expiresIn", e) : "") + (r.NoncurrentDays is { } n ? "  ·  " + Loc.T("s3.life.oldIn", n) : "") + (r.AbortUploadDays is { } a ? "  ·  " + Loc.T("s3.life.abortIn", a) : "");
-                var del = Ui.IconButton(0xe872, Loc.T("s3.life.delete", r.Id), async () =>
+                var del = Ui.IconButton(0xe92e, Loc.T("s3.life.delete", r.Id), async () =>
                 {
                     var ok = await Destroy(Loc.T("s3.confirm.rule", r.Id), Loc.T("s3.confirm.ruleWarn"), [(Loc.T("s3.col.name"), bucket), (Loc.T("s3.life.id"), r.Id)], () => Ops.SetLifecycleAsync(bucket, rules.Where((_, k) => k != index).ToList()));
                     if (ok) { Say("good", Loc.T("s3.saved", bucket)); Render(rules.Where((_, k) => k != index).ToList()); }

@@ -84,8 +84,8 @@ public sealed partial class S3Page : ConsolePage
             }
             catch (Exception) { }
         });
-        var open = Ui.Action(Loc.T("s3.act.open"), () => Open(b.Name), "Filled", 0xe2c7);
-        var empty = Ui.Action(Loc.T("s3.act.empty"), () => _ = EmptyBucket(b), "Outlined", 0xe872);
+        var open = Ui.Action(Loc.T("s3.act.open"), () => Open(b.Name), "Filled", 0xe2c8);
+        var empty = Ui.Action(Loc.T("s3.act.empty"), () => _ = EmptyBucket(b), "Outlined", 0xe92e);
         var props = new Grid();
         props.ColumnDefinitions.Add(new ColumnDefinition()); props.ColumnDefinitions.Add(new ColumnDefinition()); props.ColumnDefinitions.Add(new ColumnDefinition());
         void Cell(int col, string label, UIElement value) { var s = new StackPanel { Margin = new Thickness(0, 0, 16, 8), Children = { Ui.Text(label, Tokens.Type.Label, "Mut", FontWeights.Medium, wrap: false), value } }; Grid.SetColumn(s, col); props.Children.Add(s); }

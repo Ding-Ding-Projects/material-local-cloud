@@ -72,7 +72,7 @@ public sealed class OllamaPage : PageBase
                 Ui.Muted(Loc.T("ol.local")), FeatureUi.Buttons(address, refresh), status,
                 Ui.Heading(Loc.T("ol.models")), models, FeatureUi.Buttons(show, unload, delete), FeatureUi.Field(Loc.T("ol.details"), details), FeatureUi.Field(Loc.T("ol.running"), running),
                 Ui.Heading(Loc.T("ol.pullTitle")), FeatureUi.Buttons(pullName, pull, cancel), bar,
-                Ui.Heading(Loc.T("ol.chat")), prompt, FeatureUi.Buttons(chat, cancel), reply,
+                Ui.Heading(Loc.T("ol.chat")), prompt, FeatureUi.Buttons(chat, Ui.Action(Loc.T("ol.cancel"), () => _cts?.Cancel(), "Quiet")), reply,
             },
         };
         return Ui.PageFrame(Loc.T("ol.title"), Loc.T("ol.help"), body);

@@ -6,7 +6,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.DisplayName;
 
-[Page("display-name", 350, "name.page", Icon = 0xe3c9, Group = "customise")]
+[Page("display-name", 350, "name.page", Icon = 0xe9a2, Group = "customise")]
 public sealed class DisplayNamePage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => DisplayNameStrings.All;
@@ -29,7 +29,7 @@ public sealed class DisplayNamePage : PageBase
         var shipped = Ui.Muted(Loc.T("name.shipped", AppIdentity.ShippedName)); shipped.Tag = "literal";
         var body = Ui.Column(0,
             SettingKit.Section(Loc.T("name.page"), current, shipped, SettingKit.Setting("name.input", "name.input.help", box),
-                Ui.Row(Ui.Action(Loc.T("name.apply"), Apply, "Filled", 0xe3c9), new Border { Width = 8 }, Ui.Action(Loc.T("name.reset"), () => { DisplayNameFeature.Reset(s); box.Text = AppIdentity.ShippedName; Say(Loc.T("name.resetDone"), "Good"); }, "Tonal", 0xf053)), message),
+                Ui.Row(Ui.Action(Loc.T("name.apply"), Apply, "Filled", 0xe9a2), new Border { Width = 8 }, Ui.Action(Loc.T("name.reset"), () => { DisplayNameFeature.Reset(s); box.Text = AppIdentity.ShippedName; Say(Loc.T("name.resetDone"), "Good"); }, "Tonal", 0xf053)), message),
             SettingKit.Section(Loc.T("name.unchanged"), Ui.Text(Loc.T("name.unchanged.list")),
                 Ui.Text(Loc.T("name.data", FeaturePaths.DataDirectory), Tokens.Type.Label, "Mut", mono: true).Literal(), Ui.Text(Loc.T("name.diag", AppIdentity.DiagnosticsName), Tokens.Type.Label, "Mut", mono: true).Literal()));
         return Ui.PageFrame(Loc.T("name.page"), Loc.T("name.help"), body);

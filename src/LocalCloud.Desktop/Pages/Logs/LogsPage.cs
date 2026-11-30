@@ -134,8 +134,8 @@ public sealed partial class LogsPage : ConsolePage
     private FrameworkElement DetailsTab(LogGroupInfo g)
     {
         var props = K.Props([(Loc.T("logs.col.retention"), g.Retention is { } d ? Loc.T("logs.days", d) : Loc.T("logs.never"), false), (Loc.T("logs.col.bytes"), K.Bytes(g.Bytes), true), (Loc.T("kit.created"), K.Time(g.Created), true), (Loc.T("logs.col.kms"), g.KmsKey.Length == 0 ? "-" : g.KmsKey, true)], 4);
-        var events = Ui.Action(Loc.T("logs.act.events"), () => { _evGroup = g.Name; Go("events"); }, "Filled", 0xe8b6);
-        var retention = Ui.Action(Loc.T("logs.act.retention"), () => SetRetention([g]), "Outlined", 0xe3c9);
+        var events = Ui.Action(Loc.T("logs.act.events"), () => { _evGroup = g.Name; Go("events"); }, "Filled", 0xef7a);
+        var retention = Ui.Action(Loc.T("logs.act.retention"), () => SetRetention([g]), "Outlined", 0xe9a2);
         return new StackPanel { Margin = new Thickness(0, 12, 0, 0), Children = { K.Copyable(Loc.T("kit.arn"), g.Arn, Context), props, K.Buttons(events, retention) } };
     }
 
@@ -154,12 +154,12 @@ public sealed partial class LogsPage : ConsolePage
                     foreach (var s in streams)
                     {
                         var stream = s;
-                        var del = Ui.IconButton(0xe872, Loc.T("logs.streams.delete", stream.Name), async () =>
+                        var del = Ui.IconButton(0xe92e, Loc.T("logs.streams.delete", stream.Name), async () =>
                         {
                             var ok = await Destroy(Loc.T("logs.confirm.stream", stream.Name), Loc.T("logs.confirm.streamWarn"), [(Loc.T("logs.col.name"), g.Name), (Loc.T("logs.stream"), stream.Name)], () => Ops.DeleteStreamAsync(g.Name, stream.Name));
                             if (ok) { Say("good", Loc.T("logs.streams.deleted", stream.Name)); Load(); }
                         });
-                        var view = Ui.IconButton(0xe8b6, Loc.T("logs.streams.view", stream.Name), () => { _evGroup = g.Name; _evStream = stream.Name; Go("events"); });
+                        var view = Ui.IconButton(0xef7a, Loc.T("logs.streams.view", stream.Name), () => { _evGroup = g.Name; _evStream = stream.Name; Go("events"); });
                         host.Children.Add(Line(stream.Name, K.Time(stream.LastEvent) + "  ·  " + K.Bytes(stream.Bytes), view, del));
                     }
                     var streamName = K.Line("", Loc.T("logs.stream")); var message = K.Line("", Loc.T("logs.message")); streamName.MinWidth = 180; message.MinWidth = 320;
@@ -167,7 +167,7 @@ public sealed partial class LogsPage : ConsolePage
                     {
                         if (streamName.Text.Trim().Length == 0 || message.Text.Length == 0) { Say("warn", Loc.T("logs.writeBad")); return; }
                         if (await Do(() => Ops.WriteAsync(g.Name, streamName.Text.Trim(), message.Text), Loc.T("logs.written"))) { message.Text = ""; Load(); }
-                    }, "Filled", 0xe163);
+                    }, "Filled", 0xe164);
                     host.Children.Add(K.Divider());
                     host.Children.Add(K.Field(Loc.T("logs.writeTitle"), new WrapPanel { Children = { Margin(streamName), Margin(message), write } }, Loc.T("logs.writeHint")));
                 });
@@ -208,7 +208,7 @@ public sealed partial class LogsPage : ConsolePage
                     foreach (var f in filters)
                     {
                         var filter = f;
-                        var del = Ui.IconButton(0xe872, Loc.T("logs.filter.delete", f.Name), async () =>
+                        var del = Ui.IconButton(0xe92e, Loc.T("logs.filter.delete", f.Name), async () =>
                         {
                             var ok = await Destroy(Loc.T("logs.confirm.filter", filter.Name), Loc.T("logs.confirm.filterWarn"), [(Loc.T("logs.col.name"), g.Name), (Loc.T("logs.filter.name"), filter.Name)], () => Ops.DeleteMetricFilterAsync(g.Name, filter.Name));
                             if (ok) { Say("good", Loc.T("logs.filter.deleted", filter.Name)); Load(); }
@@ -243,7 +243,7 @@ public sealed partial class LogsPage : ConsolePage
         {
             try { var m = await Ops.TestPatternAsync(pattern.Text, sample.Text.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(x => x.TrimEnd('\r')).ToList()); testResult.Text = Loc.T("logs.test.result", m.Count); testResult.Tag = null; }
             catch (Exception e) when (e is not OperationCanceledException) { testResult.Text = Describe(e); testResult.Tag = "literal"; }
-        }, "Outlined", 0xe86c);
+        }, "Outlined", 0xf0be);
         var body = new StackPanel
         {
             Children = { K.Field(Loc.T("logs.filter.name"), name), K.Field(Loc.T("logs.filter.pattern"), Ui.Row(pattern, new Border { Width = 8 }, PatternBox(pattern))), K.Field(Loc.T("logs.metric.name"), metric), K.Field(Loc.T("logs.metric.namespace"), ns), K.Field(Loc.T("logs.metric.value"), value, Loc.T("logs.metric.valueHint")), K.Field(Loc.T("logs.test.sample"), sample), K.Buttons(test), testResult },
@@ -273,7 +273,7 @@ public sealed partial class LogsPage : ConsolePage
                     foreach (var f in filters)
                     {
                         var filter = f;
-                        var del = Ui.IconButton(0xe872, Loc.T("logs.filter.delete", f.Name), async () =>
+                        var del = Ui.IconButton(0xe92e, Loc.T("logs.filter.delete", f.Name), async () =>
                         {
                             var ok = await Destroy(Loc.T("logs.confirm.filter", filter.Name), Loc.T("logs.confirm.filterWarn"), [(Loc.T("logs.col.name"), g.Name), (Loc.T("logs.filter.name"), filter.Name)], () => Ops.DeleteSubscriptionAsync(g.Name, filter.Name));
                             if (ok) { Say("good", Loc.T("logs.filter.deleted", filter.Name)); Load(); }
