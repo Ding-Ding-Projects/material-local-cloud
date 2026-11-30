@@ -125,6 +125,9 @@ public sealed partial class S3Service
         };
         if (c.Principal.IsAnonymous && overrides.Keys.Any(r.Has))
             throw S3Errors.Invalid("Request specific response headers cannot be used for anonymous GET requests.");
+        foreach (var query in overrides.Keys)
+            if (r.Param(query) is { } given && given.Any(ch => char.IsControl(ch) && ch != '	'))
+                throw S3Errors.InvalidArgument("The response header override contains a control character.", query, "");
         if (row is null)
         {
             if (!CanList(c, bucket)) throw S3Errors.Denied();

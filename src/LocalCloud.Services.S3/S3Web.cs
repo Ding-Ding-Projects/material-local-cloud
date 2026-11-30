@@ -68,6 +68,9 @@ public sealed partial class S3Service
         var xml = await ReadConfigDocumentAsync(c, bucket, "s3:PutBucketWebsite", root =>
         {
             if (root.Name.LocalName != "WebsiteConfiguration") throw S3Errors.MalformedXml();
+            // Redirect values become response headers, so a line break in any of them could split the response.
+            foreach (var element in root.DescendantsAndSelf())
+                if (element.Value.Any(ch => char.IsControl(ch) && ch != '	')) throw S3Errors.InvalidArgument("The website configuration contains a control character.", element.Name.LocalName, "");
             var redirectAll = Child(root, "RedirectAllRequestsTo");
             if (redirectAll is not null)
             {
