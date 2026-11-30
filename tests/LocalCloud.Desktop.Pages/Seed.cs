@@ -4,6 +4,7 @@ using LocalCloud.Desktop.Pages.Iam;
 using LocalCloud.Desktop.Pages.Kms;
 using LocalCloud.Desktop.Pages.Logs;
 using LocalCloud.Desktop.Pages.S3;
+using LocalCloud.Desktop.Pages.Sns;
 using LocalCloud.Desktop.Pages.Sqs;
 
 namespace LocalCloud.Desktop.PageChecks;
@@ -19,6 +20,7 @@ internal static class Seed
         await IamAsync(run);
         await LogsAsync(run);
         await S3Async(run);
+        await SnsAsync(run);
     }
 
     private static async Task SqsAsync(EngineRun run)
@@ -29,6 +31,29 @@ internal static class Seed
         var orders = await ops.CreateAsync("orders", new Dictionary<string, string> { ["VisibilityTimeout"] = "45", ["RedrivePolicy"] = SqsOps.RedrivePolicy(dlqArn, 5) }, [("team", "billing"), ("env", "dev")]);
         await ops.CreateAsync("render-jobs.fifo", new Dictionary<string, string> { ["ContentBasedDeduplication"] = "true" });
         for (var i = 1; i <= 6; i++) await ops.SendAsync(orders, "{\"order\":" + i + ",\"total\":" + (i * 12.5).ToString(System.Globalization.CultureInfo.InvariantCulture) + "}");
+    }
+
+    private static async Task SnsAsync(EngineRun run)
+    {
+        var sns = new SnsOps(run.Root);
+        var sqs = new SqsOps(run.Root);
+        var topic = await sns.CreateAsync("order-events", new Dictionary<string, string> { ["DisplayName"] = "Order events" }, [("team", "billing"), ("env", "dev")]);
+        await sns.CreateAsync("audit-log.fifo", new Dictionary<string, string> { ["ContentBasedDeduplication"] = "true" });
+        string Allow(string arn) => new JsonObject
+        {
+            ["Version"] = "2012-10-17",
+            ["Statement"] = new JsonArray(new JsonObject { ["Effect"] = "Allow", ["Principal"] = new JsonObject { ["Service"] = "sns.amazonaws.com" }, ["Action"] = "sqs:SendMessage", ["Resource"] = arn }),
+        }.ToJsonString();
+        var shipping = await sqs.CreateAsync("shipping-events", new Dictionary<string, string>());
+        var shippingArn = (await sqs.DescribeAsync(shipping)).Arn;
+        await sqs.SetAttributesAsync(shipping, new Dictionary<string, string> { ["Policy"] = Allow(shippingArn) });
+        var closed = await sqs.CreateAsync("closed-queue", new Dictionary<string, string>());
+        var closedArn = (await sqs.DescribeAsync(closed)).Arn;
+        await sns.SubscribeAsync(topic, "sqs", shippingArn, new Dictionary<string, string> { ["RawMessageDelivery"] = "true", ["FilterPolicy"] = "{\"state\":[\"paid\"],\"total\":[{\"numeric\":[\">\",20]}]}" });
+        await sns.SubscribeAsync(topic, "sqs", closedArn);
+        await sns.PublishAsync(topic, "{\"order\":1}", "order created", [("state", "String", "paid"), ("total", "Number", "42.5")]);
+        await sns.PublishAsync(topic, "{\"order\":2}", "order created", [("state", "String", "draft"), ("total", "Number", "7")]);
+        await sns.PublishAsync(topic, "{\"order\":3}", "order created", [("state", "String", "paid"), ("total", "Number", "12")]);
     }
 
     private static async Task DynamoAsync(EngineRun run)

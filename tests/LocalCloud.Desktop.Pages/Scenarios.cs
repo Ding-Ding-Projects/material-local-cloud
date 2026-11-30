@@ -20,6 +20,23 @@ internal static class Scenarios
             s.Nav("messages"); s.Expect(s.L("sqs.m.send"), "the send card"); s.Type(s.L("sqs.m.body"), "hello from the console"); s.Click(s.L("sqs.m.sendBtn"), false); s.Wait(); s.Click(s.L("sqs.m.poll"), false); s.Wait(900); s.Shot("messages");
             s.Nav("moves"); s.Wait(); s.Shot("moves");
         }),
+        new("sns", s =>
+        {
+            s.Expect("order-events", "the seeded topic is listed"); s.Shot("list");
+            s.Click("order-events"); s.Wait(); s.Shot("details");
+            s.Click(s.L("sns.tab.subscriptions"), false); s.Wait(900); s.Shot("subscriptions");
+            s.Click(s.L("sns.s.add"), false); s.Wait(); s.Shot("subscribe"); s.Click(s.L("wiz.cancel"));
+            s.Click(s.L("sns.tab.policy"), false); s.Wait(600); s.Shot("policy");
+            s.Click(s.L("sns.tab.delivery"), false); s.Wait(1500); s.Shot("delivery");
+            s.Click(s.L("sns.tab.tags"), false); s.Wait(900); s.Shot("tags");
+            s.Click(s.L("sns.create")); s.Wait(); s.Shot("wizard-1");
+            s.Type(s.L("sns.w.name"), "new-topic"); s.Click(s.L("wiz.next")); s.Wait(); s.Shot("wizard-2");
+            s.Click(s.L("wiz.next")); s.Wait(); s.Click(s.L("sns.w.accessAdv"), false); s.Wait(); s.Shot("wizard-3");
+            s.Click(s.L("wiz.next")); s.Wait(); s.Shot("wizard-4"); s.Click(s.L("wiz.cancel"));
+            s.Nav("subscriptions"); s.Wait(1200); s.Shot("all-subscriptions"); s.Click("shipping-events", false); s.Wait(1500); s.Shot("subscription-details"); s.Click(s.L("sns.s.edit"), false); s.Wait(1800); s.Shot("filter-editor"); s.Click(s.L("wiz.cancel"), false);
+            s.Nav("publish"); s.Expect(s.L("sns.p.card"), "the publish card"); s.Type(s.L("sns.p.message"), "{\"order\":4}"); s.Click(s.L("sns.p.send"), false); s.Wait(900); s.Shot("publish");
+            s.Nav("filters"); s.Wait(1200); s.Shot("filters");
+        }),
         new("dynamodb", s =>
         {
             s.Expect("orders", "the seeded table is listed"); s.Shot("list");

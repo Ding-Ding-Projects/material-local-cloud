@@ -15,6 +15,7 @@ var executable = Environment.GetEnvironmentVariable("MLC_ENGINE") is { Length: >
 [
     ("kit", KitChecks.Run),
     ("sqs", SqsChecks.Run),
+    ("sns", SnsChecks.Run),
     ("dynamodb", DynamoDbChecks.Run),
     ("kms", KmsChecks.Run),
     ("iam", IamChecks.Run),
