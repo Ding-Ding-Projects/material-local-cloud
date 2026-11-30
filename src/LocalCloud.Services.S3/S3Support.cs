@@ -93,7 +93,28 @@ public sealed partial class S3Service
     private static string IsoMs(DateTimeOffset t) => t.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
 
     private static XElement X(string name, params object?[] content) => new(Ns + name, content);
-    private Task Xml(AwsContext c, XElement root, int status = 200) => c.WriteXmlAsync(root, status);
+    private Task Xml(AwsContext c, XElement root, int status = 200)
+    {
+        // A key may hold characters XML 1.0 cannot carry. They are written as character references, as the published service does,
+        // so a listing never fails because of what some caller stored.
+        var any = false;
+        foreach (var text in root.DescendantNodes().OfType<XText>())
+        {
+            if (text.Value.All(IsXmlSafe)) continue;
+            any = true;
+            text.Value = string.Concat(EscapedChars(text.Value));
+        }
+        c.Http.Response.StatusCode = status;
+        c.Http.Response.ContentType = "application/xml";
+        var body = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + root.ToString(SaveOptions.DisableFormatting);
+        if (any) body = System.Text.RegularExpressions.Regex.Replace(body, "\uFDD0([0-9A-F]+)\uFDD1", m => "&#x" + m.Groups[1].Value + ";");
+        return c.Http.Response.WriteAsync(body, c.Cancel);
+    }
+
+    private static bool IsXmlSafe(char ch) => XmlConvert.IsXmlChar(ch) || char.IsSurrogate(ch);
+
+    private static IEnumerable<string> EscapedChars(string value) =>
+        value.Select(ch => IsXmlSafe(ch) ? ch.ToString() : "\uFDD0" + ((int)ch).ToString("X", CultureInfo.InvariantCulture) + "\uFDD1");
 
     private static string UrlEncode(string text) => SigV4.Encode(text).Replace("%2F", "/", StringComparison.Ordinal);
 
