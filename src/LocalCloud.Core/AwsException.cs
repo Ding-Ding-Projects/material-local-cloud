@@ -9,6 +9,9 @@ public sealed class AwsException(string code, string message, int status = 400) 
     /// <summary>Extra members for JSON errors or extra elements for XML errors.</summary>
     public Dictionary<string, string> Details { get; } = new();
 
+    /// <summary>Response headers to keep on the error response, such as a delete-marker flag or CORS headers.</summary>
+    public Dictionary<string, string> Headers { get; } = new();
+
     /// <summary>Extra structured members for JSON errors, such as arrays or objects. Ignored by XML protocols.</summary>
     public Dictionary<string, System.Text.Json.Nodes.JsonNode?> JsonDetails { get; } = new();
 

@@ -149,6 +149,12 @@ public sealed class BlobStore
 {
     private readonly string _root;
 
+    /// <summary>
+    /// Held while a finished blob is published or re-touched and while the sweeper removes one, so a blob that is being
+    /// reused can never be deleted between the check that it exists and the moment it counts as young again.
+    /// </summary>
+    private readonly object _publish = new();
+
     public BlobStore(string root)
     {
         _root = Path.Combine(Path.GetFullPath(root), "blobs");
@@ -185,15 +191,18 @@ public sealed class BlobStore
             var id = SigV4.Hex(digest);
             var path = PathOf(id);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            if (!File.Exists(path))
+            lock (_publish)
             {
-                try { File.Move(temp, path); }
-                catch (IOException) when (File.Exists(path)) { }
-            }
-            else
-            {
-                // A reused blob must not look old to the sweeper.
-                File.SetLastWriteTimeUtc(path, DateTime.UtcNow);
+                if (!File.Exists(path))
+                {
+                    try { File.Move(temp, path); }
+                    catch (IOException) when (File.Exists(path)) { }
+                }
+                else
+                {
+                    // A reused blob must not look old to the sweeper.
+                    File.SetLastWriteTimeUtc(path, DateTime.UtcNow);
+                }
             }
             return new Blob(id, length, SigV4.Hex(md5.GetHashAndReset()), digest);
         }
@@ -208,9 +217,14 @@ public sealed class BlobStore
         var removed = 0;
         foreach (var file in Directory.EnumerateFiles(_root, "*", SearchOption.AllDirectories))
         {
-            if (Path.GetFileName(Path.GetDirectoryName(file)) == "incoming" || live.Contains(Path.GetFileName(file)) || File.GetLastWriteTimeUtc(file) > olderThanUtc) continue;
-            File.Delete(file);
-            removed++;
+            if (Path.GetFileName(Path.GetDirectoryName(file)) == "incoming" || live.Contains(Path.GetFileName(file))) continue;
+            lock (_publish)
+            {
+                // Checked again under the lock: a writer may have reused this blob a moment ago.
+                if (!File.Exists(file) || File.GetLastWriteTimeUtc(file) > olderThanUtc) continue;
+                File.Delete(file);
+                removed++;
+            }
         }
         return removed;
     }
