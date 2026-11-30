@@ -87,5 +87,11 @@ internal static class Scenarios
             s.Nav("b.permissions"); s.Wait(1500); s.Shot("permissions");
             s.Nav("b.management"); s.Wait(1500); s.Shot("management");
         }),
+        new("topology", s =>
+        {
+            s.Wait(2500); s.Shot("map");
+            s.Click("SQS: orders"); s.Wait(); s.Shot("selected");
+            s.Click("125%", false); s.Wait(); s.Shot("zoomed");
+        }),
     ];
 }

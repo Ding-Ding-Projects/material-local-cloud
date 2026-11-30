@@ -54,6 +54,9 @@ internal static class Seed
         await ops.CreateAsync("Signs invoices", "ECC_NIST_P256", "SIGN_VERIFY", null, null, "invoice-signing");
         await ops.CreateAsync("Old key kept for reading", "SYMMETRIC_DEFAULT", "ENCRYPT_DECRYPT", null);
         await ops.CreateGrantAsync(key.Id, $"arn:aws:iam::{run.Connection.Account}:root", ["Encrypt", "Decrypt"], "console-grant");
+        var sqs = new SqsOps(run.Root);
+        var orders = (await sqs.ListAsync()).First(q => q.Name == "orders");
+        await sqs.SetAttributesAsync(orders.Url, new Dictionary<string, string> { ["KmsMasterKeyId"] = "alias/orders" });
     }
 
     private static async Task IamAsync(EngineRun run)
@@ -103,5 +106,9 @@ internal static class Seed
         await ops.SetLifecycleAsync("site-assets", [new LifecycleRule("expire-logs", "logs/", true, 30, 7, 3)]);
         await ops.SetCorsAsync("site-assets", [new CorsRule(["https://example.test"], ["GET"], ["*"], [], 600)]);
         await ops.SetPolicyAsync("site-assets", S3Ops.ReadOnlyPolicy("site-assets", run.Connection.Account));
+        var sqs = new SqsOps(run.Root);
+        var target = (await sqs.ListAsync()).First(q => q.Name == "orders");
+        await sqs.SetAttributesAsync(target.Url, new Dictionary<string, string> { ["Policy"] = "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"sqs:SendMessage\",\"Resource\":\"" + target.Arn + "\"}]}" });
+        await ops.SetNotificationsAsync("orders-data", [new NotificationRule("new-csv", "Queue", target.Arn, ["s3:ObjectCreated:*"], "reports/", ".csv")]);
     }
 }

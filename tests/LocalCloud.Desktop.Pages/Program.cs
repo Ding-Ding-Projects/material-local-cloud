@@ -11,9 +11,6 @@ if (args.Length > 0 && args[0] == "--ui") return UiSmoke.Run(args.Skip(1).ToArra
 
 var filter = args.Length > 0 ? args[0] : "";
 var executable = Environment.GetEnvironmentVariable("MLC_ENGINE") is { Length: > 0 } custom ? custom : null;
-using var engine = await EngineRun.StartAsync(executable);
-Console.WriteLine("engine " + engine.Connection.Endpoint + " region " + engine.Connection.Region + " account " + engine.Connection.Account);
-
 (string Name, Func<EngineRun, Task> Run)[] suites =
 [
     ("kit", KitChecks.Run),
@@ -29,7 +26,8 @@ foreach (var (name, run) in suites)
 {
     if (filter.Length > 0 && filter != name) continue;
     Console.WriteLine("--- " + name);
-    try { await run(engine); }
+    // Each suite gets its own empty engine, so no suite sees what another one made.
+    try { using var engine = await EngineRun.StartAsync(executable); Console.WriteLine("engine " + engine.Connection.Endpoint + " region " + engine.Connection.Region + " account " + engine.Connection.Account); await run(engine); }
     catch (Exception e) { T.Check(name + " suite ran to the end", false, e.GetType().Name + ": " + e.Message + " @ " + e.StackTrace?.Split((char)10).FirstOrDefault(l => l.Contains("PageChecks"))); }
 }
 
