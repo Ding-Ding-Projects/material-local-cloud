@@ -44,7 +44,7 @@
   {
     "id": "changelog",
     "state": "partial",
-    "gap": "Git-history reader, filters, Markdown export built and tested; no build step bundles a generated changelog yet; not yet probed on hidden desktop.",
+    "gap": "Git-history reader, filters, Markdown export built and tested; no build step bundles a generated changelog yet Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- changelog"
   },
   {
@@ -56,19 +56,19 @@
   {
     "id": "file-converter",
     "state": "partial",
-    "gap": "Honest adapter registry with 19 bundled conversions, queue, cancel, never overwrites. Others listed disabled with reasons. Not yet probed on hidden desktop.",
+    "gap": "Honest adapter registry with 19 bundled conversions, queue, cancel, never overwrites. Others listed disabled with reasons. Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- converter"
   },
   {
     "id": "external-editor",
     "state": "partial",
-    "gap": "Detection, no-shell launch, watch-and-return built and tested with a real program. No other page hands text off yet; not probed on hidden desktop.",
+    "gap": "Detection, no-shell launch, watch-and-return built and tested with a real program. No other page hands text off yet Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- editor"
   },
   {
     "id": "ollama-manager",
     "state": "partial",
-    "gap": "Loopback-only client, list/show/unload/delete/pull/chat built and tested against a fake and a redirecting loopback server. Not run against a real Ollama (none installed here); no create-from-Modelfile; not probed on hidden desktop.",
+    "gap": "Loopback-only client, list/show/unload/delete/pull/chat built and tested against a fake and a redirecting loopback server. Not run against a real Ollama (none installed here); no create-from-Modelfile Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- ollama"
   },
   {
@@ -86,13 +86,19 @@
   {
     "id": "virtual-disks",
     "state": "partial",
-    "gap": "Header inspection and real VHD/VHDX creation verified by test; ISO/VHD parsing; super-confirmed delete built. Attach/detach through the elevation prompt not exercised (consent is the person's). No resize/convert/differencing; not probed on hidden desktop.",
+    "gap": "Header inspection and real VHD/VHDX creation verified by test; ISO/VHD parsing; super-confirmed delete built. Attach/detach through the elevation prompt not exercised (consent is the person's). No resize/convert/differencing Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- disks"
   },
   {
     "id": "drawing",
     "state": "partial",
-    "gap": "Seven pens with width behaviour, partial eraser, Shift lock, shortcuts, shape-changing toolbar, SVG and PNG 1-3x export, persistence built and tested. Undo history not saved across restart; no pressure; not joined to history/export catalogue/element locks; not probed on hidden desktop.",
+    "gap": "Seven pens with width behaviour, partial eraser, Shift lock, shortcuts, shape-changing toolbar, SVG and PNG 1-3x export, persistence built and tested. Undo history not saved across restart; no pressure; not joined to history/export catalogue/element locks Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- drawing"
+  },
+  {
+    "id": "logo-studio",
+    "state": "partial",
+    "gap": "Presets, safe picture reading (signature, header, bomb, CRC, animated refused), framing, report, PNG sizes and icon, staged activation with rollback built and tested. Shell does not yet consume the activated logo; probe result recorded in the commit. Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- logo"
   }
 ]

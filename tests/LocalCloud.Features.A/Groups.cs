@@ -19,5 +19,6 @@ internal static class Groups
         ("appearance", AppearanceChecks.Run),
         ("disks", VirtualDiskChecks.Run),
         ("drawing", DrawingChecks.Run),
+        ("logo", LogoChecks.Run),
     ];
 }
