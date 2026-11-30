@@ -17,6 +17,7 @@ var thread = new Thread(() =>
     AuthenticatorChecks.Run(c);
     ScheduleChecks.Run(c);
     TourChecks.Run(c);
+    AccessibilityChecks.Run(c);
     code = c.Finish();
 });
 thread.SetApartmentState(ApartmentState.STA);

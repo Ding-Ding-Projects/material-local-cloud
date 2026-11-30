@@ -116,6 +116,15 @@ public static class Shots
             Shot("tour-search-step");
             TourFeature.Skip();
         });
+        Scene("accessibility", () =>
+        {
+            window.OpenPage("accessibility"); Pump();
+            settings.Set("acc.fontSize", 16); settings.Set("acc.lineHeight", 1.5); settings.Set("acc.dyslexia", true); settings.Set("acc.filter", "deuteranopia");
+            AccessibilityFeature.Apply(); Pump(); Pump();
+            Shot("accessibility-large-friendly-filtered");
+            foreach (var k in AccessibilitySettings.Keys) settings.Remove(k);
+            AccessibilityFeature.Apply(); AccessibilityFeature.WalkText(settings); Pump();
+        });
         foreach (var scene in Scenes) Scene(scene.Name, () => scene.Run(window, ctx, Shot, Pump));
         window.Close();
         return failures;
