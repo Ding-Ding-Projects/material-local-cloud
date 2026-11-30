@@ -225,6 +225,10 @@ public sealed class Gateway(EngineServices engine, IEnumerable<IAwsService> serv
                     : "application/json";
                 await http.Response.WriteAsync(json.ToJsonString(Wire.Options));
                 break;
+            case WireProtocol.Query when service is IQueryErrorShape shaped:
+                http.Response.ContentType = "text/xml";
+                await http.Response.WriteAsync(shaped.FormatQueryError(e, requestId));
+                break;
             case WireProtocol.Query:
                 XNamespace ns = service?.XmlNamespace ?? "";
                 http.Response.ContentType = "text/xml";
