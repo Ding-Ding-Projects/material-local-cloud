@@ -17,19 +17,19 @@ A tick means implemented and verified.
 - [ ] Build entrypoints and release workflow
 
 ## 3. Desktop shell
-- [ ] Theme, languages, settings, command palette, onboarding, notifications
+- [ ] Theme, languages, settings, command palette, onboarding, notifications (first shell on main; console layout and shared controls open)
 
 ## 4. Services A
 - [ ] S3
-- [ ] SQS
+- [x] SQS (first operation set, see docs/parity/sqs.md)
 - [ ] SNS
-- [ ] DynamoDB
+- [ ] DynamoDB (on main; expiry, fuzz and deliberate-failure proof open)
 
 ## 5. Services B
-- [ ] KMS
+- [x] KMS (first operation set, see docs/parity/kms.md)
 - [ ] Secrets Manager
 - [ ] SSM Parameter Store
-- [ ] CloudWatch
+- [ ] CloudWatch (Logs on main; metrics and alarms open)
 - [ ] EventBridge
 
 ## 6. Services C
