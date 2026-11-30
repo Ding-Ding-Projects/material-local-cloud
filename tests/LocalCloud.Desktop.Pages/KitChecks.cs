@@ -48,7 +48,7 @@ internal static class KitChecks
         {
             if (type.GetProperty("All", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)?.GetValue(null) is not IReadOnlyDictionary<string, Str> table) continue;
             Loc.Register(table);
-            if (type.Name != "KitStrings") foreach (var key in table.Keys) own.Add(key);
+            if (type.Name != "KitStrings" && Mine.Any(m => type.Namespace!.EndsWith("." + m, StringComparison.Ordinal))) foreach (var key in table.Keys) own.Add(key);
         }
         var missing = new List<string>();
         var pattern = new Regex(@"Loc\.T\(([^""\)]*)""([^""]+)""(?:[^""\)]*""([^""]+)"")?");
