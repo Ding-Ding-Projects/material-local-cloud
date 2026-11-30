@@ -351,7 +351,8 @@ public sealed partial class LambdaService
     private async Task FinishAsync(string account, string region, string id, AsyncItem item, Resolved resolved, EventInvokeConfig? eic, string arn, string condition, ExecResult? result, string version)
     {
         StoreOf(account, region).Write(s => s.Delete("async", id));
-        var record = DestinationRecord(item, arn, condition, item.Attempts + 1, result, version);
+        // Attempts already counts every failed invocation, so it is the invoke count (at least one).
+        var record = DestinationRecord(item, arn, condition, Math.Max(1, item.Attempts), result, version);
         if (eic?.OnFailure is { } target) await SendDestinationAsync(account, region, item.Function, resolved, target, record, item);
         if (resolved.Config.DeadLetterTarget is { } dead) await SendDestinationAsync(account, region, item.Function, resolved, dead, null, item);
     }

@@ -109,7 +109,7 @@ internal static class LambdaKit
 
     public static async Task<List<string>> LogLinesAsync(this EngineFixture engine, string function)
     {
-        var lines = new List<string>();
+        var found = new List<(long Time, string Message)>();
         try
         {
             var logs = engine.Logs();
@@ -117,11 +117,12 @@ internal static class LambdaKit
             foreach (var stream in streams)
             {
                 var events = await logs.GetLogEventsAsync(new GetLogEventsRequest { LogGroupName = "/aws/lambda/" + function, LogStreamName = stream.LogStreamName, StartFromHead = true });
-                lines.AddRange(events.Events.Select(e => e.Message.TrimEnd('\n')));
+                found.AddRange(events.Events.Select(e => (new DateTimeOffset(e.Timestamp!.Value, TimeSpan.Zero).ToUnixTimeMilliseconds(), e.Message.TrimEnd('\n'))));
             }
         }
         catch (Amazon.CloudWatchLogs.Model.ResourceNotFoundException) { }
-        return lines;
+        // Several log streams exist when several environments ran; order the events by time so tests read one story.
+        return found.OrderBy(f => f.Time).Select(f => f.Message).ToList();
     }
 
     public static async Task<List<string>> WaitForLogAsync(this EngineFixture engine, string function, Func<List<string>, bool> done, string what, int seconds = 40)

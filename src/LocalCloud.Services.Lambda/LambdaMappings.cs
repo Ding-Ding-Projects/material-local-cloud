@@ -385,50 +385,81 @@ public sealed partial class LambdaService
 
     // ---------------------------------------------------------------- SQS
 
+    /// <summary>
+    /// One collector builds batches (so a batching window gathers messages from the whole queue) and hands each to a delivery
+    /// that runs beside the others. The number of deliveries at once is the maximum concurrency, or five when none is set,
+    /// and one for a FIFO queue so its order holds.
+    /// </summary>
     private async Task RunSqsAsync(string account, string region, EventSourceMapping m, CancellationToken stop)
     {
         var access = _engine.Shared<IQueueAccess>() ?? throw AwsException.NotBuilt("lambda", "SQS event sources");
         var patterns = m.FilterPatterns.Select(EventPattern.Parse).ToList();
         var fifo = m.SourceArn.EndsWith(".fifo", StringComparison.Ordinal);
-        var pollers = fifo ? 1 : Math.Min(m.MaximumConcurrency ?? 5, MaxPollers);
-        await Task.WhenAll(Enumerable.Range(0, pollers).Select(_ => Task.Run(() => SqsPollerAsync(account, region, m, access, patterns, stop))));
+        var slots = new SemaphoreSlim(fifo ? 1 : m.MaximumConcurrency ?? 5);
+        var running = new ConcurrentDictionary<Task, byte>();
+        try
+        {
+            while (!stop.IsCancellationRequested)
+            {
+                await slots.WaitAsync(stop);
+                var handedOver = false;
+                try
+                {
+                    var batch = await CollectBatchAsync(account, region, m, access, stop);
+                    if (batch is null || batch.Count == 0) continue;
+                    handedOver = true;
+                    var delivery = Task.Run(async () =>
+                    {
+                        try { await DeliverQueueBatchAsync(account, region, m, access, patterns, batch, stop); }
+                        catch (OperationCanceledException) { }
+                        catch (AwsException e) { SetResult(account, region, m.Uuid, "PROBLEM: " + e.Message); }
+                        finally { slots.Release(); }
+                    });
+                    running[delivery] = 0;
+                    _ = delivery.ContinueWith(t => running.TryRemove(t, out _), TaskScheduler.Default);
+                }
+                finally { if (!handedOver) slots.Release(); }
+            }
+        }
+        finally
+        {
+            try { await Task.WhenAll(running.Keys).WaitAsync(TimeSpan.FromSeconds(5)); }
+            catch (Exception e) when (e is TimeoutException or OperationCanceledException) { }
+        }
     }
 
-    private async Task SqsPollerAsync(string account, string region, EventSourceMapping m, IQueueAccess access, List<EventPattern> patterns, CancellationToken stop)
+    private async Task<List<QueueMessage>?> CollectBatchAsync(string account, string region, EventSourceMapping m, IQueueAccess access, CancellationToken stop)
     {
-        while (!stop.IsCancellationRequested)
+        try
         {
-            try
+            if (RoleOf(account, region, m) is not { } role) { SetResult(account, region, m.Uuid, "PROBLEM: The function does not exist."); await DelayAsync(TimeSpan.FromSeconds(1), stop); return null; }
+            if (!SourceAllowed(account, role, m.Function, "sqs", m.SourceArn))
             {
-                if (RoleOf(account, region, m) is not { } role) { SetResult(account, region, m.Uuid, "PROBLEM: The function does not exist."); await DelayAsync(TimeSpan.FromSeconds(1), stop); continue; }
-                if (!SourceAllowed(account, role, m.Function, "sqs", m.SourceArn))
-                {
-                    SetResult(account, region, m.Uuid, "PROBLEM: The provided execution role does not have permissions to call ReceiveMessage on SQS");
-                    await DelayAsync(TimeSpan.FromSeconds(2), stop);
-                    continue;
-                }
-                var batch = new List<QueueMessage>(await access.ReceiveAsync(m.SourceArn, Math.Min(10, m.BatchSize), TimeSpan.FromSeconds(1), null, stop));
-                if (batch.Count == 0) continue;
-                var timer = Stopwatch.StartNew();
-                var window = TimeSpan.FromSeconds(m.BatchingWindow);
-                long bytes = batch.Sum(x => (long)x.Body.Length);
-                while (batch.Count < m.BatchSize && bytes < BatchPayloadLimit && !stop.IsCancellationRequested)
-                {
-                    var remaining = window - timer.Elapsed;
-                    if (m.BatchingWindow > 0 && remaining <= TimeSpan.Zero) break;
-                    var more = await access.ReceiveAsync(m.SourceArn, Math.Min(10, m.BatchSize - batch.Count), m.BatchingWindow > 0 ? TimeSpan.FromMilliseconds(Math.Min(1000, remaining.TotalMilliseconds)) : TimeSpan.Zero, null, stop);
-                    if (more.Count == 0 && m.BatchingWindow == 0) break;
-                    batch.AddRange(more);
-                    bytes += more.Sum(x => (long)x.Body.Length);
-                }
-                await DeliverQueueBatchAsync(account, region, m, access, patterns, batch, stop);
+                SetResult(account, region, m.Uuid, "PROBLEM: The provided execution role does not have permissions to call ReceiveMessage on SQS");
+                await DelayAsync(TimeSpan.FromSeconds(2), stop);
+                return null;
             }
-            catch (OperationCanceledException) { return; }
-            catch (AwsException e)
+            var batch = new List<QueueMessage>(await access.ReceiveAsync(m.SourceArn, Math.Min(10, m.BatchSize), TimeSpan.FromSeconds(1), null, stop));
+            if (batch.Count == 0) return null;
+            var timer = Stopwatch.StartNew();
+            var window = TimeSpan.FromSeconds(m.BatchingWindow);
+            long bytes = batch.Sum(x => (long)x.Body.Length);
+            while (batch.Count < m.BatchSize && bytes < BatchPayloadLimit && !stop.IsCancellationRequested)
             {
-                SetResult(account, region, m.Uuid, "PROBLEM: " + e.Message);
-                await DelayAsync(TimeSpan.FromSeconds(1), stop);
+                var remaining = window - timer.Elapsed;
+                if (m.BatchingWindow > 0 && remaining <= TimeSpan.Zero) break;
+                var more = await access.ReceiveAsync(m.SourceArn, Math.Min(10, m.BatchSize - batch.Count), m.BatchingWindow > 0 ? TimeSpan.FromMilliseconds(Math.Min(1000, remaining.TotalMilliseconds)) : TimeSpan.Zero, null, stop);
+                if (more.Count == 0 && m.BatchingWindow == 0) break;
+                batch.AddRange(more);
+                bytes += more.Sum(x => (long)x.Body.Length);
             }
+            return batch;
+        }
+        catch (AwsException e)
+        {
+            SetResult(account, region, m.Uuid, "PROBLEM: " + e.Message);
+            await DelayAsync(TimeSpan.FromSeconds(1), stop);
+            return null;
         }
     }
 
@@ -537,7 +568,9 @@ public sealed partial class LambdaService
 
     // ---------------------------------------------------------------- streams
 
-    private static long SequenceOf(JsonObject record) => long.Parse(record["dynamodb"]!["SequenceNumber"]!.GetValue<string>(), CultureInfo.InvariantCulture);
+    private static string SequenceText(JsonObject record) => record["dynamodb"]!["SequenceNumber"]!.GetValue<string>();
+
+    private static long SequenceOf(JsonObject record) => long.Parse(SequenceText(record), CultureInfo.InvariantCulture);
 
     private long LoadPosition(string account, string region, EventSourceMapping m, IStreamAccess access)
     {
@@ -641,7 +674,7 @@ public sealed partial class LambdaService
             if (result.FunctionError is not null) { failedRecords = records; error = result.FunctionError; }
             else if (m.ReportBatchItemFailures)
             {
-                if (!ReadBatchFailures(result.Body, records.Select(r => r.Seq.ToString(CultureInfo.InvariantCulture)).ToHashSet(StringComparer.Ordinal), "itemIdentifier", out var failed))
+                if (!ReadBatchFailures(result.Body, records.Select(r => SequenceText(r.Record)).ToHashSet(StringComparer.Ordinal), "itemIdentifier", out var failed))
                 { failedRecords = records; error = "Unhandled"; }
                 else if (failed.Count > 0)
                 {
@@ -689,7 +722,7 @@ public sealed partial class LambdaService
             ["responseContext"] = context,
             ["DDBStreamBatchInfo"] = new JsonObject
             {
-                ["shardId"] = "shardId-000000000000-00000000", ["startSequenceNumber"] = records[0].Seq.ToString(CultureInfo.InvariantCulture), ["endSequenceNumber"] = records[^1].Seq.ToString(CultureInfo.InvariantCulture),
+                ["shardId"] = "shardId-000000000000-00000000", ["startSequenceNumber"] = SequenceText(records[0].Record), ["endSequenceNumber"] = SequenceText(records[^1].Record),
                 ["approximateArrivalOfFirstRecord"] = Wire.Iso(DateTimeOffset.FromUnixTimeMilliseconds((long)(first * 1000))), ["approximateArrivalOfLastRecord"] = Wire.Iso(DateTimeOffset.FromUnixTimeMilliseconds((long)(lastTime * 1000))),
                 ["batchSize"] = records.Count, ["streamArn"] = m.SourceArn,
             },
