@@ -21,7 +21,7 @@ public sealed partial class SqsService
         var mode = _engine.Options.IamMode;
         if (mode != IamMode.Off)
         {
-            var sourceAccount = d.SourceArn.Split(':') is { Length: 6 } p ? p[4] : q.Account;
+            var sourceAccount = d.SourceArn.Split(':') is { Length: 6 } p && p[4].Length > 0 ? p[4] : d.Caller?.AccountId ?? q.Account;
             var principal = d.Caller ?? Principal.Service(d.SourceService, sourceAccount);
             var context = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase)
             {
