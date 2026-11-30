@@ -11,6 +11,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shell;
 using System.Windows.Shapes;
+using LocalCloud.Desktop.Features;
 using LocalCloud.Desktop.Pages;
 using LocalCloud.Desktop.Services;
 using LocalCloud.Desktop.Theme;
@@ -28,6 +29,7 @@ public sealed partial class MainWindow : Window
     private readonly IReadOnlyList<PageInfo> _pages;
     private readonly Dictionary<string, (PageBase Page, Border Holder)> _instances = new();
     private readonly PageContext _context;
+    private readonly FeatureHost _features = new();
     private readonly List<(DateTime At, string Kind, string Text)> _notifications = new();
     private readonly Grid _overlay = new() { Visibility = Visibility.Collapsed };
     private readonly StackPanel _toasts = new() { VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 20, 44) };
@@ -45,6 +47,7 @@ public sealed partial class MainWindow : Window
 
     public IWorkspace Workspace => _workspace;
     public IReadOnlyList<PageInfo> Pages => _pages;
+    public FeatureHost Features => _features;
     public EngineHost Engine => _engine;
     public string ActivePageId => _workspace.ActiveId ?? "";
 
@@ -65,6 +68,8 @@ public sealed partial class MainWindow : Window
             HideDialogAction = () => HideOverlay(true),
         };
         foreach (var info in _pages) Loc.Register(PageRegistry.Create(info, _context).Strings);
+        _features.ShellChanged = () => Dispatcher.BeginInvoke(() => { BuildTitle(); BuildStatus(); });
+        _features.Start(_context, Notify, OpenPage, Inspect);
 
         var asm = Assembly.GetExecutingAssembly();
         _version = asm.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "0.0.0";
@@ -339,6 +344,7 @@ public sealed partial class MainWindow : Window
     {
         var ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
         var shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
+        if (_features.TryRunShortcut(e.Key == Key.System ? e.SystemKey : e.Key, Keyboard.Modifiers)) { e.Handled = true; return; }
         if (ctrl && (e.Key == Key.K || shift && e.Key == Key.F)) { ShowPalette(); e.Handled = true; }
         else if ((Keyboard.Modifiers & ModifierKeys.Alt) != 0 && e.SystemKey == Key.S) { ShowPalette(); e.Handled = true; }
         else if (ctrl && e.Key == Key.T) { ShowCatalog(); e.Handled = true; }
@@ -415,6 +421,7 @@ public sealed partial class MainWindow : Window
         list.Add(new("catalog", Loc.T("palette.catalog"), null, 0xe145, ShowCatalog));
         list.Add(new("openall", Loc.T("tabs.openAll"), null, 0xe145, OpenEveryTab));
         list.Add(new("layout", Loc.T("palette.layout"), null, 0xe9b0, ResetLayout));
+        foreach (var f in _features.Commands()) list.Add(new(f.Id, f.Title, f.Shortcut ?? f.Detail, f.Icon, f.Run));
         return list;
     }
 

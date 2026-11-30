@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Shell;
+using LocalCloud.Desktop.Features;
 using LocalCloud.Desktop.Pages;
 using LocalCloud.Desktop.Services;
 using LocalCloud.Desktop.Theme;
@@ -73,6 +74,8 @@ public sealed partial class MainWindow
         Put(BuildEngineStrip(), 3);
         var tools = Ui.Row(Ui.BarIcon(0xeb8e, Loc.T("bar.terminal"), () => OpenPage("terminal")), BellButton(), Ui.BarIcon(0xe8b8, Loc.T("bar.settings"), () => OpenPage("settings")));
         Put(tools, 4);
+        var extra = _features.TitleItems();
+        if (extra.Count > 0) Put(Ui.Row([.. extra.Select(ShellButton)]), 7);
 
         var region = new Button { Style = (Style)FindResource("Bar"), Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(10, 0, 6, 0) };
         var regionText = Ui.Text(_engine.Region, Tokens.Type.Body, "GbTx", wrap: false); Literal(regionText);
@@ -91,6 +94,16 @@ public sealed partial class MainWindow
         var caption = Ui.Row(CaptionButton(0xe931, Loc.T("win.min"), () => WindowState = WindowState.Minimized), CaptionButton(0xe3c6, Loc.T("win.max"), () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized), CaptionButton(0xe5cd, Loc.T("win.close"), Close));
         Put(caption, 8);
         _titleHost.Child = grid;
+    }
+
+    private Button ShellButton(ShellItem item)
+    {
+        var b = new Button { Style = (Style)FindResource("Bar"), Padding = new Thickness(8, 0, 8, 0), ToolTip = item.Tooltip ?? item.Text };
+        var label = Ui.Text(item.Text, Tokens.Type.Body, "GbTx", wrap: false); label.Margin = new Thickness(item.Icon is null ? 0 : 6, 0, 0, 0); if (item.Literal) Literal(label);
+        b.Content = item.Icon is { } c ? Ui.Row(Ui.Icon(c, 18, "GbDim"), label) : label;
+        AutomationProperties.SetName(b, item.Tooltip ?? item.Text);
+        b.Click += (_, _) => item.Click?.Invoke();
+        return b;
     }
 
     private Button BellButton() => Ui.BarIcon(0xe7f5, Loc.T("notif.title") + (_notifications.Count > 0 ? $" ({_notifications.Count})" : ""), ShowNotifications);
@@ -367,6 +380,7 @@ public sealed partial class MainWindow
         Add(Loc.T("status.region", _engine.Region));
         Add(Loc.T("status.iam", _engine.Health?["iam"]?.ToString() ?? _engine.IamMode));
         Add(Loc.T("status.affiliation"));
+        foreach (var item in _features.StatusItems()) { var t = Ui.Text(item.Text, Tokens.Type.Caption, "Mut", wrap: false); t.Margin = new Thickness(0, 0, 18, 0); t.ToolTip = item.Tooltip; if (item.Literal) Literal(t); left.Children.Add(t); }
         var grid = new Grid { Margin = new Thickness(16, 0, 8, 0) };
         grid.ColumnDefinitions.Add(new ColumnDefinition());
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });

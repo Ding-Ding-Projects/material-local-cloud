@@ -11,6 +11,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        LaunchOptions.Parse(args);
         string? probe = null;
         string? wording = null;
         for (var i = 0; i < args.Length; i++)

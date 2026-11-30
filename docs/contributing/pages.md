@@ -55,3 +55,47 @@ The console controls live in `Theme/Controls/` and take their text from `Control
 
 A page can supply its own left navigation by overriding `Nav`, `NavSelected` and `NavGo`; call `NavChanged`
 when the entries change. Without it the shell lists every page.
+
+# Adding a feature
+
+A feature is a class under `src/LocalCloud.Desktop/Features/<Name>/` that implements `IFeature` and carries
+`[Feature("id")]`. The shell finds every such class at start, creates it and calls `Init(FeatureContext)`. A
+feature plugs in without editing any shell file. One feature that throws while starting never stops the others;
+its message is kept in `FeatureHost.Failures`.
+
+```csharp
+[Feature("example", Order = 50)]
+public sealed class ExampleFeature : IFeature, ISettingsSection, ICommandSource, IContextMenuSource, IShellContributor
+{
+    private FeatureContext _c = null!;
+    public void Init(FeatureContext context) => _c = context;
+    public IReadOnlyDictionary<string, Str> Strings => ExampleStrings.All;
+
+    public string TitleKey => "example.settings";
+    public FrameworkElement Build(PageContext context) => Ui.Switch(Loc.T("example.on"), context.Settings.GetBool(_c.Key("on"), true), v => context.Settings.Set(_c.Key("on"), v));
+
+    public IEnumerable<FeatureCommand> Commands() => [new("example.run", Loc.T("example.run"), null, 0xe037, () => _c.Notify("done"), "Ctrl+Shift+E")];
+    public IEnumerable<ContextMenuItem> Items(string surface, object? target) => surface == "requests.row" ? [new(Loc.T("example.copy"), 0xe14d, () => { })] : [];
+    public IEnumerable<ShellItem> TitleItems() => [];
+    public IEnumerable<ShellItem> StatusItems() => [new("example", "ready", Literal: true)];
+}
+```
+
+| Seam | What it adds |
+| --- | --- |
+| `IFeature.Strings` | The feature's English and Cantonese text, registered once. Keep it in a file named after the feature. |
+| `ISettingsSection` | A titled card at the end of the Settings page. Rebuilt on language, wording and theme changes. |
+| `ICommandSource` | Commands in the palette. A `Shortcut` such as `Ctrl+Shift+L` also runs the command from the keyboard anywhere in the window. `Commands()` is called each time the palette opens, so titles follow the language. |
+| `IContextMenuSource` | Entries for a named surface. A page offers a surface with `ContextMenus.Attach(element, "requests.row", () => item)` or `ContextMenus.Show(anchor, surface, target)`. |
+| `IShellContributor` | Items in the title bar and the status bar. Call `FeatureContext.ShellChanged()` after they change. |
+
+Settings keys of a feature are `FeatureContext.Key("name")`, which gives `feature.<id>.<name>`, so two features never
+collide. A feature uses `FeatureContext` for settings, the engine, notifications, dialogs and the inspector and never
+reaches into the shell. All the page rules above (strings, literals, dynamic colours, accessible names, motion,
+wording) apply to everything a feature draws.
+
+## Launch switches for checks
+
+`--open-page <id>` opens that page after start. `--engine-data <folder>` points the engine connection at that
+data folder without touching saved settings. `--probe <folder>` runs the layout probe; `--probe-wording <file>`
+adds the personal-wording seam check over every page; `--probe-dock` runs the probe against the real dockview workspace.
