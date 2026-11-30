@@ -2,7 +2,7 @@
 
 ## On main (2026-11-30, afternoon)
 - Engine: IAM, STS, S3, SQS, DynamoDB, KMS, CloudWatch Logs.
-- Desktop: console shell, two-key confirmation, feature seam, close and crash guard, 17 product tools.
+- Desktop: console shell, two-key confirmation, feature seam, close and crash guard, 34 product tools.
 - Checks: 564 engine tests pass, 2 skipped; desktop and feature checks pass; 17 guard process tests pass.
 - Known defects in the merged app: 186 layout findings (unstyled drop-down lists, swatch contrast), the guard file is
   not copied beside a plain build, duplicate menu entry, plain feature pages, Home not yet to its design.
