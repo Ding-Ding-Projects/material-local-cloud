@@ -19,6 +19,7 @@ var thread = new Thread(() =>
     TourChecks.Run(c);
     AccessibilityChecks.Run(c);
     ProgressFormsChecks.Run(c);
+    DimSumChecks.Run(c);
     code = c.Finish();
 });
 thread.SetApartmentState(ApartmentState.STA);

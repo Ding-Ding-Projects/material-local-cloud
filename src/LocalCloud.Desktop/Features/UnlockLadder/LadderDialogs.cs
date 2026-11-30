@@ -16,13 +16,7 @@ public static class LadderDialogs
     private static UnlockLadder? _ladder;
     public static UnlockLadder Ladder => _ladder ??= new UnlockLadder(new LadderLedger(Environment.GetCommandLineArgs().Any(a => a is "--probe" or "--shots") ? Path.Combine(FeaturePaths.DataDirectory, "ladder.json") : LadderLedger.DefaultPath));
 
-    public static readonly IReadOnlyList<DishName> Dishes =
-    [
-        new("hargow", "Shrimp dumpling", "蝦餃"), new("siumai", "Pork and shrimp dumpling", "燒賣"), new("charsiubao", "Barbecue pork bun", "叉燒包"),
-        new("cheungfun", "Steamed rice noodle roll", "腸粉"), new("fungzao", "Braised chicken feet", "鳳爪"), new("eggtart", "Egg tart", "蛋撻"),
-        new("lopgo", "Turnip cake", "蘿蔔糕"), new("lomaigai", "Sticky rice in lotus leaf", "糯米雞"), new("paigwat", "Steamed spareribs", "蒸排骨"),
-        new("sesame", "Sesame ball", "煎堆"), new("mango", "Mango pudding", "芒果布丁"), new("wuhgok", "Taro dumpling", "芋角"),
-    ];
+    public static readonly IReadOnlyList<DishName> Dishes = DimSumRules.OfflineNames;
 
     private static void Card(PageContext ctx, params UIElement[] rows)
     {

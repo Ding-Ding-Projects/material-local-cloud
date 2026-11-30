@@ -103,7 +103,7 @@ public static class PaletteRegistry
         }
         list.AddRange(Commands.Select(c => c.Make()));
         foreach (var p in Providers) { try { list.AddRange(p()); } catch (Exception e) when (e is InvalidOperationException or IOException) { } }
-        if (SchoolModeFeature.Active) list.RemoveAll(e => e.Id is "cmd.language" or "setting.language");
+        if (SchoolModeFeature.Active) list.RemoveAll(e => e.Id is "cmd.language" or "setting.language" or "setting.dimsum");
         return list;
     }
 
