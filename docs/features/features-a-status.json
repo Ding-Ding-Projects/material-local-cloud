@@ -38,7 +38,7 @@
   {
     "id": "motion-editor",
     "state": "partial",
-    "gap": "Per-kind editor, profiles, import/export, persistence built and tested. Shell must call MotionStore.Load at start; Scale not consumed by Motion service; no custom bezier. Not yet probed on hidden desktop.",
+    "gap": "Per-kind editor, profiles, import/export, persistence built and tested; probe clean. Shell must call MotionStore.Load at start; Scale not consumed by Motion service; no custom bezier.",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- motion"
   },
   {
@@ -46,5 +46,11 @@
     "state": "partial",
     "gap": "Git-history reader, filters, Markdown export built and tested; no build step bundles a generated changelog yet; not yet probed on hidden desktop.",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- changelog"
+  },
+  {
+    "id": "offline-docs",
+    "state": "partial",
+    "gap": "Native Markdown reader, search and article links built; probe clean. Docs are not yet copied beside the installed app and features are not linked to their article.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- markdown"
   }
 ]

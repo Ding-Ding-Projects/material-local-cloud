@@ -11,5 +11,6 @@ internal static class Groups
         ("colour", ColourChecks.Run),
         ("motion", MotionChecks.Run),
         ("changelog", ChangelogChecks.Run),
+        ("markdown", MarkdownChecks.Run),
     ];
 }
