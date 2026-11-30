@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>MaterialLocalCloud</AssemblyName>
+    <RootNamespace>LocalCloud.Desktop</RootNamespace>
+    <Version>0.1.0</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <BuildTimestamp Condition="'$(BuildTimestamp)' == ''">$([System.DateTime]::UtcNow.ToString("o"))</BuildTimestamp>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LocalCloud.Client\LocalCloud.Client.csproj" />
+    <ProjectReference Include="..\LocalCloud.Workspace\LocalCloud.Workspace.csproj" />
+    <ProjectReference Include="..\LocalCloud.Host\LocalCloud.Host.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\Fonts\*.ttf" />
+    <EmbeddedResource Include="..\..\docs\parity\product-features.json" LogicalName="product-features.json" />
+    <AssemblyMetadata Include="BuildTimestamp" Value="$(BuildTimestamp)" />
+    <AssemblyMetadata Include="SquirrelAwareVersion" Value="1" />
+  </ItemGroup>
+  <!-- The engine ships beside the desktop app at engine\mlc-engine.exe. -->
+  <Target Name="CopyEngine" AfterTargets="Build">
+    <ItemGroup>
+      <EngineBuild Include="..\LocalCloud.Host\bin\$(Configuration)\net10.0\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(EngineBuild)" DestinationFiles="@(EngineBuild->'$(OutDir)engine\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

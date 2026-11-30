@@ -128,3 +128,21 @@
   host.addEventListener('message', (e) => { const f = commands[e.data.type]; if (f) f(e.data); });
   post('ready', {});
 })();
+
+// Files dropped over the web layer never reach WPF, so small JSON files are read here and handed to the native side.
+(function () {
+  'use strict';
+  const host = window.chrome.webview;
+  window.addEventListener('dragover', (e) => { if (e.dataTransfer && e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+  window.addEventListener('drop', (e) => {
+    if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+    e.preventDefault();
+    const file = e.dataTransfer.files[0];
+    if (file.size > 2 * 1024 * 1024) { host.postMessage({ type: 'fileDrop', name: file.name, tooLarge: true }); return; }
+    file.arrayBuffer().then((buffer) => {
+      let binary = ''; const bytes = new Uint8Array(buffer);
+      for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      host.postMessage({ type: 'fileDrop', name: file.name, base64: btoa(binary) });
+    });
+  });
+})();
