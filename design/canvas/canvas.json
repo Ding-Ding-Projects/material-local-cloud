@@ -1,0 +1,508 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-30T06:33:46Z"
+ },
+ "title": "Material Local Cloud",
+ "launch": {
+  "view": "canvas",
+  "page": "shell"
+ },
+ "pages": [
+  {
+   "id": "shell",
+   "name": "Shell and workspace"
+  },
+  {
+   "id": "home",
+   "name": "Home"
+  },
+  {
+   "id": "storage",
+   "name": "Storage"
+  },
+  {
+   "id": "messaging",
+   "name": "Messaging"
+  },
+  {
+   "id": "compute",
+   "name": "Compute and deployment"
+  },
+  {
+   "id": "security",
+   "name": "Security, keys and secrets"
+  },
+  {
+   "id": "observe",
+   "name": "Observe"
+  },
+  {
+   "id": "settings",
+   "name": "Settings and onboarding"
+  },
+  {
+   "id": "stages",
+   "name": "Stages and errors"
+  },
+  {
+   "id": "safety",
+   "name": "Safety: super confirmation"
+  },
+  {
+   "id": "site",
+   "name": "website and phone"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Shell and docked workspace",
+   "page": "shell",
+   "is_interactive": true
+  },
+  "ShellMin.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 960,
+   "h": 720,
+   "title": "Shell at the minimum Windows size",
+   "page": "shell",
+   "is_interactive": true
+  },
+  "Palette.dc.html": {
+   "x": 3360,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Command palette and New tab catalog",
+   "page": "shell",
+   "is_interactive": true
+  },
+  "Home.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Home: engine health and live requests",
+   "page": "home",
+   "is_interactive": true
+  },
+  "S3.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "S3: buckets, objects and uploads",
+   "page": "storage",
+   "is_interactive": true
+  },
+  "DynamoDb.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "DynamoDB: items, query builder, stream",
+   "page": "storage",
+   "is_interactive": true
+  },
+  "Queues.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "SQS and SNS: fan-out and dead letters",
+   "page": "messaging",
+   "is_interactive": true
+  },
+  "LambdaStudio.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Lambda studio",
+   "page": "compute",
+   "is_interactive": true
+  },
+  "Deploy.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "CloudFormation studio",
+   "page": "compute",
+   "is_interactive": true
+  },
+  "Iam.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "IAM: policy editor and simulator",
+   "page": "security",
+   "is_interactive": true
+  },
+  "KeysAndSecrets.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "KMS, secrets and parameters",
+   "page": "security",
+   "is_interactive": true
+  },
+  "Requests.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Request inspector",
+   "page": "observe",
+   "is_interactive": true
+  },
+  "Topology.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Topology map",
+   "page": "observe",
+   "is_interactive": true
+  },
+  "Settings.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Settings",
+   "page": "settings",
+   "is_interactive": true
+  },
+  "Onboarding.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "First-run wizard",
+   "page": "settings",
+   "is_interactive": true
+  },
+  "Stages.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Stages: loading, empty, offline, success, error",
+   "page": "stages",
+   "is_interactive": true
+  },
+  "Site.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1180,
+   "title": "website home",
+   "page": "site",
+   "is_interactive": true
+  },
+  "SitePhone.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 360,
+   "h": 1480,
+   "title": "website home on a phone",
+   "page": "site",
+   "is_interactive": true
+  },
+  "SuperConfirm.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Super confirmation: two keys and a full slide",
+   "page": "safety",
+   "is_interactive": true
+  },
+  "SuperConfirmNarrow.dc.html": {
+   "x": 1920,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Super confirmation at narrow width",
+   "page": "safety",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "ShellMin.dc.html",
+  "Palette.dc.html",
+  "Home.dc.html",
+  "S3.dc.html",
+  "DynamoDb.dc.html",
+  "Queues.dc.html",
+  "LambdaStudio.dc.html",
+  "Deploy.dc.html",
+  "Iam.dc.html",
+  "KeysAndSecrets.dc.html",
+  "Requests.dc.html",
+  "Topology.dc.html",
+  "Settings.dc.html",
+  "Onboarding.dc.html",
+  "Stages.dc.html",
+  "Site.dc.html",
+  "SitePhone.dc.html",
+  "SuperConfirm.dc.html",
+  "SuperConfirmNarrow.dc.html"
+ ],
+ "notes": {
+  "t_shell": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1900,
+   "maxW": 3200,
+   "page": "shell",
+   "text": "Shell and workspace"
+  },
+  "t_home": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1440,
+   "maxW": 1840,
+   "page": "home",
+   "text": "Home"
+  },
+  "t_storage": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1440,
+   "maxW": 3000,
+   "page": "storage",
+   "text": "Storage"
+  },
+  "t_messaging": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1440,
+   "maxW": 1840,
+   "page": "messaging",
+   "text": "Messaging"
+  },
+  "t_compute": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1900,
+   "maxW": 3000,
+   "page": "compute",
+   "text": "Compute and deployment"
+  },
+  "t_security": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1900,
+   "maxW": 3000,
+   "page": "security",
+   "text": "Security, keys and secrets"
+  },
+  "t_observe": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1440,
+   "maxW": 3000,
+   "page": "observe",
+   "text": "Observe"
+  },
+  "t_settings": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1900,
+   "maxW": 3000,
+   "page": "settings",
+   "text": "Settings and onboarding"
+  },
+  "t_stages": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1440,
+   "maxW": 1840,
+   "page": "stages",
+   "text": "Stages and errors"
+  },
+  "t_site": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1900,
+   "maxW": 2200,
+   "page": "site",
+   "text": "website and phone"
+  },
+  "s_main": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "shell",
+   "text": "The whole application shell: frameless title bar, left rail, dock tabs with close buttons, a split between the S3 browser and live logs, and the inspector. Try: select an object, pause the log, close a tab, and the stage Tweak: workspace, dragging (a tab over the drop targets), dropped. Tweaks: accent, dark, motion, density, stage. Unbuilt: everything on this board; dragging here is a stage, not a real drag."
+  },
+  "s_shellmin": {
+   "x": 2960,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "shell",
+   "text": "The same application at 960 x 720, the smallest supported size. The rail folds to icons, the inspector becomes a drawer and the panes stack. Every action is still reachable. Try: Open details, the Objects and Logs switch, More. Tweaks: accent, dark, motion, density. Unbuilt: all of it; keyboard order is not proved here."
+  },
+  "s_palette": {
+   "x": 4880,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "shell",
+   "text": "Two views of one finder: commands (Ctrl K) and the New tab catalog with every destination. The search has its own regex builder button beside it. Try: type in the search (bucket, queue, key), the regex switch, the category chips, the stage Tweak: commands, catalog. Tweaks: accent, dark, motion, stage. Unbuilt: all of it; the full regex builder panel has no board yet."
+  },
+  "s_home": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "home",
+   "text": "What is running and what just happened: engine health, one live request chart, the twelve services, recent resources and quick actions. Try: the stage Tweak: running, starting (the boot sequence), stopped; move over the chart; Stop engine and Start engine; pick a service tile. Tweaks: accent, dark, motion, density, stage. Unbuilt: all of it; every figure is sample data."
+  },
+  "s_s3": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "storage",
+   "text": "Bucket list, object browser and object inspector in one pane, with the multipart upload tray. Try: pick a bucket, tick objects for bulk actions, switch the inspector between Details, Versions and Policy, the stage Tweak: browsing, uploading, uploaded. Tweaks: accent, dark, motion, density, stage. Unbuilt: all of it; upload progress is drawn, no file moves."
+  },
+  "s_ddb": {
+   "x": 3440,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "storage",
+   "text": "Table items as a typed grid, a query builder made of controls, and index and stream facts. Try: switch Query and Scan, change the sort key condition, Run, pick a row, the stream tab. Tweaks: accent, dark, motion, density. Unbuilt: all of it; consumed capacity is a sample figure."
+  },
+  "s_queues": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "messaging",
+   "text": "One SNS topic fanning out to SQS queues and a Lambda function, with the dead letter queue underneath. Messages travel along the wires when you publish. Try: Publish test message, pick a queue, pick a message, Redrive, the stage Tweak: flowing, error backlog, redriven. Tweaks: accent, dark, motion, density, stage. Unbuilt: all of it."
+  },
+  "s_lambda": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "compute",
+   "text": "Code, test event, invocation timeline and logs for one function. Try: Invoke, hover the timeline bars, the Code, Configuration and Triggers tabs, the stage Tweak: ready, running, succeeded, error. Tweaks: accent, dark, motion, stage. Unbuilt: all of it; the code is sample text and nothing is executed."
+  },
+  "s_deploy": {
+   "x": 3440,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "compute",
+   "text": "Template, dependency graph and change set for one stack. The graph is placed elements, so each resource is selectable. Deploying lights each node as it finishes; a error rolls back in reverse order. Try: pick a node, Deploy, the stage Tweak: review, deploying, complete, rollback. Tweaks: accent, dark, motion, stage. Unbuilt: all of it."
+  },
+  "s_iam": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "security",
+   "text": "Policy editor beside a simulator that shows why a request is allowed or not, step by step. Try: the stage Tweak: allow, explicit deny, implicit deny; change the action in the simulator; switch a statement between Allow and Deny. Tweaks: accent, dark, motion, stage. Unbuilt: all of it; the trace is a worked example."
+  },
+  "s_keys": {
+   "x": 3440,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "security",
+   "text": "KMS keys, secrets with rotation and hidden values, and the parameter tree on one page. Try: the three tabs, Reveal (it hides itself again), rotate, pick a key, the stage Tweak: secrets, keys, parameters. Tweaks: accent, dark, motion, density, stage. Unbuilt: all of it; no real secrets is on this board."
+  },
+  "s_req": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "observe",
+   "text": "Every call the engine answered, with the request, the response and the permission trace. Try: pick a request, filter by result, Replay, the Request, Response and Permission tabs, the density Tweak. Tweaks: accent, dark, motion, density. Unbuilt: all of it; Replay on this board adds a sample row."
+  },
+  "s_topo": {
+   "x": 3440,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "observe",
+   "text": "Map of the resources and what calls what. Wires move only where there is traffic. Try: pick a resource to light its path, the layer chips, the stage Tweak: live, quiet, error path. Tweaks: accent, dark, motion, stage. Unbuilt: all of it; positions are fixed on this board."
+  },
+  "s_settings": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "settings",
+   "text": "Settings with its own search and the regex builder button right beside it. Language preview shows English, Cantonese and both together. Try: search (theme, folder, mode), the regex button, language, IAM mode, Choose folder, the theme switch. Tweaks: accent, dark, motion, stage (english, cantonese, bilingual). Unbuilt: all of it; only the groups shown here have boards."
+  },
+  "s_onb": {
+   "x": 3440,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "settings",
+   "text": "First run inside the application: language, data folder, engine start, command line profile, done. Each step does something and shows its result. Try: Next, Back, Skip, Start engine, the stage Tweak: language, folder, engine, profile, done. Tweaks: accent, dark, motion, stage. Unbuilt: all of it; folder and port checks are sample results."
+  },
+  "s_stages": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "stages",
+   "text": "The five stages every surface needs: loading, empty, offline, success, and the error takeover with the command, exit code, last lines and recovery. The takeover stays until someone dismisses it. Try: the stage Tweak, or the switch at the top. Tweaks: accent, dark, motion, stage. Unbuilt: all of it."
+  },
+  "s_site": {
+   "x": 1520,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "site",
+   "text": "The website home. It looks like a site on purpose and says it is not the runtime. The guided walk is labelled as a demonstration and never claims it ran the installed application. Try: the walk steps, the task cards, the search with its regex builder. Tweaks: accent, dark, motion. Unbuilt: the website itself; the download link has no release behind it yet."
+  },
+  "s_sitephone": {
+   "x": 2360,
+   "y": 0,
+   "w": 320,
+   "fill": "yellow",
+   "page": "site",
+   "text": "The same website on a phone, 360 wide: nothing removed, the menu and search become a sheet and every target is at least 48 px. Try: Menu, the walk steps, the tasks. Tweaks: accent, dark, motion. Unbuilt: the website itself."
+  },
+  "t_safety": {
+   "kind": "title1",
+   "x": 0,
+   "y": -300,
+   "w": 1900,
+   "maxW": 2400,
+   "page": "safety",
+   "text": "Safety: super confirmation"
+  }
+ },
+ "designSystems": []
+}
