@@ -26,6 +26,7 @@ internal static class LayoutProbe
         var shots = Path.Combine(folder, "shots"); Directory.CreateDirectory(shots);
         var findings = new List<Finding>();
         var checks = new List<object>();
+        if (LaunchOptions.ProbeDock) return DockProbe.Run(app, settings, folder);
         var window = new MainWindow(settings, true) { Left = 0, Top = 0 };
         app.MainWindow = window;
         window.Show();
@@ -128,7 +129,7 @@ internal static class LayoutProbe
     }
 
     /// <summary>Waits for entrance motion, so a capture shows the page a person sees.</summary>
-    private static void Settle()
+    internal static void Settle()
     {
         Pump();
         var frame = new DispatcherFrame();
@@ -138,7 +139,7 @@ internal static class LayoutProbe
         Pump();
     }
 
-    private static void PumpUntil(Func<bool> done)
+    internal static void PumpUntil(Func<bool> done)
     {
         var frame = new DispatcherFrame();
         var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(40), DispatcherPriority.Background, (s, _) => { if (done()) { ((DispatcherTimer)s!).Stop(); frame.Continue = false; } }, Dispatcher.CurrentDispatcher);
@@ -146,9 +147,9 @@ internal static class LayoutProbe
         Dispatcher.PushFrame(frame);
     }
 
-    private static void Pump() => Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, () => { });
+    internal static void Pump() => Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, () => { });
 
-    private static void Save(Window window, string path)
+    internal static void Save(Window window, string path)
     {
         var w = (int)Math.Max(1, window.ActualWidth); var h = (int)Math.Max(1, window.ActualHeight);
         var bmp = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
@@ -177,7 +178,7 @@ internal static class LayoutProbe
         return false;
     }
 
-    private static void Analyse(Window window, string where, List<Finding> findings)
+    internal static void Analyse(Window window, string where, List<Finding> findings)
     {
         var bounds = new Rect(0, 0, window.ActualWidth, window.ActualHeight);
         // WPF turns a radius far above half the height into an ellipse across the whole width.

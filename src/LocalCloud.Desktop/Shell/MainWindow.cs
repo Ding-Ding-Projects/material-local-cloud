@@ -51,7 +51,7 @@ public sealed partial class MainWindow : Window
     public EngineHost Engine => _engine;
     public string ActivePageId => _workspace.ActiveId ?? "";
 
-    public MainWindow(Settings settings, bool probe)
+    public MainWindow(Settings settings, bool probe, bool dock = false)
     {
         _settings = settings; _probe = probe;
         Loc.Register(ShellStrings.All);
@@ -87,20 +87,23 @@ public sealed partial class MainWindow : Window
         WindowChrome.SetWindowChrome(this, new WindowChrome { CaptionHeight = 44, ResizeBorderThickness = new Thickness(6), GlassFrameThickness = new Thickness(0, 0, 0, 1), UseAeroCaptionButtons = false, CornerRadius = new CornerRadius(0) });
         Ui.Paint(this, BackgroundProperty, "Bg");
 
-        _workspace = _probe ? new PlainWorkspace() : CreateDock();
+        _workspace = _probe && !dock ? new PlainWorkspace() : CreateDock();
         WireWorkspace();
         Content = BuildRoot();
         ApplySettings(first: true);
         PreviewKeyDown += OnKey;
         PreviewDragOver += (_, e) => { e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; };
         Drop += (_, e) => { if (e.Data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files) HandleWording(ReadSmall(files[0])); };
-        SizeChanged += (_, _) => { var compact = ActualWidth < 1100; if (compact != _compactRail) { _compactRail = compact; BuildTitle(); BuildRail(); } };
+        SizeChanged += (_, _) => { var compact = LogicalWidth < 1100; if (compact != _compactRail) { _compactRail = compact; BuildTitle(); BuildRail(); } };
         settings.Changed += key => { if (_ready && !key.StartsWith("workspace") && !key.StartsWith("onboarding") && !key.StartsWith("engine") && key != "onboarded" && key != "wording.loaded") Dispatcher.BeginInvoke(() => ApplySettings()); };
         Loc.Changed += () => Dispatcher.BeginInvoke(() => RebuildAll());
         _engine.Changed += () => Dispatcher.BeginInvoke(() => { BuildTitle(); BuildFavourites(); BuildStatus(); foreach (var (p, _) in _instances.Values) p.Refresh(); });
-        Loaded += (_, _) => { _compactRail = ActualWidth < 1100; BuildTitle(); BuildRail(); if (!_probe) _engine.Begin(); OpenInitialTabs(); _ready = true; };
+        Loaded += (_, _) => { _compactRail = LogicalWidth < 1100; BuildTitle(); BuildRail(); if (!_probe) _engine.Begin(); OpenInitialTabs(); _ready = true; };
         Closed += (_, _) => _engine.Dispose();
     }
+
+    /// <summary>The width layout decisions use: the content's own width, which a display scale or a probe transform does not change.</summary>
+    private double LogicalWidth => (Content as FrameworkElement)?.ActualWidth is > 0 and var w ? w : ActualWidth;
 
     private static byte[]? ReadSmall(string path)
     {

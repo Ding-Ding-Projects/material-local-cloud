@@ -18,7 +18,7 @@
       this.observer.observe(this.element);
     }
     init() {}
-    dispose() { this.observer.disconnect(); hosts.delete(this.id); report(); }
+    dispose() { this.observer.disconnect(); hosts.delete(this.id); settle(); }
   }
 
   class Tab {
@@ -57,30 +57,48 @@
     createTabComponent: () => new Tab(),
   });
 
+  let lastKey = '';
+  function snapshot() {
+    const panels = [];
+    for (const panel of dock.panels) {
+      const el = hosts.get(panel.id);
+      const visible = !!el && el.isConnected && panel.api.isVisible;
+      const r = visible ? el.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+      panels.push({ id: panel.id, x: r.left, y: r.top, w: r.width, h: r.height, visible: visible && r.width > 0 && r.height > 0 });
+    }
+    return { panels, width: innerWidth, height: innerHeight };
+  }
+  // Posts the rectangles only when something moved, so repeated frames cost nothing.
+  function send() {
+    const s = snapshot();
+    const key = JSON.stringify(s);
+    if (key === lastKey) return;
+    lastKey = key;
+    post('rects', s);
+  }
   function report() {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      const panels = [];
-      for (const panel of dock.panels) {
-        const el = hosts.get(panel.id);
-        const visible = !!el && el.isConnected && panel.api.isVisible;
-        const r = visible ? el.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
-        panels.push({ id: panel.id, x: r.left, y: r.top, w: r.width, h: r.height, visible: visible && r.width > 0 && r.height > 0 });
-      }
-      post('rects', { panels, width: innerWidth, height: innerHeight });
-    });
+    requestAnimationFrame(() => { queued = false; send(); });
+  }
+  // Dockview attaches and sizes a newly shown panel a frame after it announces the change, so one report can describe
+  // the previous tab. Report now, on the next frames and once more shortly after, and let identical frames cost nothing.
+  function settle() {
+    send();
+    let frames = 0;
+    const step = () => { send(); if (++frames < 4) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+    setTimeout(send, 90);
   }
 
   let layoutTimer = 0;
   dock.onDidLayoutChange(() => {
-    report();
+    settle();
     if (restoring) return;
     clearTimeout(layoutTimer);
     layoutTimer = setTimeout(() => post('layout', { layout: JSON.stringify(dock.toJSON()) }), 250);
   });
-  dock.onDidActivePanelChange(() => { post('active', { id: dock.activePanel ? dock.activePanel.id : null }); report(); });
+  dock.onDidActivePanelChange(() => { post('active', { id: dock.activePanel ? dock.activePanel.id : null }); settle(); });
   new ResizeObserver(report).observe(document.getElementById('dock'));
 
   // Any press that starts on dock chrome may become a drag or a splitter move,
@@ -104,10 +122,10 @@
       const reference = m.reference && dock.getPanel(m.reference);
       if (reference) options.position = { referencePanel: m.reference, direction: m.direction || 'within' };
       dock.addPanel(options);
-      report();
+      settle();
     },
     activate(m) { const p = dock.getPanel(m.id); if (p) p.api.setActive(); },
-    close(m) { const p = dock.getPanel(m.id); if (p) p.api.close(); report(); },
+    close(m) { const p = dock.getPanel(m.id); if (p) p.api.close(); settle(); },
     title(m) { const p = dock.getPanel(m.id); if (p) p.api.setTitle(m.title); },
     theme(m) { for (const k of Object.keys(m.colors)) document.documentElement.style.setProperty('--' + k, m.colors[k]); },
     labels(m) { labels = Object.assign(labels, m.values); },
@@ -121,7 +139,7 @@
         post('restored', { ok: false, ids: [], error: String(error && error.message) });
       }
       restoring = false;
-      report();
+      settle();
     },
     snapshot() { post('layout', { layout: JSON.stringify(dock.toJSON()) }); },
   };
