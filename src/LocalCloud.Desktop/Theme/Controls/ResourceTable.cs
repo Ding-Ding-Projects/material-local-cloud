@@ -234,7 +234,7 @@ public sealed class ResourceTable<T> : Border
         var grid = new Grid { MinHeight = 38 };
         ApplyColumns(grid, true);
         var check = new CheckBox { Style = (Style)Application.Current.FindResource("Check"), IsChecked = _selected.Contains(id), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        AutomationProperties.SetName(check, Loc.T("tbl.selectRow", Visible.First().Text(item)));
+        AutomationProperties.SetName(check, Loc.T("tbl.selectRow", Visible.First().Text(item))); check.Tag = "literal-name";
         check.Click += (_, _) => { if (check.IsChecked == true) _selected.Add(id); else _selected.Remove(id); Render(); SelectionChanged?.Invoke(Selected); };
         grid.Children.Add(check);
         var col = 1;
@@ -253,6 +253,7 @@ public sealed class ResourceTable<T> : Border
         }
         var row = new ToggleButton { Content = grid, Style = (Style)Application.Current.FindResource("Row"), IsChecked = _active == id || _selected.Contains(id), HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(0), MinHeight = 38 * Tokens.Density };
         AutomationProperties.SetName(row, string.Join(", ", Visible.Select(c => c.Text(item))));
+        row.Tag = "literal-name"; // the name is the row's own data joined, not a wording string
         row.Click += (_, _) => { _active = id; Render(); ActiveChanged?.Invoke(item); if (_body.Child is Panel p) { var chosen = p.Children.OfType<ToggleButton>().FirstOrDefault(b => b.IsChecked == true); if (chosen is not null) Motion.Flash(chosen, "table-row"); } };
         var isNew = _shownIds.Add(id);
         if (!_rendered || _resort) Motion.Enter(row, _resort ? "table-row" : "list-stagger", Math.Min(index, 12));

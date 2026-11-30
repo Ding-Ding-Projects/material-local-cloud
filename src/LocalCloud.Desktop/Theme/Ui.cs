@@ -151,9 +151,15 @@ public static class Ui
         return panel;
     }
 
+    /// <summary>Faint text a text box shows while it is empty, so a blank box still says what belongs in it.</summary>
+    public static readonly DependencyProperty PlaceholderProperty = DependencyProperty.RegisterAttached("Placeholder", typeof(string), typeof(Ui), new PropertyMetadata(""));
+    public static string GetPlaceholder(DependencyObject d) => (string)d.GetValue(PlaceholderProperty);
+    public static void SetPlaceholder(DependencyObject d, string value) => d.SetValue(PlaceholderProperty, value);
+
     public static TextBox Input(string text, string name, string? hint = null)
     {
         var t = new TextBox { Text = text, ToolTip = hint };
+        SetPlaceholder(t, name);
         AutomationProperties.SetName(t, name);
         return t;
     }

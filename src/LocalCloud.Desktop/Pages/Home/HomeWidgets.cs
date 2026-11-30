@@ -276,7 +276,7 @@ public sealed class HappenedWidget : HomeWidget
             g.Children.Add(dot);
             var text = Literal($"{r.Service}:{r.Operation}  {r.Status}", Tokens.Type.Label, "Tx"); text.Margin = new Thickness(0, 0, 8, 0); Grid.SetColumn(text, 1); g.Children.Add(text);
             var time = Literal(r.Time.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture), Tokens.Type.Caption, "Mut"); Grid.SetColumn(time, 2); g.Children.Add(time);
-            AutomationProperties.SetName(g, $"{r.Service} {r.Operation} {r.Status}");
+            AutomationProperties.SetName(g, $"{r.Service} {r.Operation} {r.Status}"); g.Tag = "literal-name";
             _rows.Children.Add(g);
         }
         if (_rows.Children.Count == 0) _rows.Children.Add(Ui.Muted(d.Running ? Loc.T("home.none") : Loc.T("home.stopped")));

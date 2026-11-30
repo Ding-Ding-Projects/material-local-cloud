@@ -14,6 +14,7 @@ internal static class SimulatorStrings
         ["sim.actions"] = new("Actions", "操作"), ["sim.actionsHint"] = new("One per line, for example s3:GetObject", "每行一個,例如 s3:GetObject"),
         ["sim.resources"] = new("Resources", "資源"), ["sim.resourcesHint"] = new("One ARN per line. * means any resource.", "每行一個 ARN。* 表示任何資源。"),
         ["sim.whatIf"] = new("What if: add a policy", "假設:加入一個政策"), ["sim.whatIfHint"] = new("Optional. It is used for this run only and is never saved.", "可選。只在這次模擬使用,不會儲存。"),
+        ["sim.kind.user"] = new("user", "用戶"), ["sim.kind.role"] = new("role", "角色"), ["sim.kind.group"] = new("group", "群組"),
         ["sim.extra"] = new("Extra policy", "額外政策"), ["sim.tplDeny"] = new("Deny everything in S3", "禁止 S3 所有操作"), ["sim.tplAllow"] = new("Allow everything", "允許所有操作"),
         ["sim.boundary"] = new("Permissions boundary", "權限界限"), ["sim.boundaryHint"] = new("Optional ceiling for this run.", "可選,這次模擬使用的上限。"),
         ["sim.run"] = new("Run simulation", "執行模擬"), ["sim.needAction"] = new("Enter at least one action.", "請至少輸入一個操作。"), ["sim.policyErrors"] = new("Fix the errors in the policy first.", "請先修正政策中的錯誤。"),

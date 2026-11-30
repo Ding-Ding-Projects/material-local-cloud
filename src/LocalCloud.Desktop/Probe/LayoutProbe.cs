@@ -109,7 +109,7 @@ internal static class LayoutProbe
                 }
                 foreach (var el in Descendants<FrameworkElement>(window))
                 {
-                    if (!IsShown(el) || IsLiteral(el)) continue;
+                    if (!IsShown(el) || IsLiteral(el) || el.Tag as string == "literal-name") continue;
                     var name = AutomationProperties.GetName(el);
                     if (name.Length > 0 && Wording.HasReplaceablePhrase(name)) { skipped++; findings.Add(new("wording-skipped-seam", id + " (accessible name)", name)); }
                 }
@@ -228,6 +228,8 @@ internal static class LayoutProbe
                 findings.Add(new("faded-after-entry", where, $"{e.GetType().Name} opacity {e.Opacity:0.00}"));
         Detectors.Overlaps(window, where, findings);
         Detectors.MissingGlyphs(window, where, findings);
+        Detectors.StrayDash(window, where, findings);
+        Detectors.BlankInputs(window, where, findings);
         Detectors.ChromeCut(window, where, findings);
         Detectors.Contrast(window, where, findings);
         Detectors.CutControls(window, where, findings);

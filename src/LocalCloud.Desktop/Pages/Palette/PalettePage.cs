@@ -9,6 +9,9 @@ namespace LocalCloud.Desktop.Pages.Palette;
 [Page("palette", 210, "palette.page", Icon = 0xef7a, Group = "customise")]
 public sealed class PalettePage : PageBase
 {
+    /// <summary>A label that carries a key chord: the chord is a technical name and is never reworded.</summary>
+    private static T Literal<T>(T element) where T : FrameworkElement { element.Tag = "literal"; return element; }
+
     public override IReadOnlyDictionary<string, Str> Strings => PaletteStrings.All;
 
     public override FrameworkElement Build()
@@ -49,7 +52,7 @@ public sealed class PalettePage : PageBase
         var recentText = recents.Count == 0 ? Loc.T("palette.noRecents") : string.Join(", ", recents.Select(id => all.FirstOrDefault(e => e.Id == id)?.Title ?? id));
 
         var body = Ui.Column(0,
-            SettingKit.Section(Loc.T("palette.title"), Ui.Action(Loc.T("palette.open.now") + " (" + PaletteFeature.OpenShortcut + ")", PaletteFeature.Open, "Filled", 0xef7a),
+            SettingKit.Section(Loc.T("palette.title"), Literal(Ui.Action(Loc.T("palette.open.now") + " (" + PaletteFeature.OpenShortcut + ")", PaletteFeature.Open, "Filled", 0xef7a)),
                 SettingKit.Setting("palette.limit", "palette.limit.help", limit),
                 Ui.Muted(Loc.T("palette.recents") + ": " + recentText)),
             SettingKit.Section(Loc.T("palette.shortcuts"), Ui.Muted(Loc.T("palette.shortcuts.help")), search, list,

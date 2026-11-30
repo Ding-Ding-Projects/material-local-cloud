@@ -107,6 +107,29 @@ internal static class Detectors
         }
     }
 
+    /// <summary>An empty text box that shows nothing at all gives no clue what belongs in it.</summary>
+    public static void BlankInputs(Window window, string where, List<Finding> findings)
+    {
+        foreach (var box in Descendants<TextBox>(window))
+        {
+            if (!IsShown(box) || !box.IsEnabled || box.Text.Length != 0 || box.IsReadOnly) continue;
+            if (Descendants<LocalCloud.Desktop.Theme.SearchBox>(window).Any(sb => IsAncestor(sb, box))) continue;
+            var ph = box.Template?.FindName("ph", box) as TextBlock;
+            if (ph is null || ph.Visibility != Visibility.Visible || string.IsNullOrWhiteSpace(ph.Text)) findings.Add(new("blank-input", where, AutomationProperties.GetName(box)));
+        }
+    }
+
+    /// <summary>A line that holds only a dash between the page help and the page body is a placeholder that was never filled in.</summary>
+    public static void StrayDash(Window window, string where, List<Finding> findings)
+    {
+        foreach (var tb in Descendants<TextBlock>(window))
+        {
+            if (!IsShown(tb) || tb.Text.Trim() is not ("-" or "–" or "—")) continue;
+            Rect r; try { r = Bounds(window, tb); } catch (InvalidOperationException) { continue; }
+            if (r.Top > 120 && r.Top < 330 && r.Left > 240) findings.Add(new("stray-dash", where, $"a lone dash at {r.Left:0},{r.Top:0}"));
+        }
+    }
+
     /// <summary>An icon whose code point the shipped symbol font does not carry draws as an empty box.</summary>
     public static void MissingGlyphs(Window window, string where, List<Finding> findings)
     {
@@ -274,8 +297,11 @@ internal static class Detectors
         {
             if (!IsShown(box) || box.Text.Length == 0 || box.TextWrapping != TextWrapping.NoWrap || box.AcceptsReturn) continue;
             var ft = new FormattedText(box.Text, CultureInfo.CurrentCulture, box.FlowDirection, new Typeface(box.FontFamily, box.FontStyle, box.FontWeight, box.FontStretch), box.FontSize, Brushes.Black, 1.0);
-            var room = box.ActualWidth - box.Padding.Left - box.Padding.Right - box.BorderThickness.Left - box.BorderThickness.Right;
-            if (ft.WidthIncludingTrailingWhitespace > room + 1) findings.Add(new("cut-input", where, AutomationProperties.GetName(box) + ": " + box.Text));
+            // The text host inside the template is what really clips the text; its width is the room, whatever the template pads.
+            var room = box.Template?.FindName("PART_ContentHost", box) is FrameworkElement host && host.ActualWidth > 0 ? host.ActualWidth : box.ActualWidth - box.Padding.Left - box.Padding.Right - box.BorderThickness.Left - box.BorderThickness.Right;
+            // The text view inside the box says it directly: content wider than the viewport is cut or scrolled out of sight.
+            var scrolled = box.Template?.FindName("PART_ContentHost", box) is ScrollViewer sv && sv.ViewportWidth > 0 && sv.ExtentWidth > sv.ViewportWidth + 0.5;
+            if (ft.WidthIncludingTrailingWhitespace > room + 1 || scrolled) findings.Add(new("cut-input", where, AutomationProperties.GetName(box) + ": " + box.Text));
         }
         foreach (var b in Descendants<ToggleButton>(window))
         {

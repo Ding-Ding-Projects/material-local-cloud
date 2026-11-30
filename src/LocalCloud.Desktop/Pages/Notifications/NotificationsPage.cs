@@ -97,7 +97,7 @@ public sealed class NotificationsPage : PageBase
             var left = Ui.Row(kind, when); DockPanel.SetDock(left, Dock.Left);
             row.Children.Add(del); row.Children.Add(read); row.Children.Add(left); row.Children.Add(text);
             var card = Ui.Card(row, fill, 10); card.Margin = new Thickness(0, 6, 0, 0); card.CornerRadius = Tokens.Sm;
-            AutomationProperties.SetName(card, Loc.T("notif.kind." + n.Kind) + ": " + n.Text);
+            AutomationProperties.SetName(card, Loc.T("notif.kind." + n.Kind) + ": " + n.Text); card.Tag = "literal-name";
             _list.Children.Add(card);
         }
     }
