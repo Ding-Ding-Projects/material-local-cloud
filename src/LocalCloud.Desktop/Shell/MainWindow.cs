@@ -278,20 +278,22 @@ public sealed partial class MainWindow : Window
         var root = new Grid();
         var body = new Grid();
         body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(44) });
-        body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(34) });
+        body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto, MinHeight = 34 });
         body.RowDefinitions.Add(new RowDefinition());
-        body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(28) });
+        body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto, MinHeight = 28 });
         var middle = new Grid();
         middle.ColumnDefinitions.Add(_railColumn);
         middle.ColumnDefinitions.Add(new ColumnDefinition());
         middle.ColumnDefinitions.Add(_inspectorColumn);
         Grid.SetColumn(_workspaceHost, 1); Grid.SetColumn(_inspectorHost, 2);
         middle.Children.Add(_railHost); middle.Children.Add(_workspaceHost); middle.Children.Add(_inspectorHost);
+        AutomationProperties.SetAutomationId(_titleHost, "chrome.title"); AutomationProperties.SetAutomationId(_favHost, "chrome.favourites"); AutomationProperties.SetAutomationId(_statusHost, "chrome.status");
         Ui.Paint(_railHost, Border.BackgroundProperty, "S1");
         Ui.Paint(_favHost, Border.BackgroundProperty, "S1");
         Ui.Paint(_railHost, Border.BorderBrushProperty, "Ln"); _railHost.BorderThickness = new Thickness(0, 0, 1, 0);
         Ui.Paint(_favHost, Border.BorderBrushProperty, "Ln"); _favHost.BorderThickness = new Thickness(0, 0, 0, 1);
         Ui.Paint(_inspectorHost, Border.BackgroundProperty, "S1");
+        _inspectorHost.ClipToBounds = true; _inspectorHost.Visibility = Visibility.Collapsed;
         Grid.SetRow(_favHost, 1); Grid.SetRow(middle, 2); Grid.SetRow(_statusHost, 3);
         Ui.Paint(_titleHost, Border.BackgroundProperty, "Gb");
         Ui.Paint(_statusHost, Border.BackgroundProperty, "S0");
@@ -329,6 +331,7 @@ public sealed partial class MainWindow : Window
     {
         _inspectorOpen = !_inspectorOpen;
         _inspectorColumn.Width = new GridLength(_inspectorOpen ? 320 : 0);
+        _inspectorHost.Visibility = _inspectorOpen ? Visibility.Visible : Visibility.Collapsed;
     }
 
     public void Inspect(FrameworkElement? content)

@@ -81,7 +81,7 @@ public static class Tokens
         var tx = Parse(palette["Tx"]);
         // The accent is the primary colour; in dark mode it is lifted toward white so it stays readable.
         var primary = IsDark ? Mix(a, Colors.White, 0.38) : a;
-        var onPrimary = Luminance(primary) > 0.4 ? Parse("#17060E") : Colors.White;
+        var onPrimary = Contrast(primary, Colors.White) >= Contrast(primary, Parse("#17060E")) ? Colors.White : Parse("#17060E");
         // Selection and tonal controls use the board's calm blue container, so the accent stays for primary actions.
         var container = Parse(palette["Sel"]);
         var onContainer = Parse(palette["OnSel"]);
@@ -99,6 +99,9 @@ public static class Tokens
         Put(resources, "OnAccent", onPrimary);
         Put(resources, "AccentContainer", container);
         Put(resources, "OnAccentContainer", onContainer);
+        // The vault stage is always dark, so its key colours are bright in both themes.
+        Put(resources, "KeyA", Parse("#F2C94C"));
+        Put(resources, "KeyB", Parse("#7DB8FF"));
         Put(resources, "GbTx", Parse("#E8EAF1"));
         Put(resources, "GbDim", Parse("#BAC0CF"));
         Put(resources, "GbHover", Color.FromArgb(0x26, 255, 255, 255));
