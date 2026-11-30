@@ -73,7 +73,7 @@ public sealed partial class SqsService
         var (src, _, store) = ByArn(c, SqsWire.Str(b, "SourceArn") ?? throw SqsFault.Missing("SourceArn"), "SourceArn", "ListMessageMoveTasks");
         var max = SqsWire.Int(b, "MaxResults") ?? 1;
         if (max is < 1 or > 10) throw SqsFault.Invalid($"Value {max} for parameter MaxResults is invalid. Reason: Must be between 1 and 10.");
-        var rows = store.Read(s => s.Query($"SELECT {MoveColumns} FROM moves WHERE source=$s ORDER BY started DESC, rowid DESC LIMIT $l", MapMove, ("$s", src.Arn), ("$l", max)));
+        var rows = store.Read(s => s.Query($"SELECT {MoveColumns} FROM moves WHERE source=$s ORDER BY started DESC, handle LIMIT $l", MapMove, ("$s", src.Arn), ("$l", max)));
         var results = new JsonArray();
         foreach (var m in rows)
         {
