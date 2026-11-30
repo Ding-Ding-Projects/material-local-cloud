@@ -100,6 +100,27 @@ internal static class LayoutProbe
             Wording.Clear(null);
         }
 
+        // The two-key dialog in each state, in the light and dark themes.
+        foreach (var theme in themes)
+        {
+            window.Width = 1440; window.Height = 960; settings.Set("lang", "en"); settings.Set("theme", theme); window.ApplySettings(); Pump();
+            window.OpenPage("requests"); Settle();
+            var done = window.ShowSuperForProbe(); Settle();
+            var view = SuperConfirmation.SuperView.Current;
+            if (view is null) { findings.Add(new("super-missing", theme, "the dialog did not open")); continue; }
+            Save(window, Path.Combine(shots, $"super-{theme}-0-start.png")); Analyse(window, "super/" + theme, findings);
+            view.ProbeKeyA(); Settle(); Save(window, Path.Combine(shots, $"super-{theme}-1-one-key.png"));
+            view.ProbeSlide(1); Pump(); if (view.ProbePhase != SuperPhase.Idle && view.ProbePhase != SuperPhase.OneKey) findings.Add(new("super-slider-without-keys", theme, view.ProbePhase.ToString()));
+            view.ProbeKeyB(); Settle(); Save(window, Path.Combine(shots, $"super-{theme}-2-armed.png"));
+            view.ProbeSlide(0.55); Settle(); Save(window, Path.Combine(shots, $"super-{theme}-3-partial.png"));
+            view.ProbeSlide(1); Settle(); Save(window, Path.Combine(shots, $"super-{theme}-4-full.png")); Analyse(window, "super-full/" + theme, findings);
+            var release = view.ProbeRelease(); Pump(); Save(window, Path.Combine(shots, $"super-{theme}-5-running.png"));
+            var frame = new DispatcherFrame(); release.ContinueWith(_ => frame.Continue = false, TaskScheduler.FromCurrentSynchronizationContext()); Dispatcher.PushFrame(frame);
+            Settle(); Save(window, Path.Combine(shots, $"super-{theme}-6-done.png"));
+            if (view.ProbePhase != SuperPhase.Succeeded) findings.Add(new("super-not-succeeded", theme, view.ProbePhase.ToString()));
+            view.ProbeClose(); Pump();
+        }
+
         window.Close();
         var report = new { generated = DateTimeOffset.Now, pages, findings = findings.Count, checks, items = findings };
         File.WriteAllText(Path.Combine(folder, "layout-report.json"), JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));

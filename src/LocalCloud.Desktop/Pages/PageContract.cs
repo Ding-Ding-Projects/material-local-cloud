@@ -31,6 +31,11 @@ public sealed class PageContext(Settings settings, EngineHost engine, Action<str
     public Action? ClearWording { get; set; }
     /// <summary>Rebuilds the window and every open page, for example after a language or theme change.</summary>
     public Action? Rebuild { get; set; }
+    /// <summary>Shows a dialog card over the window. Set by the shell.</summary>
+    public Action<FrameworkElement, Action?, Func<bool>?>? ShowDialogAction { get; set; }
+    public Action? HideDialogAction { get; set; }
+    public void ShowDialog(FrameworkElement card, Action? closed = null, Func<bool>? canClose = null) => ShowDialogAction?.Invoke(card, closed, canClose);
+    public void HideDialog() => HideDialogAction?.Invoke();
     public void Open(string pageId) => open(pageId);
     public void Notify(string message, string kind = "info") => notify(message, kind);
     /// <summary>Shows details in the shell's collapsible inspector. Pass null to clear it.</summary>

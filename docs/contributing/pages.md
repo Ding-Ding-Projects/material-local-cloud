@@ -33,8 +33,25 @@ public sealed class QueuesPage : PageBase
 
 ## Shared controls
 
-`Theme/Ui.cs` provides `PageFrame`, `Card`, `Action`, `IconButton`, `Switch`, `Segments`, `Input`, `Pill`
-and `Scroll`; `Theme/SearchBox.cs` provides the filter field with regex and case switches. The richer
-console controls (PageHeader, ResourceTable, SplitPanel, KeyValueSummary, Container, TabStrip, Wizard,
-Flashbar, TagEditor, StatusIndicator, ConfirmDelete, SuperConfirmation) are listed as not built in
-`docs/parity/product-features.json`; a page that needs one builds it in `Theme/` and documents it here.
+`Theme/Ui.cs` provides `PageFrame` (breadcrumbs, `PageHeader`, help line and body; pass a count, an Info
+action and header buttons), `Card`, `Action` (styles `Filled`, `Tonal`, `Outlined`, `Quiet`), `IconButton`,
+`Switch`, `Segments`, `Input`, `Pill`, `Link` and `Scroll`. `Theme/SearchBox.cs` is the filter field with
+regex and case switches. `Theme/Menu.cs` holds `MenuPanel` and `Popups.Show` for menus under a control.
+
+The console controls live in `Theme/Controls/` and take their text from `ControlStrings`:
+
+| Control | Use |
+| --- | --- |
+| `PageHeader` | Title, count, Info link and page actions. Used by `PageFrame`. |
+| `ResourceTable<T>` | Columns (`Column<T>`), filter, sort, paging, checkbox selection, column preferences saved per `prefsKey`, bulk actions (`BulkActions`, `ActionsButton()`), `RefreshButton()`, and `SetItems`, `SetLoading`, `SetError` states. It never calls the engine; the page does. |
+| `SplitPanel` | A main area with a resizable details panel below it. `Open(details)` and `Close()`. |
+| `KeyValueSummary` | Label and value columns for the selected resource. |
+| `Container` | A card with a title, description and actions. |
+| `TabStrip` | Underline tabs; each tab builds its content once. |
+| `Wizard` | Numbered steps, Back, Next and a final action that returns an error message or null. Show it with `Context.ShowDialog(wizard)`. |
+| `Flashbar` | Stacked dismissible messages. |
+| `TagEditor` | Editable key and value pairs. |
+| `StatusIndicator` | A dot and a word for good, warn, bad, info or stopped. |
+
+A page can supply its own left navigation by overriding `Nav`, `NavSelected` and `NavGo`; call `NavChanged`
+when the entries change. Without it the shell lists every page.

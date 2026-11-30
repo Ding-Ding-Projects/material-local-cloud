@@ -162,12 +162,12 @@ public static class Ui
     public static ScrollViewer Scroll(UIElement content) => new() { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false };
 
     /// <summary>The standard page frame: a title, one line of help and the content, scrolling when it must.</summary>
-    public static FrameworkElement PageFrame(string title, string help, UIElement body)
+    public static FrameworkElement PageFrame(string title, string help, UIElement body, int? count = null, Action? info = null, params UIElement[] actions)
     {
         var column = new StackPanel { Margin = new Thickness(24, 16, 24, 24), MaxWidth = 1100, HorizontalAlignment = HorizontalAlignment.Stretch };
         if (title != Loc.T("home.title")) column.Children.Add(Breadcrumbs((Loc.T("crumb.home"), () => Navigate?.Invoke("home")), (title, null)));
-        column.Children.Add(Title(title));
-        var h = Muted(help); h.Margin = new Thickness(0, 4, 0, 16);
+        column.Children.Add(Controls.PageHeader.Create(title, count, info, actions));
+        var h = Muted(help); h.Margin = new Thickness(0, -4, 0, 16);
         column.Children.Add(h);
         column.Children.Add(body);
         var s = Scroll(column);

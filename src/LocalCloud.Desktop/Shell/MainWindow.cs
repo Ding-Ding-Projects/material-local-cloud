@@ -40,6 +40,9 @@ public sealed partial class MainWindow : Window
     private readonly string _version;
     private readonly string _built;
 
+    /// <summary>Probe seam: opens the two-key dialog on a slow action so each state can be captured.</summary>
+    internal Task<bool> ShowSuperForProbe() => SuperConfirmation.ShowAsync(_context, new SuperRequest("Delete bucket invoice-archive", "This cannot be undone. Every object and every version is erased.", [("Bucket", "invoice-archive"), ("Objects", "128, 412 versions"), ("Size", "48,444,211 bytes")], async () => await Task.Delay(1800)));
+
     public IWorkspace Workspace => _workspace;
     public IReadOnlyList<PageInfo> Pages => _pages;
     public EngineHost Engine => _engine;
@@ -49,6 +52,7 @@ public sealed partial class MainWindow : Window
     {
         _settings = settings; _probe = probe;
         Loc.Register(ShellStrings.All);
+        Loc.Register(Theme.Controls.ControlStrings.All);
         _engine = new EngineHost(settings);
         _pages = PageRegistry.Discover();
         Ui.Navigate = OpenPage;
@@ -57,6 +61,8 @@ public sealed partial class MainWindow : Window
             ApplyWording = HandleWording,
             ClearWording = ClearWording,
             Rebuild = () => RebuildAll(),
+            ShowDialogAction = (card, closed, canClose) => ShowOverlay(card, closed, canClose),
+            HideDialogAction = () => HideOverlay(true),
         };
         foreach (var info in _pages) Loc.Register(PageRegistry.Create(info, _context).Strings);
 
@@ -130,7 +136,7 @@ public sealed partial class MainWindow : Window
     private void WireWorkspace()
     {
         _workspace.CloseRequested += RequestClose;
-        _workspace.ActiveChanged += _ => { if (_ready) { NoteRecent(_workspace.ActiveId); BuildRail(); BuildStatus(); if (_workspace.ActiveId is { } id && _instances.TryGetValue(id, out var x)) x.Page.Refresh(); } };
+        _workspace.ActiveChanged += _ => { if (_ready) { if (_overlay.Visibility == Visibility.Visible && _overlayCloseOnTab) HideOverlay(true); NoteRecent(_workspace.ActiveId); BuildRail(); BuildStatus(); if (_workspace.ActiveId is { } id && _instances.TryGetValue(id, out var x)) x.Page.Refresh(); } };
         _workspace.LayoutChanged += l => { if (_workspace is DockWorkspace) _settings.Set("workspace.layout", l); };
         _workspace.FileDropped += b => Dispatcher.BeginInvoke(() => HandleWording(b));
         _workspaceHost.Child = _workspace.View;
@@ -360,8 +366,9 @@ public sealed partial class MainWindow : Window
 
     // ---- overlays -------------------------------------------------------------------------------------------
 
-    private void ShowOverlay(FrameworkElement card, Action? closed = null)
+    private void ShowOverlay(FrameworkElement card, Action? closed = null, Func<bool>? canClose = null)
     {
+        _overlayCanClose = canClose;
         _overlay.Children.Clear();
         var scrim = new Border { Child = new Grid { Children = { card } } };
         Ui.Paint(scrim, Border.BackgroundProperty, "Scrim");
@@ -373,16 +380,21 @@ public sealed partial class MainWindow : Window
         Motion.Enter(card, "dialog");
     }
 
-    public void HideOverlay()
+    private Func<bool>? _overlayCanClose;
+    private bool _overlayCloseOnTab = true;
+
+    public void HideOverlay(bool force = false)
     {
         if (_overlay.Visibility != Visibility.Visible) return;
+        if (!force && _overlayCanClose?.Invoke() == false) return;
+        _overlayCanClose = null;
         _overlay.Visibility = Visibility.Collapsed; _overlay.Children.Clear();
         var c = _overlayClosed; _overlayClosed = null; c?.Invoke();
     }
 
     private void Confirm(string title, string body, string keep, string discard, Action onDiscard)
     {
-        var card = Ui.Card(Ui.Column(12, Ui.Heading(title), Ui.Text(body), Ui.Row(Ui.Action(keep, HideOverlay, "Tonal"), new Border { Width = 8 }, Ui.Action(discard, () => { HideOverlay(); onDiscard(); }))), "S2", 24);
+        var card = Ui.Card(Ui.Column(12, Ui.Heading(title), Ui.Text(body), Ui.Row(Ui.Action(keep, () => HideOverlay(), "Tonal"), new Border { Width = 8 }, Ui.Action(discard, () => { HideOverlay(); onDiscard(); }))), "S2", 24);
         card.Width = 420; card.CornerRadius = Tokens.Lg;
         ShowOverlay(card);
     }
