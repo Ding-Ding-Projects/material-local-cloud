@@ -31,11 +31,11 @@ public sealed partial class MainWindow : Window
     private readonly List<(DateTime At, string Kind, string Text)> _notifications = new();
     private readonly Grid _overlay = new() { Visibility = Visibility.Collapsed };
     private readonly StackPanel _toasts = new() { VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 20, 44) };
-    private readonly Border _railHost = new(), _titleHost = new(), _statusHost = new(), _inspectorHost = new(), _workspaceHost = new();
+    private readonly Border _railHost = new(), _titleHost = new(), _favHost = new(), _statusHost = new(), _inspectorHost = new(), _workspaceHost = new();
     private readonly ColumnDefinition _railColumn = new(), _inspectorColumn = new() { Width = new GridLength(0) };
     private IWorkspace _workspace;
     private FrameworkElement? _inspected;
-    private bool _compactRail, _inspectorOpen, _ready;
+    private bool _compactRail, _railCollapsed, _inspectorOpen, _ready;
     private Action? _overlayClosed;
     private readonly string _version;
     private readonly string _built;
@@ -51,6 +51,7 @@ public sealed partial class MainWindow : Window
         Loc.Register(ShellStrings.All);
         _engine = new EngineHost(settings);
         _pages = PageRegistry.Discover();
+        Ui.Navigate = OpenPage;
         _context = new PageContext(settings, _engine, OpenPage, Notify, Inspect)
         {
             ApplyWording = HandleWording,
@@ -72,7 +73,7 @@ public sealed partial class MainWindow : Window
         UseLayoutRounding = true;
         AllowDrop = true;
         Icon = null;
-        WindowChrome.SetWindowChrome(this, new WindowChrome { CaptionHeight = 48, ResizeBorderThickness = new Thickness(6), GlassFrameThickness = new Thickness(0, 0, 0, 1), UseAeroCaptionButtons = false, CornerRadius = new CornerRadius(0) });
+        WindowChrome.SetWindowChrome(this, new WindowChrome { CaptionHeight = 44, ResizeBorderThickness = new Thickness(6), GlassFrameThickness = new Thickness(0, 0, 0, 1), UseAeroCaptionButtons = false, CornerRadius = new CornerRadius(0) });
         Ui.Paint(this, BackgroundProperty, "Bg");
 
         _workspace = _probe ? new PlainWorkspace() : CreateDock();
@@ -82,11 +83,11 @@ public sealed partial class MainWindow : Window
         PreviewKeyDown += OnKey;
         PreviewDragOver += (_, e) => { e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; };
         Drop += (_, e) => { if (e.Data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files) HandleWording(ReadSmall(files[0])); };
-        SizeChanged += (_, _) => { var compact = ActualWidth < 1100; if (compact != _compactRail) { _compactRail = compact; BuildRail(); } };
+        SizeChanged += (_, _) => { var compact = ActualWidth < 1100; if (compact != _compactRail) { _compactRail = compact; BuildTitle(); BuildRail(); } };
         settings.Changed += key => { if (_ready && !key.StartsWith("workspace") && !key.StartsWith("onboarding") && !key.StartsWith("engine") && key != "onboarded" && key != "wording.loaded") Dispatcher.BeginInvoke(() => ApplySettings()); };
         Loc.Changed += () => Dispatcher.BeginInvoke(() => RebuildAll());
-        _engine.Changed += () => Dispatcher.BeginInvoke(() => { BuildTitle(); BuildStatus(); foreach (var (p, _) in _instances.Values) p.Refresh(); });
-        Loaded += (_, _) => { _compactRail = ActualWidth < 1100; BuildRail(); if (!_probe) _engine.Begin(); OpenInitialTabs(); _ready = true; };
+        _engine.Changed += () => Dispatcher.BeginInvoke(() => { BuildTitle(); BuildFavourites(); BuildStatus(); foreach (var (p, _) in _instances.Values) p.Refresh(); });
+        Loaded += (_, _) => { _compactRail = ActualWidth < 1100; BuildTitle(); BuildRail(); if (!_probe) _engine.Begin(); OpenInitialTabs(); _ready = true; };
         Closed += (_, _) => _engine.Dispose();
     }
 
@@ -105,7 +106,7 @@ public sealed partial class MainWindow : Window
         Motion.Master = _settings.GetBool("motion.master", true);
         Motion.Speed = _settings.GetDouble("motion.speed", 1);
         Wording.Suspended = _settings.GetBool("school", false);
-        Tokens.Apply(Application.Current.Resources, _settings.GetString("theme", "dark"), _settings.GetString("accent", Tokens.DefaultAccent), _settings.GetBool("contrast", false));
+        Tokens.Apply(Application.Current.Resources, _settings.GetString("theme", "light"), _settings.GetString("accent", Tokens.DefaultAccent), _settings.GetBool("contrast", false));
         PushDockTheme();
         Loc.Configure(lang, _settings.GetInt("funny", 0), _settings.GetBool("emoji", true));
         if (first) return;
@@ -129,7 +130,7 @@ public sealed partial class MainWindow : Window
     private void WireWorkspace()
     {
         _workspace.CloseRequested += RequestClose;
-        _workspace.ActiveChanged += _ => { if (_ready) { BuildRail(); BuildStatus(); if (_workspace.ActiveId is { } id && _instances.TryGetValue(id, out var x)) x.Page.Refresh(); } };
+        _workspace.ActiveChanged += _ => { if (_ready) { NoteRecent(_workspace.ActiveId); BuildRail(); BuildStatus(); if (_workspace.ActiveId is { } id && _instances.TryGetValue(id, out var x)) x.Page.Refresh(); } };
         _workspace.LayoutChanged += l => { if (_workspace is DockWorkspace) _settings.Set("workspace.layout", l); };
         _workspace.FileDropped += b => Dispatcher.BeginInvoke(() => HandleWording(b));
         _workspaceHost.Child = _workspace.View;
@@ -175,6 +176,7 @@ public sealed partial class MainWindow : Window
         if (_instances.TryGetValue(id, out var existing)) return existing;
         var info = _pages.First(p => p.Meta.Id == id);
         var page = PageRegistry.Create(info, _context);
+        page.NavChanged = BuildRail;
         var holder = new Border { Child = SafeBuild(page) };
         Ui.Paint(holder, Border.BackgroundProperty, "Bg");
         _instances[id] = (page, holder);
@@ -258,27 +260,31 @@ public sealed partial class MainWindow : Window
         if (_overlay.Visibility == Visibility.Visible) { /* the open dialog was built in the previous language and closes on change */ HideOverlay(); }
     }
 
-    private void BuildChrome() { BuildTitle(); BuildRail(); BuildStatus(); BuildInspector(); }
+    private void BuildChrome() { BuildTitle(); BuildFavourites(); BuildRail(); BuildStatus(); BuildInspector(); }
 
     private Grid BuildRoot()
     {
         var root = new Grid();
         var body = new Grid();
-        body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(48) });
+        body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(44) });
+        body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(34) });
         body.RowDefinitions.Add(new RowDefinition());
-        body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(32) });
+        body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(28) });
         var middle = new Grid();
         middle.ColumnDefinitions.Add(_railColumn);
         middle.ColumnDefinitions.Add(new ColumnDefinition());
         middle.ColumnDefinitions.Add(_inspectorColumn);
         Grid.SetColumn(_workspaceHost, 1); Grid.SetColumn(_inspectorHost, 2);
         middle.Children.Add(_railHost); middle.Children.Add(_workspaceHost); middle.Children.Add(_inspectorHost);
-        Ui.Paint(_railHost, Border.BackgroundProperty, "S0");
+        Ui.Paint(_railHost, Border.BackgroundProperty, "S1");
+        Ui.Paint(_favHost, Border.BackgroundProperty, "S1");
+        Ui.Paint(_railHost, Border.BorderBrushProperty, "Ln"); _railHost.BorderThickness = new Thickness(0, 0, 1, 0);
+        Ui.Paint(_favHost, Border.BorderBrushProperty, "Ln"); _favHost.BorderThickness = new Thickness(0, 0, 0, 1);
         Ui.Paint(_inspectorHost, Border.BackgroundProperty, "S1");
-        Grid.SetRow(middle, 1); Grid.SetRow(_statusHost, 2);
-        Ui.Paint(_titleHost, Border.BackgroundProperty, "S0");
+        Grid.SetRow(_favHost, 1); Grid.SetRow(middle, 2); Grid.SetRow(_statusHost, 3);
+        Ui.Paint(_titleHost, Border.BackgroundProperty, "Gb");
         Ui.Paint(_statusHost, Border.BackgroundProperty, "S0");
-        body.Children.Add(_titleHost); body.Children.Add(middle); body.Children.Add(_statusHost);
+        body.Children.Add(_titleHost); body.Children.Add(_favHost); body.Children.Add(middle); body.Children.Add(_statusHost);
         root.Children.Add(body);
         _overlay.Children.Add(new Border());
         System.Windows.Controls.Panel.SetZIndex(_overlay, 50);
@@ -290,134 +296,7 @@ public sealed partial class MainWindow : Window
         return root;
     }
 
-    // ---- title bar ------------------------------------------------------------------------------------------
-
-    private void BuildTitle()
-    {
-        var grid = new Grid { Margin = new Thickness(12, 0, 0, 0) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 140 });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-        var mark = new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(8), VerticalAlignment = VerticalAlignment.Center, Child = Ui.Icon(0xf15c, 18, "OnAccent") };
-        Ui.Paint(mark, Border.BackgroundProperty, "Accent");
-        var name = Ui.Text(Loc.T("app.name"), 14, "Tx", FontWeights.SemiBold, wrap: false);
-        var sub = Ui.Text($"{_version} · {Loc.T("app.updated", _built)}", Tokens.Type.Caption, "Mut", wrap: false);
-        var brand = Ui.Row(mark, new StackPanel { Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Children = { name, sub } });
-        grid.Children.Add(brand);
-        WindowChrome.SetIsHitTestVisibleInChrome(brand, false);
-
-        var search = new Button { Style = (Style)FindResource("Quiet"), Margin = new Thickness(24, 0, 24, 0), MaxWidth = 460, HorizontalAlignment = HorizontalAlignment.Stretch, Height = 36, Padding = new Thickness(14, 0, 14, 0) };
-        var inner = new Grid();
-        inner.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        inner.ColumnDefinitions.Add(new ColumnDefinition());
-        inner.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        inner.Children.Add(Ui.Icon(0xef7a, 18));
-        var hint = Ui.Text(Loc.T("shell.search"), Tokens.Type.Body, "Mut", wrap: false); hint.Margin = new Thickness(10, 0, 12, 0); Grid.SetColumn(hint, 1); inner.Children.Add(hint);
-        var key = Ui.Text("Ctrl K", Tokens.Type.Caption, "Mut", mono: true, wrap: false); Grid.SetColumn(key, 2); Literal(key); inner.Children.Add(key);
-        search.Content = inner; AutomationProperties.SetName(search, Loc.T("shell.search"));
-        Ui.Paint(search, BackgroundProperty, "S2");
-        search.Click += (_, _) => ShowPalette();
-        Grid.SetColumn(search, 1); grid.Children.Add(search);
-        WindowChrome.SetIsHitTestVisibleInChrome(search, true);
-
-        var engine = BuildEngineStrip();
-        Grid.SetColumn(engine, 2); grid.Children.Add(engine);
-        WindowChrome.SetIsHitTestVisibleInChrome(engine, true);
-
-        var caption = Ui.Row(CaptionButton(0xe931, Loc.T("win.min"), () => WindowState = WindowState.Minimized), CaptionButton(0xe3c6, Loc.T("win.max"), () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized), CaptionButton(0xe5cd, Loc.T("win.close"), Close));
-        Grid.SetColumn(caption, 3); grid.Children.Add(caption);
-        _titleHost.Child = grid;
-    }
-
     private static void Literal(FrameworkElement e) => e.Tag = "literal";
-
-    private Button CaptionButton(int glyph, string name, Action click)
-    {
-        var b = Ui.IconButton(glyph, name, click);
-        b.Width = 46; b.Height = 48; b.MinHeight = 48;
-        WindowChrome.SetIsHitTestVisibleInChrome(b, true);
-        return b;
-    }
-
-    private FrameworkElement BuildEngineStrip()
-    {
-        var s = _engine.State;
-        var (text, fill, fore) = s switch
-        {
-            EngineState.Running => (Loc.T("engine.running"), "GoodC", "Good"),
-            EngineState.Starting => (Loc.T("engine.starting"), "InfoC", "Info"),
-            EngineState.Stopping => (Loc.T("engine.stopping"), "WarnC", "Warn"),
-            EngineState.Failed => (Loc.T("engine.failed"), "BadC", "Bad"),
-            _ => (Loc.T("engine.stopped"), "S3", "Dim"),
-        };
-        var pill = Ui.Pill(text, fill, fore); pill.Margin = new Thickness(0, 0, 6, 0); pill.VerticalAlignment = VerticalAlignment.Center;
-        if (_engine.Error is { } err) pill.ToolTip = err;
-        AutomationProperties.SetName(pill, text);
-        var running = s == EngineState.Running;
-        var busy = s is EngineState.Starting or EngineState.Stopping;
-        var start = Ui.IconButton(0xe037, Loc.T("engine.start"), () => _ = _engine.StartAsync()); start.IsEnabled = !running && !busy;
-        var stop = Ui.IconButton(0xe047, Loc.T("engine.stop"), () => _ = _engine.StopAsync()); stop.IsEnabled = running;
-        var restart = Ui.IconButton(0xf053, Loc.T("engine.restart"), () => _ = _engine.RestartAsync()); restart.IsEnabled = running;
-        return Ui.Row(pill, start, stop, restart);
-    }
-
-    // ---- rail -----------------------------------------------------------------------------------------------
-
-    private void BuildRail()
-    {
-        _railColumn.Width = new GridLength(_compactRail ? 64 : 220);
-        var panel = new StackPanel { Margin = new Thickness(8, 12, 8, 8) };
-        foreach (var group in _pages.GroupBy(p => p.Meta.Group))
-        {
-            if (!_compactRail) { var h = Ui.Text(Loc.T("group." + group.Key), Tokens.Type.Caption, "Mut", FontWeights.Medium, wrap: false); h.Margin = new Thickness(12, 10, 0, 4); panel.Children.Add(h); }
-            else panel.Children.Add(new Border { Height = 12 });
-            foreach (var info in group)
-            {
-                var title = Loc.T(info.Meta.TitleKey);
-                var open = _workspace.OpenIds.Contains(info.Meta.Id);
-                var content = new StackPanel { Orientation = Orientation.Horizontal };
-                var icon = Ui.Icon(info.Meta.Icon, 20, open ? "Dim" : "Mut");
-                content.Children.Add(icon);
-                if (!_compactRail) { var l = new TextBlock { Text = title, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 140 }; content.Children.Add(l); }
-                var b = new ToggleButton { Content = content, IsChecked = _workspace.ActiveId == info.Meta.Id, Style = (Style)FindResource("Choice"), Margin = new Thickness(0, 1, 0, 1), ToolTip = title, HorizontalContentAlignment = HorizontalAlignment.Left };
-                if (_compactRail) b.Padding = new Thickness(0); if (_compactRail) b.Width = 48;
-                AutomationProperties.SetName(b, title);
-                var id = info.Meta.Id;
-                b.Click += (_, _) => OpenPage(id);
-                panel.Children.Add(b);
-            }
-        }
-        var more = new ToggleButton { Style = (Style)FindResource("Choice"), Margin = new Thickness(0, 12, 0, 0), Padding = _compactRail ? new Thickness(0) : new Thickness(12, 0, 12, 0), ToolTip = Loc.T("tabs.new") };
-        more.Content = Ui.Row(Ui.Icon(0xe145, 20, "Accent"), _compactRail ? new TextBlock { Width = 0 } : new TextBlock { Text = Loc.T("tabs.new"), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
-        if (_compactRail) more.Width = 48;
-        AutomationProperties.SetName(more, Loc.T("tabs.new"));
-        more.Click += (_, _) => { more.IsChecked = false; ShowCatalog(); };
-        panel.Children.Add(more);
-        _railHost.Child = Ui.Scroll(panel);
-    }
-
-    // ---- status bar and inspector ---------------------------------------------------------------------------
-
-    private void BuildStatus()
-    {
-        var c = _engine.Connection;
-        var left = Ui.Row();
-        void Add(string text, bool mono = false, bool literal = false) { var t = Ui.Text(text, Tokens.Type.Caption, "Mut", mono: mono, wrap: false); t.Margin = new Thickness(0, 0, 18, 0); if (literal) Literal(t); left.Children.Add(t); }
-        Add(Loc.T("status.offline"));
-        Add(Loc.T("status.account", c?.Account ?? "000000000000"));
-        Add(Loc.T("status.region", c?.Region ?? "us-east-1"));
-        Add(Loc.T("status.iam", _engine.Health?["iam"]?.ToString() ?? _engine.IamMode));
-        var grid = new Grid { Margin = new Thickness(16, 0, 8, 0) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition());
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.Children.Add(left);
-        var bell = Ui.IconButton(0xe7f5, Loc.T("notif.title") + (_notifications.Count > 0 ? $" ({_notifications.Count})" : ""), ShowNotifications); bell.Height = 30; bell.MinHeight = 30;
-        var insp = Ui.IconButton(0xe88e, Loc.T("inspector.toggle"), ToggleInspector); insp.Height = 30; insp.MinHeight = 30;
-        var tail = Ui.Row(bell, insp); Grid.SetColumn(tail, 1); grid.Children.Add(tail);
-        _statusHost.Child = grid;
-    }
 
     private void BuildInspector()
     {
@@ -455,6 +334,7 @@ public sealed partial class MainWindow : Window
         var ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
         var shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
         if (ctrl && (e.Key == Key.K || shift && e.Key == Key.F)) { ShowPalette(); e.Handled = true; }
+        else if ((Keyboard.Modifiers & ModifierKeys.Alt) != 0 && e.SystemKey == Key.S) { ShowPalette(); e.Handled = true; }
         else if (ctrl && e.Key == Key.T) { ShowCatalog(); e.Handled = true; }
         else if (ctrl && e.Key == Key.W && _workspace.ActiveId is { } id) { RequestClose(id); e.Handled = true; }
         else if (e.Key == Key.Escape && _overlay.Visibility == Visibility.Visible) { HideOverlay(); e.Handled = true; }

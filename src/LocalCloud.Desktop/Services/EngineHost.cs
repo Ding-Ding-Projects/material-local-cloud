@@ -32,6 +32,8 @@ public sealed class EngineHost : IDisposable
     public string DataFolder => _settings.GetString("engine.data", EngineConnection.DefaultDataFolder);
     public int Port => _settings.GetInt("engine.port", 4566);
     public string IamMode => _settings.GetString("engine.iam", "Enforce");
+    /// <summary>The region calls are signed for. A person's choice in the title bar wins over the engine's default.</summary>
+    public string Region => _settings.GetString("region", "") is { Length: > 0 } r ? r : Connection?.Region ?? "us-east-1";
     public bool CanStart => EngineProcess.FindExecutable() is not null;
 
     public void Begin()
@@ -52,7 +54,7 @@ public sealed class EngineHost : IDisposable
         }
         try
         {
-            if (_client is null || _client.Connection != connection) { _client?.Dispose(); _client = new EngineClient(connection); }
+            if (_client is null || _client.Connection != Effective(connection)) { _client?.Dispose(); _client = new EngineClient(Effective(connection)); }
             Health = await _client.ControlAsync<JsonObject>("/health");
             Connection = connection;
             if (State != EngineState.Running) SetState(EngineState.Running, null, connection);
@@ -72,7 +74,7 @@ public sealed class EngineHost : IDisposable
         {
             var args = new List<string> { "--port", Port.ToString(), "--iam", IamMode };
             var result = await EngineProcess.StartAsync(executable, DataFolder, args);
-            if (result.Connection is { } c) { Connection = c; _client?.Dispose(); _client = new EngineClient(c); }
+            if (result.Connection is { } c) { Connection = c; _client?.Dispose(); _client = new EngineClient(Effective(c)); }
             _busy = false;
             SetState(result.Connection is null ? EngineState.Failed : EngineState.Running, result.Error, result.Connection);
         }
@@ -102,6 +104,16 @@ public sealed class EngineHost : IDisposable
         if (_client is null) throw new InvalidOperationException("The engine is not running.");
         var who = await _client.QueryAsync("sts", "GetCallerIdentity", "2011-06-15");
         return who.Element("Arn")?.Value ?? who.Element("GetCallerIdentityResult")?.Element("Arn")?.Value ?? "ok";
+    }
+
+    private EngineConnection Effective(EngineConnection c) => _settings.GetString("region", "") is { Length: > 0 } r && r != c.Region ? c with { Region = r } : c;
+
+    /// <summary>Signs later calls for the chosen region.</summary>
+    public void ApplyRegion()
+    {
+        if (Connection is not { } c) { Changed?.Invoke(); return; }
+        _client?.Dispose(); _client = new EngineClient(Effective(c));
+        Changed?.Invoke();
     }
 
     private void SetState(EngineState state, string? error, EngineConnection? connection)

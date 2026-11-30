@@ -30,7 +30,7 @@ public static class Ui
     /// <summary>A Material Symbols glyph. The code point is the symbol's, for example 0xe9b0 for home.</summary>
     public static TextBlock Icon(int codepoint, double size = 20, string brush = "Dim")
     {
-        var t = new TextBlock { Text = char.ConvertFromUtf32(codepoint), FontSize = size, FontFamily = (FontFamily)Application.Current.FindResource("SymbolsFont"), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Width = size + 2, TextAlignment = TextAlignment.Center };
+        var t = new TextBlock { Text = char.ConvertFromUtf32(codepoint), FontSize = size, FontFamily = codepoint is >= 0x2000 and < 0xE000 ? new FontFamily("Segoe UI Symbol") : (FontFamily)Application.Current.FindResource("SymbolsFont"), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Width = size + 2, TextAlignment = TextAlignment.Center };
         return Paint(t, TextBlock.ForegroundProperty, brush);
     }
 
@@ -72,10 +72,48 @@ public static class Ui
 
     public static Button IconButton(int codepoint, string name, Action click)
     {
-        var b = new Button { Content = Icon(codepoint, 20, "Dim"), Style = (Style)Application.Current.FindResource("Quiet"), Padding = new Thickness(0), Width = 40, Height = 40, ToolTip = name };
+        var b = new Button { Content = Icon(codepoint, 20, "Dim"), Style = (Style)Application.Current.FindResource("Quiet"), Padding = new Thickness(0), Width = 36, Height = 36, ToolTip = name };
         AutomationProperties.SetName(b, name);
         b.Click += (_, _) => click();
         return b;
+    }
+
+    /// <summary>An icon button for the dark global bar.</summary>
+    public static Button BarIcon(int codepoint, string name, Action click)
+    {
+        var b = new Button { Content = Icon(codepoint, 20, "GbDim"), Style = (Style)Application.Current.FindResource("Bar"), Padding = new Thickness(0), Width = 36, Height = 36, ToolTip = name };
+        AutomationProperties.SetName(b, name);
+        b.Click += (_, _) => click();
+        return b;
+    }
+
+    /// <summary>Set by the shell: opens a page by id, so a breadcrumb or link can navigate.</summary>
+    public static Action<string>? Navigate { get; set; }
+
+    /// <summary>A link-coloured text button, as used in breadcrumbs and tables.</summary>
+    public static Button Link(string text, Action click, string? name = null)
+    {
+        var t = Text(text, Tokens.Type.Body, "Link", wrap: false);
+        t.TextDecorations = null;
+        var b = new Button { Content = t, Style = (Style)Application.Current.FindResource("Quiet"), Padding = new Thickness(2, 0, 2, 0), MinHeight = 24, MinWidth = 0 };
+        AutomationProperties.SetName(b, name ?? text);
+        b.Click += (_, _) => click();
+        return b;
+    }
+
+    /// <summary>The breadcrumb trail above a page title. The last entry has no action.</summary>
+    public static FrameworkElement Breadcrumbs(params (string Label, Action? Go)[] trail)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
+        for (var i = 0; i < trail.Length; i++)
+        {
+            if (i > 0) { var sep = Icon(0xe5cc, 16, "Mut"); row.Children.Add(sep); }
+            var (label, go) = trail[i];
+            if (go is null) row.Children.Add(Text(label, Tokens.Type.Label, "Mut", wrap: false));
+            else row.Children.Add(Link(label, go));
+        }
+        AutomationProperties.SetName(row, Loc.T("crumb.label"));
+        return row;
     }
 
     public static ToggleButton Switch(string label, bool on, Action<bool> changed)
@@ -126,7 +164,8 @@ public static class Ui
     /// <summary>The standard page frame: a title, one line of help and the content, scrolling when it must.</summary>
     public static FrameworkElement PageFrame(string title, string help, UIElement body)
     {
-        var column = new StackPanel { Margin = new Thickness(24, 20, 24, 24), MaxWidth = 1100, HorizontalAlignment = HorizontalAlignment.Stretch };
+        var column = new StackPanel { Margin = new Thickness(24, 16, 24, 24), MaxWidth = 1100, HorizontalAlignment = HorizontalAlignment.Stretch };
+        if (title != Loc.T("home.title")) column.Children.Add(Breadcrumbs((Loc.T("crumb.home"), () => Navigate?.Invoke("home")), (title, null)));
         column.Children.Add(Title(title));
         var h = Muted(help); h.Margin = new Thickness(0, 4, 0, 16);
         column.Children.Add(h);

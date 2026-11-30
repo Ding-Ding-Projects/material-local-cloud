@@ -10,27 +10,30 @@ namespace LocalCloud.Desktop.Theme;
 /// </summary>
 public static class Tokens
 {
+    // The palette of the checked-in boards: a neutral surface ladder, a dark global bar and one accent.
     private static readonly Dictionary<string, string> Dark = new()
     {
-        ["Bg"] = "#0B0D1B", ["S0"] = "#0F1223", ["S1"] = "#14172B", ["S2"] = "#1A1E36", ["S3"] = "#222744", ["S4"] = "#2D3459",
-        ["Tx"] = "#E9EBFA", ["Dim"] = "#B0B6DB", ["Mut"] = "#9097C6", ["Ln"] = "#272C4D", ["Ln2"] = "#A3ADCD",
-        ["Good"] = "#5BE3A1", ["GoodC"] = "#14372F", ["Warn"] = "#FFCE5C", ["WarnC"] = "#3A311C",
-        ["Bad"] = "#FF8593", ["BadC"] = "#42202F", ["Info"] = "#7DBEFF", ["InfoC"] = "#1A3052",
+        ["Bg"] = "#101117", ["S0"] = "#15171E", ["S1"] = "#1A1C25", ["S2"] = "#21242F", ["S3"] = "#2B2F3C", ["S4"] = "#3A4051",
+        ["Tx"] = "#E8EAF1", ["Dim"] = "#BAC0CF", ["Mut"] = "#A1A9BB", ["Ln"] = "#343A4A", ["Ln2"] = "#667087",
+        ["Good"] = "#5FD79B", ["GoodC"] = "#14352A", ["Warn"] = "#F2C94C", ["WarnC"] = "#3A3217",
+        ["Bad"] = "#FF8F86", ["BadC"] = "#451F22", ["Info"] = "#7DB8FF", ["InfoC"] = "#15304F",
         ["C1"] = "#6675E8", ["C2"] = "#1FA88A", ["C3"] = "#B8478E", ["Scrim"] = "#B0050610",
+        ["Gb"] = "#0A0B0F", ["Link"] = "#7DB8FF", ["Sel"] = "#172D4C", ["SelLn"] = "#2F62A8", ["OnSel"] = "#D3E5FF",
     };
 
     private static readonly Dictionary<string, string> Light = new()
     {
-        ["Bg"] = "#E4E8F3", ["S0"] = "#ECEFF8", ["S1"] = "#F9FAFE", ["S2"] = "#EEF1F9", ["S3"] = "#E2E6F3", ["S4"] = "#D2D9EC",
-        ["Tx"] = "#14162C", ["Dim"] = "#424867", ["Mut"] = "#555C7E", ["Ln"] = "#D3D9EA", ["Ln2"] = "#424A78",
-        ["Good"] = "#0B6140", ["GoodC"] = "#CFF1E1", ["Warn"] = "#6F4B00", ["WarnC"] = "#FBE9BD",
-        ["Bad"] = "#AB1C38", ["BadC"] = "#FCDCE1", ["Info"] = "#1A52AD", ["InfoC"] = "#D8E6FC",
+        ["Bg"] = "#EEF0F4", ["S0"] = "#F8F9FB", ["S1"] = "#FFFFFF", ["S2"] = "#F3F5F8", ["S3"] = "#E7EAF0", ["S4"] = "#D5DAE4",
+        ["Tx"] = "#14171F", ["Dim"] = "#3D4556", ["Mut"] = "#525B6E", ["Ln"] = "#D4D9E3", ["Ln2"] = "#818A9F",
+        ["Good"] = "#0B6140", ["GoodC"] = "#DDF4E8", ["Warn"] = "#6E4B00", ["WarnC"] = "#FCEFC9",
+        ["Bad"] = "#B01B1B", ["BadC"] = "#FDE3E1", ["Info"] = "#0B55B7", ["InfoC"] = "#E1EDFD",
         ["C1"] = "#3E4BD0", ["C2"] = "#14937F", ["C3"] = "#9C2F66", ["Scrim"] = "#80101428",
+        ["Gb"] = "#16181F", ["Link"] = "#0B5FCC", ["Sel"] = "#E4EFFE", ["SelLn"] = "#8FBAF2", ["OnSel"] = "#0A2A5C",
     };
 
-    public const string DefaultAccent = "#C6F135";
-    public static readonly string[] AccentPresets = ["#C6F135", "#6675E8", "#1FA88A", "#FF8593", "#FFCE5C", "#B8478E"];
-    public static bool IsDark { get; private set; } = true;
+    public const string DefaultAccent = "#D4246F";
+    public static readonly string[] AccentPresets = ["#D4246F", "#3E4BD0", "#14937F", "#B8478E", "#F2C94C", "#FF8F86"];
+    public static bool IsDark { get; private set; }
     public static string Accent { get; private set; } = DefaultAccent;
 
     public static FontFamily Sans { get; } = new("Roboto Flex, Segoe UI Variable Text, Segoe UI");
@@ -76,11 +79,12 @@ public static class Tokens
         var palette = new Dictionary<string, string>(IsDark ? Dark : Light);
         var bg = Parse(palette["Bg"]);
         var tx = Parse(palette["Tx"]);
-        // The accent is the primary colour in dark mode and is mixed toward the text colour in light mode so it stays readable.
-        var primary = IsDark ? a : Mix(a, Colors.Black, 0.55);
-        var onPrimary = Luminance(primary) > 0.4 ? Parse("#0E1024") : Colors.White;
-        var container = Mix(Parse(palette["S2"]), a, IsDark ? 0.17 : 0.28);
-        var onContainer = IsDark ? Mix(a, Colors.White, 0.48) : Mix(a, Colors.Black, 0.7);
+        // The accent is the primary colour; in dark mode it is lifted toward white so it stays readable.
+        var primary = IsDark ? Mix(a, Colors.White, 0.38) : a;
+        var onPrimary = Luminance(primary) > 0.4 ? Parse("#17060E") : Colors.White;
+        // Selection and tonal controls use the board's calm blue container, so the accent stays for primary actions.
+        var container = Parse(palette["Sel"]);
+        var onContainer = Parse(palette["OnSel"]);
         if (highContrast)
         {
             palette["Tx"] = IsDark ? "#FFFFFF" : "#000000";
@@ -95,6 +99,9 @@ public static class Tokens
         Put(resources, "OnAccent", onPrimary);
         Put(resources, "AccentContainer", container);
         Put(resources, "OnAccentContainer", onContainer);
+        Put(resources, "GbTx", Parse("#E8EAF1"));
+        Put(resources, "GbDim", Parse("#BAC0CF"));
+        Put(resources, "GbHover", Color.FromArgb(0x26, 255, 255, 255));
         Put(resources, "Hover", Color.FromArgb(IsDark ? (byte)0x18 : (byte)0x14, tx.R, tx.G, tx.B));
         Put(resources, "Press", Color.FromArgb(IsDark ? (byte)0x28 : (byte)0x22, tx.R, tx.G, tx.B));
         _ = bg;
