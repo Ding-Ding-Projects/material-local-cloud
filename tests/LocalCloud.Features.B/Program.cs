@@ -22,6 +22,7 @@ var thread = new Thread(() =>
     DimSumChecks.Run(c);
     ExtensionChecks.Run(c);
     ForgeChecks.Run(c);
+    MinecraftChecks.Run(c);
     code = c.Finish();
 });
 thread.SetApartmentState(ApartmentState.STA);
