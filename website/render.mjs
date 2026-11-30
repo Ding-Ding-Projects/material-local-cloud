@@ -149,7 +149,9 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 let page = template.replace('<!--TEMPLATES-->', () => templates).replace('/*SITE_DATA*/', () => json);
 if (offline) page = page.replace('<title>', '<title>[Offline] ');
 
-fs.rmSync(outDir, {recursive: true, force: true});
+// Empty the folder rather than remove it, so an editor or indexer holding the folder itself cannot stop a build.
+fs.mkdirSync(outDir, {recursive: true});
+for (const entry of fs.readdirSync(outDir)) fs.rmSync(path.join(outDir, entry), {recursive: true, force: true});
 fs.mkdirSync(outDir, {recursive: true});
 fs.writeFileSync(path.join(outDir, 'index.html'), page);
 for (const name of ['site.css', 'site.js', 'regex.js', 'i18n.js', 'favicon.svg', 'social-preview.png', 'print.css']) {

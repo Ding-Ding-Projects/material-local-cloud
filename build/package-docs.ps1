@@ -13,6 +13,9 @@ if ($LASTEXITCODE -ne 0 -or $source -notmatch '^[0-9a-f]{40}$') {
     if (Test-Path EMBEDDED-SOURCE.json) { $source = (Get-Content EMBEDDED-SOURCE.json -Raw | ConvertFrom-Json).source } else { throw 'A committed source candidate is required.' }
 }
 
+# Counts and states in the README come from docs/parity, never from hand-typed numbers.
+& $node scripts/readme-status.mjs
+if ($LASTEXITCODE -ne 0) { throw 'The README status block could not be generated.' }
 & $node website/render.mjs --out out/docs/site
 if ($LASTEXITCODE -ne 0) { throw 'The documentation site has unresolved links.' }
 
