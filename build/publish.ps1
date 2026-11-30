@@ -27,8 +27,16 @@ function Invoke-Publish([string]$Project, [string]$Output, [string[]]$Extra) {
 $desktopProject = 'src/LocalCloud.Desktop/LocalCloud.Desktop.csproj'
 $desktopPresent = Test-Path $desktopProject
 if ($desktopPresent) {
+    # The changelog is generated from the real history so an installed app with no checkout can still show it.
+    $nodePath = (Get-Content .tools/node-path.txt -Raw).Trim()
+    & $nodePath scripts/make-changelog.mjs docs/changelog.json
+    if ($LASTEXITCODE -ne 0) { throw 'The changelog could not be generated.' }
     Invoke-Publish $desktopProject 'out/publish' @('-p:PublishSingleFile=false')
     if (-not (Test-Path out/publish/MaterialLocalCloud.exe)) { throw 'The desktop project did not produce MaterialLocalCloud.exe (set AssemblyName to MaterialLocalCloud).' }
+    # The fonts are embedded in the app, so their licences travel beside it in a licences folder.
+    New-Item -ItemType Directory -Force out/publish/licences | Out-Null
+    Copy-Item src/LocalCloud.Desktop/Assets/Fonts/*.txt out/publish/licences -Force
+    if (-not (Test-Path out/publish/licences/JetBrainsMono-OFL.txt)) { throw 'Font licences were not packaged.' }
     & "$PSScriptRoot/set-native-version.ps1" -Executable out/publish/MaterialLocalCloud.exe -Version $Version -Description 'Material Local Cloud' -InternalName 'MaterialLocalCloud.exe' -SquirrelAware
 } else {
     Write-Host 'Note: src/LocalCloud.Desktop is not in this source yet; building the engine and the command line only.'

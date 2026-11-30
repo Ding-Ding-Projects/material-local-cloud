@@ -8,3 +8,4 @@ out/
 .vs/
 node_modules/
 _site/
+docs/changelog.json
