@@ -145,7 +145,7 @@ public sealed class Gateway(EngineServices engine, IEnumerable<IAwsService> serv
         var target = request.Headers["X-Amz-Target"].ToString();
         if (target.Length > 0)
             return _services.Values.FirstOrDefault(s => s.Targets.Any(t => target.StartsWith(t + ".", StringComparison.Ordinal))) ?? throw new AwsException("UnknownOperationException", "The target is unknown.");
-        if (request.HasFormContentType || request.Query.ContainsKey("Action"))
+        if (request.Query.ContainsKey("Action") || request.HasFormContentType && !(request.ContentType ?? "").StartsWith("multipart/", StringComparison.OrdinalIgnoreCase))
         {
             // Unsigned Query calls are limited to the token service and public queues or topics.
             if (request.Path.Value!.Split('/').Length > 2 && _services.TryGetValue("sqs", out var queues)) return queues;
@@ -191,7 +191,7 @@ public sealed class Gateway(EngineServices engine, IEnumerable<IAwsService> serv
         return new QueryParameters(values);
     }
 
-    private static JsonObject ParseJson(byte[] body) => JsonNode.Parse(body) as JsonObject ?? throw new AwsException("SerializationException", "The body must be an object.");
+    private static JsonObject ParseJson(byte[] body) => JsonNode.Parse(body, null, new JsonDocumentOptions { MaxDepth = 512 }) as JsonObject ?? throw new AwsException("SerializationException", "The body must be an object.");
 
     private static bool Same(string a, string? b) => b is not null && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(a), Encoding.UTF8.GetBytes(b));
 
@@ -201,17 +201,19 @@ public sealed class Gateway(EngineServices engine, IEnumerable<IAwsService> serv
         http.Response.Clear();
         http.Response.Headers["x-amzn-RequestId"] = requestId;
         http.Response.Headers["x-amz-request-id"] = requestId;
+        foreach (var (name, value) in e.Headers) http.Response.Headers[name] = value;
         http.Response.StatusCode = e.Status;
         switch (protocol)
         {
             case WireProtocol.Json:
             case WireProtocol.RestJson:
             case WireProtocol.Cbor:
-                http.Response.Headers["x-amzn-ErrorType"] = e.Code;
+                http.Response.Headers["x-amzn-ErrorType"] = e.TypePrefix + e.Code;
                 if (e.Details.Remove("x-amzn-query-error", out var legacy)) http.Response.Headers["x-amzn-query-error"] = legacy;
-                var json = new JsonObject { ["__type"] = e.Code, ["message"] = e.Message };
+                var json = new JsonObject { ["__type"] = e.TypePrefix + e.Code, ["message"] = e.Message };
                 if (service?.Name == "lambda") { json["Message"] = e.Message; json["Type"] = "User"; }
                 foreach (var (k, v) in e.Details) json[k] = v;
+                foreach (var (k, v) in e.JsonDetails) json[k] = v?.DeepClone();
                 if (protocol == WireProtocol.Cbor)
                 {
                     http.Response.ContentType = "application/cbor";
@@ -219,8 +221,14 @@ public sealed class Gateway(EngineServices engine, IEnumerable<IAwsService> serv
                     await http.Response.Body.WriteAsync(CborBridge.Write(json));
                     break;
                 }
-                http.Response.ContentType = protocol == WireProtocol.Json ? "application/x-amz-json-1.1" : "application/json";
+                http.Response.ContentType = protocol == WireProtocol.Json
+                    ? http.Request.ContentType is { } requested && requested.StartsWith("application/x-amz-json-", StringComparison.Ordinal) ? requested : "application/x-amz-json-1.1"
+                    : "application/json";
                 await http.Response.WriteAsync(json.ToJsonString(Wire.Options));
+                break;
+            case WireProtocol.Query when service is IQueryErrorShape shaped:
+                http.Response.ContentType = "text/xml";
+                await http.Response.WriteAsync(shaped.FormatQueryError(e, requestId));
                 break;
             case WireProtocol.Query:
                 XNamespace ns = service?.XmlNamespace ?? "";

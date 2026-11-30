@@ -545,6 +545,7 @@ public sealed class LogsTests : IAsyncLifetime
     {
         using var logs = Logs();
         await GroupAsync("g");
+        _engine.Engine.Services.KeyService = null;
         var refused = await Fails(logs.AssociateKmsKeyAsync(new AssociateKmsKeyRequest { LogGroupName = "g", KmsKeyId = "k1" }));
         Assert.Equal(HttpStatusCode.NotImplemented, refused.StatusCode);
         Assert.Null((await logs.DescribeLogGroupsAsync(new DescribeLogGroupsRequest())).LogGroups.Single().KmsKeyId);

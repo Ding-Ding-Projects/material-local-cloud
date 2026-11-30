@@ -65,6 +65,7 @@ public sealed partial class IamService : IAwsService
             _operations[$"Put{kind}PermissionsBoundary"] = c => BoundaryChange(c, kind, true);
             _operations[$"Delete{kind}PermissionsBoundary"] = c => BoundaryChange(c, kind, false);
         }
+        RegisterInstanceProfiles();
     }
 
     public string Name => "iam";
