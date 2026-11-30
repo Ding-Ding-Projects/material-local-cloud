@@ -348,7 +348,7 @@ public sealed partial class SqsService
             if (outcome.Rows.Count > 0 || wait <= TimeSpan.Zero) return outcome.Rows;
             var left = wait - timer.Elapsed;
             if (left <= TimeSpan.Zero) return outcome.Rows;
-            if (outcome.NextVisible is { } next) left = TimeSpan.FromMilliseconds(Math.Clamp(next - _engine.Clock.Now.ToUnixTimeMilliseconds() + 5, 1, left.TotalMilliseconds));
+            if (outcome.NextVisible is { } next) left = TimeSpan.FromMilliseconds(Math.Min(left.TotalMilliseconds, Math.Max(1, next - _engine.Clock.Now.ToUnixTimeMilliseconds() + 5)));
             using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancel);
             await Task.WhenAny(wake, Task.Delay(left, stop.Token));
             await stop.CancelAsync();
