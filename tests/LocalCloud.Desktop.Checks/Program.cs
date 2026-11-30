@@ -46,7 +46,8 @@ void Check(string name, bool ok) { Console.WriteLine((ok ? "PASS " : "FAIL ") + 
     Check("valid file accepted", Wording.Validate(File("{\"schemaVersion\":1,\"entries\":{\"bucket\":\"crate\"}}")).Error is null);
     Check("wrong schema refused", Wording.Validate(File("{\"schemaVersion\":2,\"entries\":{\"a\":\"b\"}}")).Error == "schema");
     Check("duplicate key refused", Wording.Validate(File("{\"schemaVersion\":1,\"entries\":{\"a\":\"b\",\"a\":\"c\"}}")).Error is not null);
-    Check("case-only duplicate refused", Wording.Validate(File("{\"schemaVersion\":1,\"entries\":{\"a\":\"b\",\"A\":\"c\"}}")).Error == "duplicate");
+    Check("case-only keys that disagree are refused", Wording.Validate(File("{\"schemaVersion\":1,\"entries\":{\"a\":\"b\",\"A\":\"c\"}}")).Error == "duplicate");
+    Check("case-only keys that agree are accepted", Wording.Validate(File("{\"schemaVersion\":1,\"entries\":{\"abc\":\"zip\",\"ABC\":\"zip\",\"Abc\":\"Zip\"}}")).Error is null);
     Check("invalid UTF-8 refused", Wording.Validate([0xff, 0xfe, 0x7b]).Error == "not-utf8");
     Check("oversized refused", Wording.Validate(new byte[Wording.MaxBytes + 1]).Error == "too-large");
     Check("empty entries refused", Wording.Validate(File("{\"schemaVersion\":1,\"entries\":{}}")).Error == "empty");

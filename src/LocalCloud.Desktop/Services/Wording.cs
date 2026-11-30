@@ -62,13 +62,16 @@ public static class Wording
             if (!root.TryGetProperty("schemaVersion", out var v) || v.ValueKind != JsonValueKind.Number || v.GetInt32() != 1) return (null, "schema");
             if (!root.TryGetProperty("entries", out var entries) || entries.ValueKind != JsonValueKind.Object) return (null, "entries");
             var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (var p in entries.EnumerateObject())
             {
                 if (p.Value.ValueKind != JsonValueKind.String) return (null, "value-type");
                 var key = p.Name.Trim(); var value = p.Value.GetString()!;
                 if (key.Length == 0 || key.Length > MaxKey || value.Length > MaxValue) return (null, "length");
-                if (!map.TryAdd(key, value)) return (null, "duplicate");
-                if (map.Count > MaxEntries) return (null, "count");
+                // Keys that differ only in capitals match the same text. They are fine while they agree and ambiguous when they do not.
+                if (!seen.Add(key)) return (null, "duplicate");
+                if (!map.TryAdd(key, value) && !string.Equals(map[key], value, StringComparison.OrdinalIgnoreCase)) return (null, "duplicate");
+                if (seen.Count > MaxEntries) return (null, "count");
             }
             return map.Count == 0 ? (null, "empty") : (map, null);
         }
