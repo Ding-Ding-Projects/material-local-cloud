@@ -9,6 +9,7 @@ var thread = new Thread(() =>
     if (shots >= 0) { code = LocalCloud.Desktop.Features.Checks.Shots.Run(Path.GetFullPath(args[shots + 1])); return; }
     NotificationChecks.Run(c);
     PaletteChecks.Run(c);
+    SoundChecks.Run(c);
     code = c.Finish();
 });
 thread.SetApartmentState(ApartmentState.STA);
