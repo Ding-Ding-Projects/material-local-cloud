@@ -1,0 +1,9 @@
+namespace LocalCloud.Features.A;
+
+internal static class Groups
+{
+    public static readonly (string Name, Func<Action<string, bool>, Task> Run)[] All =
+    [
+        ("regex", RegexChecks.Run),
+    ];
+}

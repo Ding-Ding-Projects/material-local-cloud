@@ -1,0 +1,8 @@
+[
+  {
+    "id": "regex-builder",
+    "state": "partial",
+    "gap": "Builder attaches through RegexBuilderAttach.Wrap; not yet on every SearchBox until the Shell feature seam lands. Folder search, replacement-token editor have logic but no panel. Explanations English only. No hidden-desktop capture yet.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- regex"
+  }
+]
