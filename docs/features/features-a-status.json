@@ -22,5 +22,11 @@
     "state": "partial",
     "gap": "BulkRunner and selection modes tested; no UI summary dialog or wiring into ResourceTable yet.",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- exports"
+  },
+  {
+    "id": "json-types",
+    "state": "partial",
+    "gap": "Own inference and nine targets plus tree editor built and tested. No date/enum/union detection. No hidden-desktop capture yet.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- quicktype"
   }
 ]

@@ -7,5 +7,6 @@ internal static class Groups
         ("regex", RegexChecks.Run),
         ("base64", Base64Checks.Run),
         ("exports", ExportChecks.Run),
+        ("quicktype", QuicktypeChecks.Run),
     ];
 }
