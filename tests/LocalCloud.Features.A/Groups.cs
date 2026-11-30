@@ -13,5 +13,6 @@ internal static class Groups
         ("changelog", ChangelogChecks.Run),
         ("markdown", MarkdownChecks.Run),
         ("converter", ConverterChecks.Run),
+        ("editor", ExternalEditorChecks.Run),
     ];
 }

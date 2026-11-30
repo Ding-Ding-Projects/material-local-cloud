@@ -58,5 +58,11 @@
     "state": "partial",
     "gap": "Honest adapter registry with 19 bundled conversions, queue, cancel, never overwrites. Others listed disabled with reasons. Not yet probed on hidden desktop.",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- converter"
+  },
+  {
+    "id": "external-editor",
+    "state": "partial",
+    "gap": "Detection, no-shell launch, watch-and-return built and tested with a real program. No other page hands text off yet; not probed on hidden desktop.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- editor"
   }
 ]
