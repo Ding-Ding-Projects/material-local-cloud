@@ -24,6 +24,7 @@
     <PackageReference Include="AWSSDK.EventBridge" Version="4.*" />
     <PackageReference Include="AWSSDK.Lambda" Version="4.*" />
     <PackageReference Include="AWSSDK.CloudFormation" Version="4.*" />
+    <ProjectReference Include="..\..\src\LocalCloud.Client\LocalCloud.Client.csproj" />
     <ProjectReference Include="..\..\src\LocalCloud.Host\LocalCloud.Host.csproj" />
   </ItemGroup>
 </Project>
