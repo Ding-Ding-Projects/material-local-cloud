@@ -114,7 +114,7 @@ internal static class LayoutProbe
             view.ProbeKeyB(); Settle(); Save(window, Path.Combine(shots, $"super-{theme}-2-armed.png"));
             view.ProbeSlide(0.55); Settle(); Save(window, Path.Combine(shots, $"super-{theme}-3-partial.png"));
             view.ProbeSlide(1); Settle(); Save(window, Path.Combine(shots, $"super-{theme}-4-full.png")); Analyse(window, "super-full/" + theme, findings);
-            var release = view.ProbeRelease(); Pump(); Save(window, Path.Combine(shots, $"super-{theme}-5-running.png"));
+            var release = Dispatcher.CurrentDispatcher.InvokeAsync(() => view.ProbeRelease()).Task.Unwrap(); Pump(); Save(window, Path.Combine(shots, $"super-{theme}-5-running.png"));
             PumpUntil(() => release.IsCompleted);
             Settle(); Save(window, Path.Combine(shots, $"super-{theme}-6-done.png"));
             if (view.ProbePhase != SuperPhase.Succeeded) findings.Add(new("super-not-succeeded", theme, view.ProbePhase.ToString()));
