@@ -1,11 +1,11 @@
 @echo off
-setlocal
+setlocal enabledelayedexpansion
 cd /d "%~dp0"
 rem Same options as build.bat. Only -Version is forwarded to the packaging step.
 set "PACK_ARGS="
 set "PREVIOUS="
 for %%A in (%*) do (
-  if /i "%PREVIOUS%"=="-Version" set "PACK_ARGS=-Version %%~A"
+  if /i "!PREVIOUS!"=="-Version" set "PACK_ARGS=-Version %%~A"
   set "PREVIOUS=%%~A"
 )
 call "%~dp0build.bat" %*
