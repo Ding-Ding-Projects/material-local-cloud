@@ -8,7 +8,7 @@ using Microsoft.Win32;
 
 namespace LocalCloud.Desktop.Pages.DataFolders;
 
-[Page("data-folders", 290, "folder.page", Icon = 0xe2c8, Group = "system")]
+[Page("data-folders", 290, "folder.page", Icon = 0xe2c8, Group = "customise")]
 public sealed class DataFoldersPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => DataFoldersStrings.All;

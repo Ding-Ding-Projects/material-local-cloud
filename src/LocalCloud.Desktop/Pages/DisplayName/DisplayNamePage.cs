@@ -6,7 +6,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.DisplayName;
 
-[Page("display-name", 350, "name.page", Icon = 0xe3c9, Group = "system")]
+[Page("display-name", 350, "name.page", Icon = 0xe3c9, Group = "customise")]
 public sealed class DisplayNamePage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => DisplayNameStrings.All;

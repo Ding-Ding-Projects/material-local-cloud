@@ -7,7 +7,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Narrator;
 
-[Page("narrator", 250, "narr.page", Icon = 0xe0b6, Group = "system")]
+[Page("narrator", 250, "narr.page", Icon = 0xe0b6, Group = "customise")]
 public sealed class NarratorPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => NarratorStrings.All;

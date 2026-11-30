@@ -5,7 +5,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.DimSum;
 
-[Page("dim-sum", 420, "dim.page", Icon = 0xe56c, Group = "system")]
+[Page("dim-sum", 420, "dim.page", Icon = 0xe56c, Group = "help")]
 public sealed class DimSumPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => DimSumStrings.All;

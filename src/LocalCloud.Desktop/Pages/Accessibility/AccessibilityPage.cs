@@ -5,7 +5,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Accessibility;
 
-[Page("accessibility", 380, "acc.page", Icon = 0xe8f4, Group = "system")]
+[Page("accessibility", 380, "acc.page", Icon = 0xe8f4, Group = "customise")]
 public sealed class AccessibilityPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => AccessibilityStrings.All;

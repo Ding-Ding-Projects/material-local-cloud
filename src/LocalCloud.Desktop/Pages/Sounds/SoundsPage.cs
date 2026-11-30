@@ -6,7 +6,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Sounds;
 
-[Page("sounds", 240, "snd.page", Icon = 0xe050, Group = "system")]
+[Page("sounds", 240, "snd.page", Icon = 0xe050, Group = "customise")]
 public sealed class SoundsPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => SoundsStrings.All;

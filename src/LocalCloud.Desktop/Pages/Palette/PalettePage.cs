@@ -6,7 +6,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Palette;
 
-[Page("palette", 210, "palette.page", Icon = 0xef7a, Group = "system")]
+[Page("palette", 210, "palette.page", Icon = 0xef7a, Group = "customise")]
 public sealed class PalettePage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => PaletteStrings.All;

@@ -6,7 +6,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Locks;
 
-[Page("locks", 320, "lock.page", Icon = 0xe899, Group = "system")]
+[Page("locks", 320, "lock.page", Icon = 0xe899, Group = "customise")]
 public sealed class LocksPage : PageBase
 {
     private readonly HashSet<string> _selected = [];

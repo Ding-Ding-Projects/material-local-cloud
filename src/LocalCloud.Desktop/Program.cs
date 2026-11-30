@@ -25,7 +25,8 @@ internal static class Program
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         Motion.HookGlobal();
         app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/MaterialLocalCloud;component/Theme/Styles.xaml") });
-        var folder = LaunchOptions.Profile ?? (probe is not null ? Path.Combine(probe, "profile") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MaterialLocalCloud", "desktop"));
+        // The profile folder is read from its pointer before the settings store opens; a check names its own folder and never reads it.
+        var folder = LaunchOptions.Profile ?? (probe is not null ? Path.Combine(probe, "profile") : LocalCloud.Desktop.Features.ProfileLocation.Resolve().Profile);
         var settings = new Settings(folder);
         app.DispatcherUnhandledException += (_, e) =>
         {

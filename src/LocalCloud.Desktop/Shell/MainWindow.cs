@@ -99,7 +99,7 @@ public sealed partial class MainWindow : Window
         settings.Changed += key => { if (_ready && !key.StartsWith("workspace") && !key.StartsWith("onboarding") && !key.StartsWith("engine") && key != "onboarded" && key != "wording.loaded") Dispatcher.BeginInvoke(() => ApplySettings()); };
         Loc.Changed += () => Dispatcher.BeginInvoke(() => { RebuildAll(); PushDockTheme(); });
         _engine.Changed += () => Dispatcher.BeginInvoke(() => { NoteEngine(); BuildTitle(); BuildFavourites(); BuildStatus(); foreach (var (p, _) in _instances.Values) p.Refresh(); });
-        Loaded += (_, _) => { _compactRail = LogicalWidth < 1100; BuildTitle(); BuildRail(); if (!_probe) _engine.Begin(); OpenInitialTabs(); _ready = true; };
+        Loaded += (_, _) => { LocalCloud.Desktop.Features.FeatureRuntime.Attach(_context); _compactRail = LogicalWidth < 1100; BuildTitle(); BuildRail(); if (!_probe) _engine.Begin(); OpenInitialTabs(); _ready = true; };
         Closed += (_, _) => _engine.Dispose();
     }
 
@@ -405,9 +405,12 @@ public sealed partial class MainWindow : Window
 
     public void Notify(string message, string kind = "info")
     {
+        // Every shell notice goes into the notification history; the notification feature draws the toast and honours quiet hours.
+        LocalCloud.Desktop.Features.NotificationHub.Post(message, kind, "shell");
         _notifications.Add((DateTime.Now, kind, message));
         if (_notifications.Count > 50) _notifications.RemoveAt(0);
         BuildStatus();
+        if (LocalCloud.Desktop.Features.FeatureRuntime.Layer is not null) return;
         var (fill, fore) = kind switch { "good" => ("GoodC", "Good"), "warn" => ("WarnC", "Warn"), "bad" => ("BadC", "Bad"), _ => ("S3", "Tx") };
         var text = Ui.Text(message, Tokens.Type.Body, fore); text.MaxWidth = 340;
         var toast = Ui.Card(text, fill, 14); toast.Margin = new Thickness(0, 8, 0, 0); toast.CornerRadius = Tokens.Sm;
