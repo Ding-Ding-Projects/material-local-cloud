@@ -31,11 +31,21 @@ public sealed class PageContext(Settings settings, EngineHost engine, Action<str
     public Action? ClearWording { get; set; }
     /// <summary>Rebuilds the window and every open page, for example after a language or theme change.</summary>
     public Action? Rebuild { get; set; }
+    /// <summary>Shows a dialog card over the window. Set by the shell.</summary>
+    public Action<FrameworkElement, Action?, Func<bool>?>? ShowDialogAction { get; set; }
+    public Action? HideDialogAction { get; set; }
+    public void ShowDialog(FrameworkElement card, Action? closed = null, Func<bool>? canClose = null) => ShowDialogAction?.Invoke(card, closed, canClose);
+    public void HideDialog() => HideDialogAction?.Invoke();
     public void Open(string pageId) => open(pageId);
     public void Notify(string message, string kind = "info") => notify(message, kind);
     /// <summary>Shows details in the shell's collapsible inspector. Pass null to clear it.</summary>
     public void Inspect(FrameworkElement? content) => inspect(content);
 }
+
+/// <summary>One entry in a page's own left navigation.</summary>
+public sealed record NavItem(string Key, string Label, int? Count = null);
+/// <summary>A titled group of navigation entries.</summary>
+public sealed record NavGroup(string Title, IReadOnlyList<NavItem> Items);
 
 /// <summary>One page. Build the whole view in <see cref="Build"/>; the shell calls it again when the language changes.</summary>
 public abstract class PageBase
@@ -44,6 +54,14 @@ public abstract class PageBase
     /// <summary>The page's own strings, registered once. Keep them in a file named after the page.</summary>
     public virtual IReadOnlyDictionary<string, Str> Strings => new Dictionary<string, Str>();
     public abstract FrameworkElement Build();
+    /// <summary>The page's own left navigation. Null shows the list of every page instead.</summary>
+    public virtual IReadOnlyList<NavGroup>? Nav => null;
+    /// <summary>The key of the selected entry in <see cref="Nav"/>.</summary>
+    public virtual string? NavSelected => null;
+    /// <summary>Called when an entry in <see cref="Nav"/> is chosen.</summary>
+    public virtual void NavGo(string key) { }
+    /// <summary>Raise this when the navigation entries or the selection changed, so the shell redraws the left navigation.</summary>
+    public Action? NavChanged { get; internal set; }
     /// <summary>Called when the tab becomes visible, and about every two seconds while the engine runs.</summary>
     public virtual void Refresh() { }
     /// <summary>True while the page holds edits that closing would lose; the shell then asks first.</summary>

@@ -8,7 +8,7 @@ public enum SuperPhase { Idle, OneKey, Armed, SliderPartial, SliderFull, Running
 /// slider early resets it, and Escape, losing the window, closing the tab or navigating away cancels. The drawn version only
 /// shows this state; it can never run the action by itself.
 /// </summary>
-public sealed class SuperConfirmation
+public sealed partial class SuperConfirmation
 {
     private static readonly bool Mutation = Environment.GetEnvironmentVariable("MLC_MUTATE_SUPER") == "1";
     private readonly Func<Task> _action;
