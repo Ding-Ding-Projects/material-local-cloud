@@ -11,7 +11,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.LogoStudio;
 
-[Page("logo-studio", 85, "lg.title", Icon = 0xe40a, Group = "system")]
+[Page("logo-studio", 85, "lg.title", Icon = 0xe40a, Group = "customise")]
 public sealed class LogoStudioPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => LogoStudioStrings.All;

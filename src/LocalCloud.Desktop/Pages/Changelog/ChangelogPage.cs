@@ -7,7 +7,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Changelog;
 
-[Page("changelog", 76, "cl.title", Icon = 0xe14d, Group = "system")]
+[Page("changelog", 76, "cl.title", Icon = 0xe14d, Group = "help")]
 public sealed class ChangelogPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => ChangelogStrings.All;

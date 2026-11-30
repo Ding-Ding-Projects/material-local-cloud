@@ -8,7 +8,7 @@ using Microsoft.Win32;
 
 namespace LocalCloud.Desktop.Pages.Preferences;
 
-[Page("settings", 90, "set.title", Icon = 0xe8b8, Group = "system")]
+[Page("settings", 90, "set.title", Icon = 0xe8b8, Group = "customise")]
 public sealed class SettingsPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => SettingsStrings.All;

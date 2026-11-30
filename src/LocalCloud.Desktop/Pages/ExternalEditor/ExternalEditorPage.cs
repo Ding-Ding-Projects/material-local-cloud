@@ -6,7 +6,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.ExternalEditor;
 
-[Page("external-editor", 79, "ee.title", Icon = 0xe14d, Group = "system")]
+[Page("external-editor", 79, "ee.title", Icon = 0xe14d, Group = "tools")]
 public sealed class ExternalEditorPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => ExternalEditorStrings.All;

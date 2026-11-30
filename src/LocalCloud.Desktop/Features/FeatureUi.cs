@@ -16,15 +16,18 @@ internal static class FeatureUi
     public static FrameworkElement Tabs(string name, params (string Label, Func<FrameworkElement> Build)[] tabs)
     {
         var bar = new WrapPanel();
-        var host = new Border { Margin = new Thickness(0, 12, 0, 0) };
+        var host = new Border { Margin = new Thickness(0, 14, 0, 0) };
         var cache = new Dictionary<int, FrameworkElement>();
+        var cardOf = new Dictionary<int, FrameworkElement>();
         var buttons = new List<System.Windows.Controls.Primitives.ToggleButton>();
         void Show(int i)
         {
             for (var j = 0; j < buttons.Count; j++) buttons[j].IsChecked = j == i;
             if (!cache.TryGetValue(i, out var content)) cache[i] = content = tabs[i].Build();
-            host.Child = content;
-            Motion.Enter(content, "tab-change");
+            // Each tab sits on its own card, so the bar reads as a bar and the content as a surface of its own.
+            var card = cardOf.TryGetValue(i, out var existing) ? existing : cardOf[i] = Ui.Card(content, "S1", 20);
+            host.Child = card;
+            Motion.Enter(card, "tab-change");
         }
         for (var i = 0; i < tabs.Length; i++)
         {
@@ -42,8 +45,8 @@ internal static class FeatureUi
 
     public static UIElement Field(string label, FrameworkElement control)
     {
-        var l = Ui.Muted(label); l.Margin = new Thickness(0, 0, 0, 4);
-        return new StackPanel { Children = { l, control }, Margin = new Thickness(0, 0, 0, 10) };
+        var l = Ui.Text(label, Tokens.Type.Label, "Dim", FontWeights.Medium); l.Margin = new Thickness(2, 0, 0, 6);
+        return new StackPanel { Children = { l, control }, Margin = new Thickness(0, 0, 0, 16 * Tokens.Density) };
     }
 
     /// <summary>A multi-line monospaced box whose text is data, so personal wording never rewrites it.</summary>
@@ -56,16 +59,17 @@ internal static class FeatureUi
         return t;
     }
 
-    public static StackPanel Buttons(params UIElement[] items)
+    public static WrapPanel Buttons(params UIElement[] items)
     {
-        var p = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 8) };
-        foreach (var i in items) { if (i is FrameworkElement f) f.Margin = new Thickness(0, 0, 8, 0); p.Children.Add(i); }
+        var p = new WrapPanel { Margin = new Thickness(0, 6, 0, 14) };
+        foreach (var i in items) { if (i is FrameworkElement f) f.Margin = new Thickness(0, 0, 10, 6); p.Children.Add(i); }
         return p;
     }
 
     public static ComboBox Combo(string name, IEnumerable<string> items, string selected)
     {
-        var c = new ComboBox { MinWidth = 180, HorizontalAlignment = HorizontalAlignment.Left };
+        // The items are data (formats, encodings, targets), so personal wording never rewrites them.
+        var c = new ComboBox { MinWidth = 180, HorizontalAlignment = HorizontalAlignment.Left, Tag = "literal" };
         foreach (var i in items) c.Items.Add(i);
         c.SelectedItem = selected; if (c.SelectedIndex < 0 && c.Items.Count > 0) c.SelectedIndex = 0;
         AutomationProperties.SetName(c, name);

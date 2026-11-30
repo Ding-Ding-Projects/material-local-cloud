@@ -21,6 +21,9 @@
   <ItemGroup>
     <Resource Include="Assets\Fonts\*.ttf" />
     <EmbeddedResource Include="..\..\docs\parity\product-features.json" LogicalName="product-features.json" />
+    <!-- The offline documentation and the changelog ship beside the app, so the Documentation and Changelog pages read them with no checkout. -->
+    <Content Include="..\..\docs\features\**\*" Link="docs\features\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\docs\changelog.json" Condition="Exists('..\..\docs\changelog.json')" Link="docs\changelog.json" CopyToOutputDirectory="PreserveNewest" />
     <AssemblyMetadata Include="BuildTimestamp" Value="$(BuildTimestamp)" />
     <AssemblyMetadata Include="SquirrelAwareVersion" Value="1" />
   </ItemGroup>
@@ -30,6 +33,7 @@
       <EngineBuild Include="..\LocalCloud.Host\bin\$(Configuration)\net10.0\**\*" />
     </ItemGroup>
     <Copy SourceFiles="@(EngineBuild)" DestinationFiles="@(EngineBuild->'$(OutDir)engine\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Error Condition="!Exists('$(OutDir)engine\mlc-engine.exe')" Text="mlc-engine.exe was not copied beside the app. Build src\LocalCloud.Host first or check its output folder." />
   </Target>
   <!-- The guard ships beside the desktop app at guard\mlc-guard.exe. -->
   <Target Name="CopyGuard" AfterTargets="Build">
@@ -37,5 +41,15 @@
       <GuardBuild Include="..\LocalCloud.Guard\bin\$(Configuration)\net10.0\**\*" />
     </ItemGroup>
     <Copy SourceFiles="@(GuardBuild)" DestinationFiles="@(GuardBuild->'$(OutDir)guard\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Error Condition="!Exists('$(OutDir)guard\mlc-guard.exe')" Text="mlc-guard.exe was not copied beside the app, so crashes would not be watched. Build src\LocalCloud.Guard first or check its output folder." />
+  </Target>
+  <!-- A publish carries the engine and the guard too, in the same folders as a build. -->
+  <Target Name="PublishSidecars" AfterTargets="ComputeResolvedFilesToPublishList" DependsOnTargets="CopyEngine;CopyGuard">
+    <ItemGroup>
+      <SidecarEngine Include="$(OutDir)engine\**\*" />
+      <SidecarGuard Include="$(OutDir)guard\**\*" />
+      <ResolvedFileToPublish Include="@(SidecarEngine)" RelativePath="engine\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+      <ResolvedFileToPublish Include="@(SidecarGuard)" RelativePath="guard\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
   </Target>
 </Project>

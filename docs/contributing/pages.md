@@ -99,3 +99,11 @@ wording) apply to everything a feature draws.
 `--open-page <id>` opens that page after start. `--engine-data <folder>` points the engine connection at that
 data folder without touching saved settings. `--profile <folder>` makes settings, wording, the web layer and (unless `--engine-data` says otherwise) the engine data live under that folder, so a check never touches the real per-user profile. Every check passes it; features read it from `FeatureContext.ProfileFolder`. `--probe <folder>` runs the layout probe; `--probe-wording <file>`
 adds the personal-wording seam check over every page; `--probe-dock` runs the probe against the real dockview workspace.
+
+## Navigation groups
+
+`[Page(..., Group = "...")]` puts a page in one of the rail groups: `main`, `build`, `tools`, `customise` or `help`. Group headers fold and unfold and the choice is saved; the group that holds the open page never folds shut. Group titles are `group.<name>` strings in `ShellStrings`.
+
+## Shell hooks for shared controls
+
+`SearchBox.WithBuilder(owner)` returns the field with the full regex builder beside it; use it for every search field, with a stable owner key. `ShellHooks.Context` gives shared controls the window's page context. Appearance (colour overrides, the two typefaces, density), `MotionStore.Load`, the logo from the logo studio and the engine start and failure takeover are applied by the shell at start and after every settings change.

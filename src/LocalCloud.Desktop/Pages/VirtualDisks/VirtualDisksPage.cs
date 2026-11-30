@@ -9,7 +9,7 @@ using LocalCloud.Desktop.Theme.Controls;
 
 namespace LocalCloud.Desktop.Pages.VirtualDisks;
 
-[Page("virtual-disks", 83, "vd.title", Icon = 0xe14d, Group = "system")]
+[Page("virtual-disks", 83, "vd.title", Icon = 0xe14d, Group = "tools")]
 public sealed class VirtualDisksPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => VirtualDisksStrings.All;

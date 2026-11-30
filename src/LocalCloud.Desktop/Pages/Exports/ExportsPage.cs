@@ -8,7 +8,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Exports;
 
-[Page("exports", 73, "exp.title", Icon = 0xe14d, Group = "system")]
+[Page("exports", 73, "exp.title", Icon = 0xe14d, Group = "tools")]
 public sealed class ExportsPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => ExportsStrings.All;

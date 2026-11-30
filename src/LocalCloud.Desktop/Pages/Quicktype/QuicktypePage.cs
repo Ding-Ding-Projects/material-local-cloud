@@ -8,7 +8,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Quicktype;
 
-[Page("quicktype", 74, "qt.title", Icon = 0xe86f, Group = "system")]
+[Page("quicktype", 74, "qt.title", Icon = 0xe86f, Group = "tools")]
 public sealed class QuicktypePage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => QuicktypeStrings.All;

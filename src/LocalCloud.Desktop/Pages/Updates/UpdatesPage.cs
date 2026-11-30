@@ -9,7 +9,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Updates;
 
-[Page("updates", 81, "up.title", Icon = 0xe14d, Group = "system")]
+[Page("updates", 81, "up.title", Icon = 0xe14d, Group = "help")]
 public sealed class UpdatesPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => UpdatesStrings.All;

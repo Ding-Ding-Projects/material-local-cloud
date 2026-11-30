@@ -69,7 +69,7 @@ public sealed class ResourceTable<T> : Border
         toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 160 });
         toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        toolbar.Children.Add(_search);
+        toolbar.Children.Add(_search.WithBuilder(_prefs));
         _pagerHost.Margin = new Thickness(12, 0, 0, 0); Grid.SetColumn(_pagerHost, 1); toolbar.Children.Add(_pagerHost);
         var prefs = Ui.IconButton(0xe429, Loc.T("tbl.columns"), () => ShowPreferences(_prefsButton!)); _prefsButton = prefs;
         Grid.SetColumn(prefs, 2); toolbar.Children.Add(prefs);
@@ -235,7 +235,7 @@ public sealed class ResourceTable<T> : Border
             cell.Margin = new Thickness(8, 0, 8, 0); cell.VerticalAlignment = VerticalAlignment.Center;
             Grid.SetColumn(cell, col++); grid.Children.Add(cell);
         }
-        var row = new ToggleButton { Content = grid, Style = (Style)Application.Current.FindResource("Row"), IsChecked = _active == id || _selected.Contains(id), HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(0), MinHeight = 38 };
+        var row = new ToggleButton { Content = grid, Style = (Style)Application.Current.FindResource("Row"), IsChecked = _active == id || _selected.Contains(id), HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(0), MinHeight = 38 * Tokens.Density };
         AutomationProperties.SetName(row, string.Join(", ", Visible.Select(c => c.Text(item))));
         row.Click += (_, _) => { _active = id; Render(); ActiveChanged?.Invoke(item); if (_body.Child is Panel p) { var chosen = p.Children.OfType<ToggleButton>().FirstOrDefault(b => b.IsChecked == true); if (chosen is not null) Motion.Flash(chosen, "table-row"); } };
         var isNew = _shownIds.Add(id);

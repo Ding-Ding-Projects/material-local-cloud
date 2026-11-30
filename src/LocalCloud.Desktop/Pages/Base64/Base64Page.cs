@@ -7,7 +7,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Base64;
 
-[Page("base64", 72, "b64.title", Icon = 0xe86f, Group = "system")]
+[Page("base64", 72, "b64.title", Icon = 0xe86f, Group = "tools")]
 public sealed class Base64Page : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => Base64Strings.All;

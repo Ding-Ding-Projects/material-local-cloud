@@ -37,9 +37,21 @@ public static class Tokens
     public static string Accent { get; private set; } = DefaultAccent;
 
     // Both typefaces ship inside the app (Assets/Fonts, see scripts/vendor-fonts.mjs); the system faces are only a fallback.
-    public static FontFamily Sans { get; } = new(new Uri("pack://application:,,,/"), "./Assets/Fonts/#Roboto Flex, Segoe UI Variable Text, Segoe UI");
-    public static FontFamily Mono { get; } = new(new Uri("pack://application:,,,/"), "./Assets/Fonts/#JetBrains Mono, Cascadia Mono, Consolas");
+    public static FontFamily Sans { get; private set; } = new(new Uri("pack://application:,,,/"), "./Assets/Fonts/#Roboto Flex, Segoe UI Variable Text, Segoe UI");
+    public static FontFamily Mono { get; private set; } = new(new Uri("pack://application:,,,/"), "./Assets/Fonts/#JetBrains Mono, Cascadia Mono, Consolas");
     public static FontFamily Symbols { get; } = new(new Uri("pack://application:,,,/"), "./Assets/Fonts/#Material Symbols Rounded Outline");
+
+    /// <summary>Spacing multiplier from the density setting: compact, comfortable or spacious.</summary>
+    public static double Density { get; private set; } = 1;
+
+    /// <summary>Applies the typefaces and the density chosen in Appearance. An empty name keeps the bundled face; the bundled face is always the fallback.</summary>
+    public static void SetLook(string sansName, string monoName, string density)
+    {
+        const string bundledSans = "./Assets/Fonts/#Roboto Flex, Segoe UI Variable Text, Segoe UI", bundledMono = "./Assets/Fonts/#JetBrains Mono, Cascadia Mono, Consolas";
+        Sans = new FontFamily(new Uri("pack://application:,,,/"), (sansName.Length > 0 ? sansName + ", " : "") + bundledSans);
+        Mono = new FontFamily(new Uri("pack://application:,,,/"), (monoName.Length > 0 ? monoName + ", " : "") + bundledMono);
+        Density = density switch { "compact" => 0.8, "spacious" => 1.25, _ => 1 };
+    }
 
     public static bool SystemPrefersDark()
     {
