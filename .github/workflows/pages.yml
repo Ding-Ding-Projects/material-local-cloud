@@ -2,7 +2,7 @@ name: Documentation deployment
 on:
   push:
     branches: [main]
-    paths: ['website/**', 'docs/**', 'wiki/**', 'README.md', 'ROADMAP.md', 'HANDOFF.md', '.github/workflows/pages.yml']
+    paths: ['website/**', 'docs/**', 'wiki/**', 'README.md', 'ROADMAP.md', 'src/LocalCloud.Workspace/web/**', 'HANDOFF.md', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read

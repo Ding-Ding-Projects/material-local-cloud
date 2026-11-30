@@ -14,7 +14,7 @@
 :root[data-size="small"]{--size:14.5px}
 :root[data-size="large"]{--size:18px}
 *{box-sizing:border-box}
-html{font-size:var(--size);-webkit-text-size-adjust:100%}
+html{font-size:var(--size);-webkit-text-size-adjust:100%;overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;line-height:1.6;overflow-wrap:anywhere}
 a{color:var(--accent);text-underline-offset:3px}
 h1,h2,h3,h4{line-height:1.25;letter-spacing:-.01em;margin:1.4em 0 .5em}
@@ -57,6 +57,11 @@ label{font-weight:600;font-size:.9rem}
 @media (min-width:1100px){.search-slot{flex:0 1 460px;order:0}}
 main{display:block;max-width:1240px;margin:0 auto;padding:18px var(--gutter) 40px;outline:0}
 main.workspace-on{max-width:none;padding:0}
+/* The workspace fills the window below the header, so a tall header never pushes the page into scrolling. */
+body:has(main.workspace-on){display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+body:has(main.workspace-on)>.top,body:has(main.workspace-on)>.foot{flex:none}
+body:has(main.workspace-on) main.workspace-on{flex:1 1 auto;min-height:0}
+body:has(main.workspace-on) main.workspace-on .ws{height:100%;min-height:0}
 .foot{padding:20px var(--gutter);text-align:center;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
 /* search */
 .search{position:relative}

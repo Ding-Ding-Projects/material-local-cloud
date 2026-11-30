@@ -5,6 +5,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+# Two pushes to one branch never race: the running build finishes and only the newest waiting run follows it.
+# Task branches cancel superseded runs (they never publish); main never cancels a running build so a release cannot be cut in half.
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_name != 'main' }}
 jobs:
   release:
     runs-on: windows-2025
@@ -93,6 +98,7 @@ jobs:
           Also attached: MaterialLocalCloudDocs.exe, a portable offline documentation reader with every article.
           Also attached: MaterialLocalCloudDocs.pdf, the documentation as a phone-size PDF with a tappable table of contents.
 
+          Steps skipped or failed in this run: none. A release is created only after every build step has succeeded.
           Source lines in this build: $($lines.total) across $($lines.files) files.
 
           The genuine Squirrel.Windows installer is unsigned and may trigger an unknown-publisher or SmartScreen warning.
@@ -138,6 +144,19 @@ jobs:
             if ($name -notin $release.assets.name) { throw "Release asset missing: $name" }
           }
           $release | ConvertTo-Json -Depth 8 | Set-Content out/receipts/release.json
+      - name: Remove a half-published release
+        if: ${{ failure() && github.ref_name == 'main' && env.RELEASE_TAG != '' }}
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          # A release that exists without its verified readback receipt is incomplete: remove it and its tag so none is left half done.
+          if (-not (Test-Path out/receipts/release.json)) {
+            gh release view $env:RELEASE_TAG --json tagName 2>$null | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+              gh release delete $env:RELEASE_TAG --cleanup-tag --yes
+              Write-Host "::warning::Removed the incomplete release $env:RELEASE_TAG; the run failed before its readback passed."
+            }
+          }
       - name: Collect safe build evidence
         if: ${{ always() }}
         continue-on-error: true

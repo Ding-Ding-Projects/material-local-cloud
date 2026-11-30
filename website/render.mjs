@@ -39,6 +39,27 @@ add('ROADMAP.md', 'roadmap');
 const idOf = file => file.replace(/\.md$/i, '').replace(/^docs\//, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'readme';
 const byFile = new Map(files.map(f => [f.file, {...f, id: idOf(f.file), source: read(path.join(root, f.file))}]));
 const docs = [...byFile.values()];
+
+// ---- product features: a table made only from docs/parity/product-features.json ------------------
+// Counts and rows are computed from the file, never typed by hand, so the page cannot claim more than the data does.
+{
+  const features = JSON.parse(read(path.join(root, 'docs/parity/product-features.json')));
+  const NL = '\n';
+  const cell = value => String(value || '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+  const states = [['built', 'Built'], ['partial', 'Partial'], ['unbuilt', 'Unbuilt']];
+  const count = key => features.filter(f => f.state === key).length;
+  let md = '# Product features' + NL + NL + 'Every product feature the desktop app owes, with its honest state. The counts and tables on this page are generated from `docs/parity/product-features.json`; nothing here is written by hand.' + NL + NL;
+  md += '| State | Features |' + NL + '| --- | --- |' + NL + states.map(([key, label]) => '| ' + label + ' | ' + count(key) + ' |').join(NL) + NL + '| Total | ' + features.length + ' |' + NL + NL;
+  for (const [key, label] of states) {
+    const rows = features.filter(f => f.state === key);
+    md += '## ' + label + ' (' + rows.length + ')' + NL + NL;
+    if (!rows.length) { md += 'None.' + NL + NL; continue; }
+    md += '| Feature | What is missing or how it works | How it is checked |' + NL + '| --- | --- | --- |' + NL + rows.map(f => '| ' + cell(f.name) + ' | ' + cell(f.gap) + ' | ' + cell(f.check || 'No check recorded') + ' |').join(NL) + NL + NL;
+  }
+  const virtual = {file: 'docs/parity/product-features.json', category: 'services', id: 'product-features', source: md, virtual: true};
+  const at = docs.findIndex(d => !['overview', 'guides', 'features', 'services'].includes(d.category));
+  docs.splice(at < 0 ? docs.length : at, 0, virtual);
+}
 const brokenLinks = [];
 
 function resolver(doc, mode) {
@@ -79,7 +100,7 @@ const CATALOGUE = [
   ['cloudformation', 'CloudFormation', 'Operations', ['cloudformation']],
 ];
 const stem = file => path.posix.basename(file, '.md').toLowerCase().replace(/[^a-z0-9]+/g, '');
-const parityDocs = docs.filter(d => d.category === 'services' && stem(d.file) !== 'readme');
+const parityDocs = docs.filter(d => d.category === 'services' && !d.virtual && stem(d.file) !== 'readme');
 const claimed = new Set();
 function sectionsOf(markdown) {
   const parts = {built: '', partial: '', unbuilt: ''};
