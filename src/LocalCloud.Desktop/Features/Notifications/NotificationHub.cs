@@ -70,6 +70,8 @@ public static class NotificationHub
     public static bool ShouldToast(string kind, DateTime now)
     {
         if (!ToastsOn) return false;
+        if (_settings is not null && !AdhdModes.ToastAllowed(AdhdModes.Resolve(_settings), kind)) return false;
+        if (_settings is not null && !AdhdModes.ToastAllowed(AdhdModes.Resolve(_settings), kind)) return false;
         if (!InQuietHours(now)) return true;
         return kind == "bad" && (_settings?.GetBool("notif.quiet.errors", true) ?? true);
     }

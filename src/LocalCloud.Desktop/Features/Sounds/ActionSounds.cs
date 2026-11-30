@@ -74,6 +74,7 @@ public static class ActionSounds
         if (!s.GetBool("sounds.cue." + cue, true)) return new(false, 0, "cue-off");
         var volume = Math.Clamp(s.GetInt("sounds.volume", 100), 0, 100);
         if (volume == 0) return new(false, 0, "volume-zero");
+        if (s.GetBool("adhd.low", false)) return new(false, 0, "low-stimulation");
         if (s.GetBool("motion.reduced", false) && s.GetBool("sounds.lowStimulation", false)) return new(false, 0, "low-stimulation");
         if (s.GetBool("sounds.quiet", true) && NotificationHub.InQuietHours(now)) return new(false, 0, "quiet-hours");
         return new(true, volume, "ok");

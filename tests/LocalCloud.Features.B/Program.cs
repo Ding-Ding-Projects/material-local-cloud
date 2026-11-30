@@ -10,6 +10,7 @@ var thread = new Thread(() =>
     NotificationChecks.Run(c);
     PaletteChecks.Run(c);
     SoundChecks.Run(c);
+    AdhdChecks.Run(c);
     code = c.Finish();
 });
 thread.SetApartmentState(ApartmentState.STA);

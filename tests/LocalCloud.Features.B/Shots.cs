@@ -32,7 +32,7 @@ public static class Shots
         void Shot(string name)
         {
             Pump(); Pump();
-            var root = (FrameworkElement)window.Content;
+            var root = (FrameworkElement)window.Content; root.UpdateLayout();
             var bmp = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
             bmp.Render(root);
             var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(bmp));
@@ -55,6 +55,17 @@ public static class Shots
             PaletteFeature.Show(ctx);
             Shot("palette-open");
             ctx.HideDialog();
+        });
+        Scene("adhd", () =>
+        {
+            foreach (var id in AdhdModes.Ids) settings.Set(AdhdModes.Key(id), true);
+            settings.Set("adhd.one.text", "Reply to the invoice thread");
+            window.OpenPage("adhd"); Pump(); Pump();
+            AdhdFeature.Refresh();
+            File.WriteAllText(Path.Combine(folder, "adhd-debug.txt"), "veil=" + AdhdFeature._veil?.Visibility + "/parent=" + (AdhdFeature._veil?.Parent == FeatureRuntime.Layer) + "/rs=" + AdhdFeature._veil?.RenderSize + "/c0=" + (AdhdFeature._veil?.Children[0] as System.Windows.Controls.Border)?.Background + "/" + (AdhdFeature._veil?.Children[0] as System.Windows.Controls.Border)?.ActualHeight + "/opacity=" + AdhdFeature._veil?.Opacity + "/" + AdhdFeature._veil?.Children.Count + "/" + "" + "/" + AdhdFeature._veil?.ActualWidth + " bounds=" + AdhdFeature.WorkspaceBounds() + " layer=" + FeatureRuntime.Layer?.ActualWidth + " first=" + ((window.Content as System.Windows.Controls.Grid)?.Children[0]?.GetType().Name) + " kids=" + string.Join(",", ((window.Content as System.Windows.Controls.Grid)?.Children.Cast<object>().Select(x => x.GetType().Name) ?? [])));
+            Shot("adhd-all-modes-on");
+            foreach (var id in AdhdModes.Ids) settings.Set(AdhdModes.Key(id), false);
+            AdhdFeature.Refresh();
         });
         foreach (var scene in Scenes) Scene(scene.Name, () => scene.Run(window, ctx, Shot, Pump));
         window.Close();
