@@ -1,0 +1,27 @@
+:root{color-scheme:light dark;--bg:#f6f7fb;--panel:#fff;--ink:#171b26;--muted:#4f586b;--accent:#2457bf;--on-accent:#fff;--line:#d3d9e6;--soft:#e7edfb;--log:#10151f;--log-ink:#d8e1f2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10141d;--panel:#182030;--ink:#e6ecf7;--muted:#b4c0d6;--accent:#a8c7ff;--on-accent:#0b1b3a;--line:#3a4960;--soft:#24344f;--log:#0a0e16;--log-ink:#d8e1f2}}
+:root[data-theme=dark]{--bg:#10141d;--panel:#182030;--ink:#e6ecf7;--muted:#b4c0d6;--accent:#a8c7ff;--on-accent:#0b1b3a;--line:#3a4960;--soft:#24344f;--log:#0a0e16;--log-ink:#d8e1f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0}
+h2{font-size:16px;margin:0 0 10px}
+main{max-width:920px;margin:auto;padding:16px 20px 28px}
+.lead{color:var(--muted);margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+dt{color:var(--muted)}dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.mono,pre{font-family:Consolas,"Cascadia Mono",monospace}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+button:hover:not(:disabled){background:var(--soft)}
+button:disabled{opacity:.55;cursor:default}
+button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.muted{color:var(--muted);font-size:13px;margin:10px 0 0}
+#status{margin:12px 0 0;font-weight:600}
+pre{background:var(--log);color:var(--log-ink);border-radius:10px;padding:12px;margin:0;height:320px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:12.5px}
+.skip{position:absolute;left:10px;top:-60px;background:var(--panel);padding:10px;border-radius:8px;z-index:3}
+.skip:focus{top:8px}
+@media (max-width:520px){dl{grid-template-columns:1fr}button{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

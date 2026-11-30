@@ -1,0 +1,31 @@
+{
+  "name": "material-local-cloud-build-tool",
+  "productName": "Material Local Cloud build tool",
+  "version": "0.1.0",
+  "description": "Portable build tool for Material Local Cloud. Carries the complete source and runs the repository build scripts.",
+  "author": "Ding Ding Projects",
+  "license": "MIT",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "dist": "electron-builder --win portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "39.2.7",
+    "electron-builder": "26.15.3"
+  },
+  "build": {
+    "appId": "projects.dingding.materiallocalcloud.buildtool",
+    "productName": "Material Local Cloud build tool",
+    "asar": true,
+    "directories": {"output": "release"},
+    "files": ["main.js", "preload.js", "renderer/**/*", "package.json"],
+    "extraResources": [{"from": "../../out/companions/source.bin", "to": "source.bin"}],
+    "win": {
+      "target": [{"target": "portable", "arch": ["x64"]}],
+      "signAndEditExecutable": false,
+      "artifactName": "MaterialLocalCloudBuild.exe"
+    },
+    "portable": {"artifactName": "MaterialLocalCloudBuild.exe"}
+  }
+}

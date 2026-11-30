@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+<title>Material Local Cloud build tool</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#actions">Skip to the build actions</a>
+<header>
+  <h1>Material Local Cloud build tool</h1>
+  <button id="theme" type="button" aria-pressed="false">Theme: system</button>
+</header>
+<main>
+  <p class="lead">This tool carries the complete source of one commit and runs the repository's own build scripts. Nothing here is a separate build.</p>
+  <section aria-labelledby="source-title" class="card">
+    <h2 id="source-title">Source</h2>
+    <dl>
+      <dt>Commit</dt><dd id="commit">reading</dd>
+      <dt>Files</dt><dd id="files">reading</dd>
+      <dt>Unpacked to</dt><dd id="folder" class="mono">reading</dd>
+    </dl>
+  </section>
+  <section id="actions" aria-labelledby="actions-title" class="card">
+    <h2 id="actions-title">Actions</h2>
+    <div class="row">
+      <button type="button" class="primary" data-action="build">Build</button>
+      <button type="button" data-action="run">Build and run</button>
+      <button type="button" data-action="installer">Build installer</button>
+      <button type="button" id="cancel" disabled>Cancel</button>
+      <button type="button" id="output">Open output folder</button>
+    </div>
+    <p id="status" role="status" aria-live="polite">Ready.</p>
+    <p class="muted">Dependencies are installed automatically when they are missing. Windows may ask for permission once; the choice is always yours. Build and run needs the desktop app, which is not in the source yet.</p>
+  </section>
+  <section aria-labelledby="log-title" class="card">
+    <h2 id="log-title">Log</h2>
+    <pre id="log" role="log" aria-live="polite" tabindex="0"></pre>
+  </section>
+</main>
+<script src="renderer.js"></script>
+</body>
+</html>

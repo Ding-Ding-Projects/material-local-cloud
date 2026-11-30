@@ -1,0 +1,60 @@
+[
+  {
+    "id": "start",
+    "title": {"en": "Start the cloud on your PC", "yue": "喺你部電腦開雲端"},
+    "summary": {"en": "Start the local engine, check that it answers and stop it again.", "yue": "啟動本機引擎，確認佢有反應，之後再停返。"},
+    "minutes": 3,
+    "requires": [],
+    "article": "guides-getting-started",
+    "steps": [
+      {"title": {"en": "Start the engine", "yue": "啟動引擎"}, "text": {"en": "The command line starts the engine and prints its address. It listens on this PC only.", "yue": "用命令列啟動引擎，佢會顯示地址。引擎只會喺呢部電腦接受連線。"}, "command": "mlc start", "example": "Running at http://127.0.0.1:4566"},
+      {"title": {"en": "Check that it answers", "yue": "確認佢有反應"}, "text": {"en": "Status shows the permission mode and the services that are loaded.", "yue": "狀態會顯示權限模式同已載入嘅服務。"}, "command": "mlc status", "example": "Running at http://127.0.0.1:4566 (permissions: Enforce)\nServices: ..."},
+      {"title": {"en": "Choose how strict permissions are", "yue": "揀權限有幾嚴"}, "text": {"en": "Use log mode while you learn which calls your code makes, then enforce.", "yue": "學緊嘅時候用記錄模式睇下你嘅程式會用邊啲呼叫，之後先轉做強制。"}, "command": "mlc start --iam log", "example": "Already running at http://127.0.0.1:4566"},
+      {"title": {"en": "Stop it when you are done", "yue": "用完就停"}, "text": {"en": "Your data stays in the data folder and is there next time.", "yue": "你嘅資料會留喺資料夾，下次開返都仲喺度。"}, "command": "mlc stop", "example": "Stopped."}
+    ]
+  },
+  {
+    "id": "connect",
+    "title": {"en": "Connect the AWS CLI and an SDK", "yue": "接駁 AWS CLI 同 SDK"},
+    "summary": {"en": "Point the tools you already use at the local endpoint with the keys the engine prints.", "yue": "將你慣用嘅工具指向本機端點，用引擎印出嚟嘅金鑰。"},
+    "minutes": 5,
+    "requires": [],
+    "article": "guides-connect-aws-cli",
+    "steps": [
+      {"title": {"en": "Print the settings", "yue": "印出設定"}, "text": {"en": "The env command prints the endpoint, the local keys and the region for your shell.", "yue": "env 指令會為你嘅 shell 印出端點、本機金鑰同區域。"}, "command": "mlc env", "example": "$env:AWS_ENDPOINT_URL = 'http://127.0.0.1:4566'\n$env:AWS_ACCESS_KEY_ID = '...'"},
+      {"title": {"en": "Apply them to this terminal", "yue": "套用到呢個終端機"}, "text": {"en": "The keys only work against this engine. They are not real credentials.", "yue": "呢啲金鑰淨係可以用喺呢個引擎，唔係真正嘅憑證。"}, "command": "mlc env | Invoke-Expression", "example": ""},
+      {"title": {"en": "Ask who you are", "yue": "問下自己係邊個"}, "text": {"en": "A good first call: it needs no resources.", "yue": "第一個好呼叫：唔使預先有任何資源。"}, "command": "aws sts get-caller-identity", "example": "{ \"UserId\": \"...\", \"Account\": \"...\", \"Arn\": \"arn:aws:iam::...:root\" }"},
+      {"title": {"en": "Use an SDK the same way", "yue": "SDK 都係咁用"}, "text": {"en": "Every official SDK accepts an endpoint override. See the SDK guide for Python, JavaScript and .NET.", "yue": "每個官方 SDK 都可以改端點。Python、JavaScript 同 .NET 嘅寫法見 SDK 指南。"}, "command": "", "example": ""}
+    ]
+  },
+  {
+    "id": "s3-lambda",
+    "title": {"en": "File arrives, function runs", "yue": "檔案到達，函式執行"},
+    "summary": {"en": "Follow the storage-to-function flow and see which parts exist yet.", "yue": "跟住儲存到函式嘅流程，睇下邊部分已經有。"},
+    "minutes": 4,
+    "requires": ["s3", "lambda", "cloudwatch"],
+    "article": "guides-s3-to-lambda",
+    "diagram": true,
+    "steps": [
+      {"title": {"en": "A client uploads a file", "yue": "用戶端上載檔案"}, "text": {"en": "The client puts an object in a bucket.", "yue": "用戶端將物件放入儲存桶。"}, "command": "aws s3 cp report.csv s3://inbox/report.csv", "example": "upload: ./report.csv to s3://inbox/report.csv", "node": "client", "service": "s3"},
+      {"title": {"en": "The bucket raises an event", "yue": "儲存桶發出事件"}, "text": {"en": "The bucket describes the new object in an event notification.", "yue": "儲存桶用事件通知描述新物件。"}, "command": "", "example": "{ \"Records\": [ { \"s3\": { \"object\": { \"key\": \"report.csv\" } } } ] }", "node": "bucket", "service": "s3"},
+      {"title": {"en": "The function is invoked", "yue": "函式被調用"}, "text": {"en": "The engine calls the function with that event as its input.", "yue": "引擎用嗰個事件做輸入去呼叫函式。"}, "command": "", "example": "", "node": "function", "service": "lambda"},
+      {"title": {"en": "The function writes logs", "yue": "函式寫入記錄"}, "text": {"en": "Log lines from the function are collected for you to read.", "yue": "函式嘅記錄行會被收集俾你睇。"}, "command": "aws logs tail /aws/lambda/process-report", "example": "", "node": "logs", "service": "cloudwatch"}
+    ]
+  },
+  {
+    "id": "permissions",
+    "title": {"en": "Understand a denied call", "yue": "搞清楚點解被拒絕"},
+    "summary": {"en": "Learn the three rules that decide every call, then try them yourself.", "yue": "學識決定每個呼叫嘅三條規則，然後自己試下。"},
+    "minutes": 4,
+    "requires": [],
+    "article": "guides-permissions",
+    "tool": "simulator",
+    "steps": [
+      {"title": {"en": "Start from denied", "yue": "由拒絕開始"}, "text": {"en": "Without a matching allow, the answer is denied.", "yue": "冇配對嘅允許，答案就係拒絕。"}, "command": "", "example": ""},
+      {"title": {"en": "An explicit deny always wins", "yue": "明確拒絕永遠優先"}, "text": {"en": "If any matching statement denies, nothing else matters.", "yue": "只要有一條配對嘅聲明拒絕，其他都唔重要。"}, "command": "", "example": ""},
+      {"title": {"en": "Otherwise an allow is enough", "yue": "否則有一個允許就夠"}, "text": {"en": "A matching allow with no matching deny gives access.", "yue": "有配對嘅允許而冇配對嘅拒絕，就可以存取。"}, "command": "", "example": ""},
+      {"title": {"en": "Try it", "yue": "試一試"}, "text": {"en": "Open the simulator below and change the policy. It is a demonstration that runs in your browser.", "yue": "打開下面嘅模擬器改政策。呢個係喺瀏覽器運行嘅示範。"}, "command": "", "example": ""}
+    ]
+  }
+]
