@@ -211,6 +211,71 @@ public sealed class IamGroupProvider : IamEntityProvider
         await Absent(async () => new ProviderResult { Physical = physical, Attributes = { ["Arn"] = Field(await c.Query("iam", "GetGroup", L(("GroupName", physical))), "Arn") } });
 }
 
+/// <summary>AWS::IAM::InstanceProfile: a container for one role that instances can assume.</summary>
+public sealed class IamInstanceProfileProvider : ResourceProvider
+{
+    public override string Type => "AWS::IAM::InstanceProfile";
+    public override IReadOnlyCollection<string> Attributes => ["Arn"];
+    public override IReadOnlyDictionary<string, Prop> Properties { get; } = Schema(P("Roles", true), P("InstanceProfileName", false, true), P("Path", false, true));
+
+    private static List<KeyValuePair<string, string>> L(params (string, string?)[] values) => values.Where(v => v.Item2 is not null).Select(v => new KeyValuePair<string, string>(v.Item1, v.Item2!)).ToList();
+
+    private static ProviderResult Result(string name, XElement profile) => new()
+    {
+        Physical = name, Attributes = { ["Arn"] = profile.Descendants().FirstOrDefault(e => e.Name.LocalName == "Arn")?.Value ?? "" },
+    };
+
+    private static List<string> RolesOf(JsonObject properties) => (properties.Array("Roles") ?? []).Select(r => Template.Evaluator.Text(r)).ToList();
+
+    public override async Task<ProviderResult> CreateAsync(ProviderContext c)
+    {
+        var name = c.Text("InstanceProfileName") ?? c.NameHint;
+        XElement profile;
+        try { profile = await c.Query("iam", "CreateInstanceProfile", L(("InstanceProfileName", name), ("Path", c.Text("Path")))); }
+        catch (AwsException e) when (e.Code == "EntityAlreadyExists" && c.Text("InstanceProfileName") is null) { return await ReadAsync(c, name, c.Properties) ?? throw new AwsException(e.Code, e.Message, e.Status); }
+        await Sync(c, name, []);
+        return Result(name, profile);
+    }
+
+    private static async Task Sync(ProviderContext c, string name, List<string> before)
+    {
+        var now = RolesOf(c.Properties);
+        foreach (var role in before.Except(now)) await c.Query("iam", "RemoveRoleFromInstanceProfile", L(("InstanceProfileName", name), ("RoleName", role)));
+        foreach (var role in now.Except(before)) await c.Query("iam", "AddRoleToInstanceProfile", L(("InstanceProfileName", name), ("RoleName", role)));
+    }
+
+    public override async Task<ProviderResult> UpdateAsync(ProviderContext c, JsonObject previous, string physical)
+    {
+        await Sync(c, physical, RolesOf(previous));
+        return (await ReadAsync(c, physical, c.Properties))!;
+    }
+
+    public override async Task DeleteAsync(ProviderContext c, string physical, JsonObject properties)
+    {
+        try
+        {
+            foreach (var role in RolesOf(properties)) 
+            {
+                try { await c.Query("iam", "RemoveRoleFromInstanceProfile", L(("InstanceProfileName", physical), ("RoleName", role))); }
+                catch (AwsException e) when (Missing(e)) { }
+            }
+            await c.Query("iam", "DeleteInstanceProfile", L(("InstanceProfileName", physical)));
+        }
+        catch (AwsException e) when (Missing(e)) { }
+    }
+
+    public override async Task<ProviderResult?> ReadAsync(ProviderContext c, string physical, JsonObject properties) =>
+        await Absent(async () => Result(physical, await c.Query("iam", "GetInstanceProfile", L(("InstanceProfileName", physical)))));
+
+    public override async Task<JsonObject?> ActualAsync(ProviderContext c, string physical, JsonObject properties)
+    {
+        var profile = await Absent(() => c.Query("iam", "GetInstanceProfile", L(("InstanceProfileName", physical))));
+        if (profile is null) return null;
+        var roles = profile.Descendants().Where(e => e.Name.LocalName == "Roles").SelectMany(r => r.Elements()).Select(m => m.Elements().FirstOrDefault(x => x.Name.LocalName == "RoleName")?.Value ?? "").Where(x => x.Length > 0).ToList();
+        return new JsonObject { ["Roles"] = new JsonArray(roles.Order(StringComparer.Ordinal).Select(r => (JsonNode?)r).ToArray()) };
+    }
+}
+
 /// <summary>AWS::IAM::Policy: an inline policy put on roles, users and groups. Its identifier is the policy name.</summary>
 public sealed class IamInlinePolicyProvider : ResourceProvider
 {

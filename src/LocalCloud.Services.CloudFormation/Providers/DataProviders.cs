@@ -402,6 +402,9 @@ public sealed class DynamoTableProvider : ResourceProvider
         if (table is null) return null;
         var actual = new JsonObject { ["KeySchema"] = table["KeySchema"]?.DeepClone() };
         if (properties["BillingMode"] is not null) actual["BillingMode"] = table.Object("BillingModeSummary")?.Text("BillingMode") ?? "PROVISIONED";
+        if (properties["ProvisionedThroughput"] is not null && table.Object("ProvisionedThroughput") is { } throughput)
+            actual["ProvisionedThroughput"] = new JsonObject { ["ReadCapacityUnits"] = throughput["ReadCapacityUnits"]?.DeepClone(), ["WriteCapacityUnits"] = throughput["WriteCapacityUnits"]?.DeepClone() };
+        if (properties["DeletionProtectionEnabled"] is not null) actual["DeletionProtectionEnabled"] = table["DeletionProtectionEnabled"]?.DeepClone() ?? false;
         return actual;
     }
 }

@@ -31,11 +31,12 @@ public sealed partial class CloudFormationService
         foreach (var (key, live) in actual.OrderBy(p => p.Key, StringComparer.Ordinal))
         {
             var want = expected[key];
+            if (want is null) continue;
             if (ResourceProvider.Normalize(want)?.ToJsonString() == ResourceProvider.Normalize(live)?.ToJsonString()) continue;
             r.Drift.Add(new DriftDifference
             {
                 Path = "/" + key, Expected = want?.ToJsonString(Wire.Options), Actual = live?.ToJsonString(Wire.Options),
-                Type = want is null ? "ADD" : live is null ? "REMOVE" : "NOT_EQUAL",
+                Type = live is null ? "REMOVE" : "NOT_EQUAL",
             });
         }
         r.DriftStatus = r.Drift.Count == 0 ? "IN_SYNC" : "MODIFIED";

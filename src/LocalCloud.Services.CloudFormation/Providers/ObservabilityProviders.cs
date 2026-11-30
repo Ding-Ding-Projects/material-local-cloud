@@ -416,7 +416,7 @@ public static class ProviderRegistry
 {
     public static readonly IReadOnlyDictionary<string, ResourceProvider> All = new ResourceProvider[]
     {
-        new IamRoleProvider(), new IamUserProvider(), new IamGroupProvider(), new IamInlinePolicyProvider(), new IamManagedPolicyProvider(), new IamAccessKeyProvider(),
+        new IamRoleProvider(), new IamUserProvider(), new IamGroupProvider(), new IamInstanceProfileProvider(), new IamInlinePolicyProvider(), new IamManagedPolicyProvider(), new IamAccessKeyProvider(),
         new S3BucketProvider(), new S3BucketPolicyProvider(), new SqsQueueProvider(), new SqsQueuePolicyProvider(),
         new SnsTopicProvider(), new SnsSubscriptionProvider(), new SnsTopicPolicyProvider(), new DynamoTableProvider(),
         new LambdaFunctionProvider(), new LambdaPermissionProvider(), new LambdaEventSourceMappingProvider(), new LambdaVersionProvider(), new LambdaAliasProvider(), new LambdaLayerVersionProvider(), new LambdaUrlProvider(),

@@ -549,8 +549,8 @@ public sealed partial class CloudFormationService
             var physical = target.Physical;
             if (physical is null)
             {
-                var found = await provider.ReadAsync(context, target.NameHint, props);
-                physical = found?.Physical;
+                try { physical = (await provider.ReadAsync(context, target.NameHint, props))?.Physical; }
+                catch (AwsException e) when (e.Code == "NotImplemented") { physical = null; }
             }
             if (physical is not null) await provider.DeleteAsync(context, physical, props);
         }
