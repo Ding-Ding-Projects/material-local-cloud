@@ -49,6 +49,8 @@ public sealed partial class SnsService : IAwsService, IBackgroundWork
             ["PublishBatch"] = PublishBatch,
             ["AddPermission"] = AddPermission,
             ["RemovePermission"] = RemovePermission,
+            ["LocalCloudListDeliveries"] = ListDeliveries,
+            ["LocalCloudTestFilterPolicy"] = TestFilterPolicy,
         };
     }
 

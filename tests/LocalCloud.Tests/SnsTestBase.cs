@@ -48,6 +48,22 @@ public abstract class SnsTestBase : SqsTestBase
 
     protected SnsService Service() => Engine.Engine.Gateway.Services.OfType<SnsService>().Single();
 
-    /// <summary>Moves the clock, runs the delivery pass and restores the clock.</summary>
-    protected void Advance(TimeSpan by) => Engine.Advance(by);
+    /// <summary>
+    /// Makes every waiting delivery due and runs one delivery pass. The clock is left alone, because a message
+    /// delivered while the clock is moved would be stamped in the future and stay invisible to the queue.
+    /// </summary>
+    protected void Retry()
+    {
+        Service().StoreOf(Account, "us-east-1").Write(s => s.Run("UPDATE outbox SET next_at=0 WHERE status IN ('PENDING','REDRIVE')"));
+        Service().Sweep();
+    }
+
+    protected long Pending() =>
+        Service().StoreOf(Account, "us-east-1").Read(s => s.Scalar<long>("SELECT COUNT(*) FROM outbox WHERE status IN ('PENDING','REDRIVE')"));
+
+    /// <summary>Retries until nothing is waiting, stopping at once so the finished rows are still there to read.</summary>
+    protected void RetryUntilSettled(int limit = 30)
+    {
+        for (var i = 0; i < limit && Pending() > 0; i++) Retry();
+    }
 }
