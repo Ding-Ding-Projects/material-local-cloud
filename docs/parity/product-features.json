@@ -37,9 +37,9 @@
  {
   "id": "school-mode",
   "name": "School mode",
-  "state": "partial",
-  "gap": "A switch suspends personal wording only; the rest of school mode is not built.",
-  "check": "none yet"
+  "state": "built",
+  "gap": "The unlock ladder is wired to lock prompts, not to the School mode off prompt; funny-level and language rows in the shell's Settings page are not hidden (shell page).",
+  "check": "SchoolChecks.cs (28)"
  },
  {
   "id": "narration",
@@ -58,23 +58,23 @@
  {
   "id": "scheduled-settings",
   "name": "Scheduled settings",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "built",
+  "gap": "HTTPS and Home Assistant sources are not built; Local and File sources work.",
+  "check": "ScheduleChecks.cs (22)"
  },
  {
   "id": "display-name",
   "name": "Display name",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "built",
+  "gap": "Other pages' prose is not templated through the chosen name; the title bar text and window title follow it.",
+  "check": "ScheduleChecks.cs"
  },
  {
   "id": "adhd-modes",
   "name": "Adhd modes",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "built",
+  "gap": "Focus dims by finding the workspace in the shell layout; if the layout changes the dim bands are skipped and nothing is hidden.",
+  "check": "AdhdChecks.cs (16), capture adhd-all-modes-on"
  },
  {
   "id": "dim-sum",
@@ -205,16 +205,16 @@
  {
   "id": "command-palette",
   "name": "Command palette",
-  "state": "partial",
-  "gap": "Ctrl+K and Ctrl+Shift+F open a palette of destinations and engine commands; live lines and descriptions are not built.",
-  "check": "none yet"
+  "state": "built",
+  "gap": "Resource teleport lists services; per-resource entries need providers from the service pages (PaletteRegistry.AddProvider).",
+  "check": "PaletteChecks.cs (19)"
  },
  {
   "id": "context-menus",
   "name": "Context menus",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "built",
+  "gap": "The menu popup is a separate window, so it is verified by registry and ancestry checks, not a capture.",
+  "check": "PaletteChecks.cs"
  },
  {
   "id": "menu-shortcuts",
@@ -233,9 +233,9 @@
  {
   "id": "guided-forms",
   "name": "Guided forms",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "built",
+  "gap": "The helper is demonstrated on one example form; other pages' forms need to adopt it.",
+  "check": "ProgressFormsChecks.cs"
  },
  {
   "id": "info-icon-guidance",
@@ -261,16 +261,16 @@
  {
   "id": "data-folder-choice",
   "name": "Data folder choice",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "built",
+  "gap": "Program.cs must call ProfileLocation.Resolve before the settings store opens; until then a chosen profile folder is verified and recorded but not used at launch.",
+  "check": "HistoryChecks.cs"
  },
  {
   "id": "blank-editors",
   "name": "Blank editors",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "built",
+  "gap": "Presets are wired into scheduled settings and quiet hours only.",
+  "check": "ProgressFormsChecks.cs (22)"
  },
  {
   "id": "super-confirmation",
@@ -282,37 +282,37 @@
  {
   "id": "element-locks",
   "name": "Element locks",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "built",
+  "gap": "No appearance editor exists in this app, so individual appearance values are not lockable; credentials are sealed with Windows DPAPI in the profile, not the Credential Manager.",
+  "check": "LockChecks.cs (56 with ladder, tickets, QR)"
  },
  {
   "id": "support-tickets",
   "name": "Support tickets",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "built",
+  "gap": "Opening the folder in Explorer was not exercised on the headless desktop.",
+  "check": "LockChecks.cs, capture support-desk"
  },
  {
   "id": "unlock-ladder",
   "name": "Unlock ladder",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "built",
+  "gap": "Dim sum rung uses eight local dish names, no photos.",
+  "check": "LockChecks.cs, capture ladder-dim-sum"
  },
  {
   "id": "authenticator",
   "name": "Authenticator",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "built",
+  "gap": "Live camera scan is written but could not be exercised without a camera; its rules and decoder are checked.",
+  "check": "AuthenticatorChecks.cs (29)"
  },
  {
   "id": "qr-pairing",
   "name": "Qr pairing",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "built",
+  "gap": "Scanning the displayed QR with a real phone was not done; the drawn code is read back by the picture reader.",
+  "check": "AuthenticatorChecks.cs, LockChecks.cs"
  },
  {
   "id": "honest-monetization",
@@ -331,9 +331,9 @@
  {
   "id": "local-history",
   "name": "Local history",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "built",
+  "gap": "Optional push to a remote is not built.",
+  "check": "HistoryChecks.cs (43 with folders)"
  },
  {
   "id": "exports",
@@ -373,9 +373,9 @@
  {
   "id": "notifications",
   "name": "Notifications",
-  "state": "partial",
-  "gap": "Toasts and a notification list exist; a full centre with history and actions is not built.",
-  "check": "none yet"
+  "state": "built",
+  "gap": "The shell's own Notify does not feed the history yet; the shell seam has no notification observer. Quiet hours, filters, centre, toasts and persistence work for notices posted through the hub (and the status bar shows unread through the shell seam).",
+  "check": "tests/LocalCloud.Features.B/NotificationChecks.cs (20)"
  },
  {
   "id": "dockview-workspace",
@@ -457,16 +457,16 @@
  {
   "id": "forge-publishing",
   "name": "Forge publishing",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "built",
+  "gap": "Real sign-in and real publishing need a person and an account and were not run; no pull requests or releases.",
+  "check": "ForgeChecks.cs (22, fake runner)"
  },
  {
   "id": "progress-recovery",
   "name": "Progress recovery",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
+  "state": "built",
+  "gap": "The dock is a bottom bar; optional slow phases are modelled for the verify operation only.",
+  "check": "ProgressFormsChecks.cs"
  },
  {
   "id": "drawesome-drawing",
@@ -677,5 +677,61 @@
   "state": "partial",
   "gap": "Presets, safe picture reading (signature, header, bomb, CRC, animated refused), framing, report, PNG sizes and icon, staged activation with rollback built and tested. Shell does not yet consume the activated logo; probe result recorded in the commit. Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
   "check": "dotnet run --project tests/LocalCloud.Features.A -- logo"
+ },
+ {
+  "id": "info-icons",
+  "name": "info-icons",
+  "state": "built",
+  "gap": "Only this branch's own pages use the info icon helper; other pages need to adopt it.",
+  "check": "PaletteChecks.cs, probe layout report"
+ },
+ {
+  "id": "narrator",
+  "name": "narrator",
+  "state": "built",
+  "gap": "Speech is never played in checks; real speech was not heard on the headless desktop. Pitch depends on the installed voice.",
+  "check": "SoundChecks.cs (admission, bounded queue, language, markup)"
+ },
+ {
+  "id": "action-sounds",
+  "name": "action-sounds",
+  "state": "built",
+  "gap": "Playback is never exercised in checks (silent mode); volume scaling is checked on the WAV bytes.",
+  "check": "SoundChecks.cs (28 with narrator)"
+ },
+ {
+  "id": "guided-tour",
+  "name": "guided-tour",
+  "state": "built",
+  "gap": "Ten stops; none for pages owned by other branches.",
+  "check": "TourChecks.cs (9), capture tour-search-step"
+ },
+ {
+  "id": "accessibility",
+  "name": "accessibility",
+  "state": "built",
+  "gap": "No letter spacing (the text block has no such property); the filter recolours theme tokens, not pictures.",
+  "check": "AccessibilityChecks.cs (17), capture accessibility"
+ },
+ {
+  "id": "dim-sum-surprise",
+  "name": "dim-sum-surprise",
+  "state": "built",
+  "gap": "No catalogue cache; the picture fetch is per surprise and off by default.",
+  "check": "DimSumChecks.cs (14)"
+ },
+ {
+  "id": "extension-host",
+  "name": "extension-host",
+  "state": "built",
+  "gap": "No signing or publisher trust; the permission review is the only gate.",
+  "check": "ExtensionChecks.cs (25), includes a real PowerShell extension"
+ },
+ {
+  "id": "minecraft-servers",
+  "name": "minecraft-servers",
+  "state": "built",
+  "gap": "Local process only; no flavours, plugins, world generation, Docker or SSH; a real Minecraft jar was not run (the process is checked with a stand-in).",
+  "check": "MinecraftChecks.cs (33)"
  }
 ]
