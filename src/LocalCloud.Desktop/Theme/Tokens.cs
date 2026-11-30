@@ -109,7 +109,7 @@ public static class Tokens
     }
 
     // Shape tokens (corner radius, dp) from the boards.
-    public static readonly CornerRadius Xs = new(6), Sm = new(10), Md = new(14), Lg = new(20), Pill = new(999);
+    public static readonly CornerRadius Xs = new(6), Sm = new(10), Md = new(14), Lg = new(20), Pill = new(12);
     // Type scale (size, weight).
     public static class Type
     {

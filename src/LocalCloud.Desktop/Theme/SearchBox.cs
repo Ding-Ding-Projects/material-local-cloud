@@ -37,7 +37,7 @@ public sealed class SearchBox : Border
         Grid.SetColumn(_text, 1); grid.Children.Add(_text);
         var tail = Ui.Row(_error, _case, _regex); Grid.SetColumn(tail, 2); grid.Children.Add(tail);
         Child = grid;
-        CornerRadius = Tokens.Pill; BorderThickness = new Thickness(1);
+        CornerRadius = Tokens.Sm; BorderThickness = new Thickness(1);
         Ui.Paint(this, BackgroundProperty, "S2");
         Ui.Paint(this, BorderBrushProperty, "Ln2");
         _text.TextChanged += (_, _) => Recompile();

@@ -47,7 +47,7 @@ internal static class LayoutProbe
             window.ApplySettings(); Pump();
             foreach (var id in pages)
             {
-                window.OpenPage(id); Pump(); Pump();
+                window.OpenPage(id); Settle();
                 var where = $"{id}/{lang}/{theme}/{w}x{h}";
                 Analyse(window, where, findings);
                 if (shot++ % 1 == 0) Save(window, Path.Combine(shots, $"{id}-{lang}-{theme}-{w}x{h}.png"));
@@ -107,6 +107,17 @@ internal static class LayoutProbe
         return findings.Count == 0 ? 0 : 1;
     }
 
+    /// <summary>Waits for entrance motion, so a capture shows the page a person sees.</summary>
+    private static void Settle()
+    {
+        Pump();
+        var frame = new DispatcherFrame();
+        var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(700), DispatcherPriority.Background, (s, _) => { ((DispatcherTimer)s!).Stop(); frame.Continue = false; }, Dispatcher.CurrentDispatcher);
+        timer.Start();
+        Dispatcher.PushFrame(frame);
+        Pump();
+    }
+
     private static void Pump() => Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, () => { });
 
     private static void Save(Window window, string path)
@@ -141,6 +152,13 @@ internal static class LayoutProbe
     private static void Analyse(Window window, string where, List<Finding> findings)
     {
         var bounds = new Rect(0, 0, window.ActualWidth, window.ActualHeight);
+        // WPF turns a radius far above half the height into an ellipse across the whole width.
+        foreach (var b in Descendants<Border>(window))
+            if (IsShown(b) && b.CornerRadius.TopLeft > 100 && b.ActualWidth > b.ActualHeight * 1.5)
+                findings.Add(new("stretched-corner", where, $"radius {b.CornerRadius.TopLeft} on {b.ActualWidth:0}x{b.ActualHeight:0}"));
+        foreach (var e in Descendants<FrameworkElement>(window))
+            if (IsShown(e) && e.Opacity is > 0 and < 0.99 && e.IsEnabled && e is not System.Windows.Shapes.Shape && e.RenderTransform is TranslateTransform)
+                findings.Add(new("faded-after-entry", where, $"{e.GetType().Name} opacity {e.Opacity:0.00}"));
         foreach (var tb in Descendants<TextBlock>(window))
         {
             if (!IsShown(tb) || string.IsNullOrWhiteSpace(tb.Text)) continue;
