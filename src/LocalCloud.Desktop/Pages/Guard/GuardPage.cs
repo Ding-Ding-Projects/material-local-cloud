@@ -7,7 +7,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Guard;
 
-[Page("guard", 90, "guard.title", Icon = 0xe32a, Group = "system", OpenByDefault = true)]
+[Page("guard", 90, "guard.title", Icon = 0xe32a, Group = "tools", OpenByDefault = true)]
 public sealed class GuardPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => GuardStrings.All;

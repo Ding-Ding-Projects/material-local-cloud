@@ -10,7 +10,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.MotionEditor;
 
-[Page("motion-editor", 75, "mo.title", Icon = 0xe14d, Group = "system")]
+[Page("motion-editor", 75, "mo.title", Icon = 0xe14d, Group = "customise")]
 public sealed class MotionEditorPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => MotionEditorStrings.All;

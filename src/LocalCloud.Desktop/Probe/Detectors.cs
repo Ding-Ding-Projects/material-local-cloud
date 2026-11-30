@@ -77,6 +77,8 @@ internal static class Detectors
             {
                 var (a, ra, la) = items[i]; var (b, rb, lb) = items[j];
                 if (la != lb || IsAncestor(a, b) || IsAncestor(b, a)) continue;
+                // A combo box draws its selection over its own toggle on purpose; nothing else may overlap.
+                if (a is ToggleButton { TemplatedParent: ComboBox } || b is ToggleButton { TemplatedParent: ComboBox }) continue;
                 var inter = Rect.Intersect(ra, rb);
                 if (inter.IsEmpty || inter.Width < 3 || inter.Height < 3) continue;
                 // A scroll bar over text, or two pieces of text and controls over each other, are both defects.
@@ -122,7 +124,8 @@ internal static class Detectors
             if (tb.TextWrapping == TextWrapping.NoWrap && ft.WidthIncludingTrailingWhitespace > tb.ActualWidth + 1.5) findings.Add(new("cut-text", where, area + ": " + tb.Text));
         }
         foreach (var bar in Descendants<ScrollBar>(window))
-            if (bar.Visibility == Visibility.Visible && bar.ActualWidth > 0 && ChromeArea(bar) is { } area) findings.Add(new("chrome-scrollbar", where, area));
+            // The navigation rail is a long list and scrolls vertically; every other chrome area, and a sideways bar anywhere, is a defect.
+            if (bar.Visibility == Visibility.Visible && bar.ActualWidth > 0 && ChromeArea(bar) is { } area && !(area == "chrome.rail" && bar.Orientation == Orientation.Vertical)) findings.Add(new("chrome-scrollbar", where, area));
         // The chrome rows must also hold their content: a row whose children are wider than the window is cut by the window edge.
         foreach (var e in Descendants<FrameworkElement>(window))
         {
@@ -215,6 +218,14 @@ internal static class Detectors
     /// <summary>Two destinations with the same visible name in the current language cannot be told apart.</summary>
     public static void DuplicateLabels(MainWindow window, string where, List<Finding> findings)
     {
+        // The rail as drawn: two entries with the same name are the same defect whatever page each opens.
+        var rail = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var t in Descendants<ToggleButton>(window))
+        {
+            if (!IsShown(t) || ChromeArea(t) != "chrome.rail" || AutomationProperties.GetName(t) is not { Length: > 0 } name) continue;
+            rail[name] = rail.GetValueOrDefault(name) + 1;
+        }
+        foreach (var (name, count) in rail.Where(r => r.Value > 1)) findings.Add(new("duplicate-rail-entry", where, $"'{name}' appears {count} times in the navigation"));
         var seen = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var p in window.Pages)
         {

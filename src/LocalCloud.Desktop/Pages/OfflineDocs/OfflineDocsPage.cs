@@ -8,7 +8,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.OfflineDocs;
 
-[Page("docs", 77, "od.title", Icon = 0xe14d, Group = "system")]
+[Page("docs", 77, "od.title", Icon = 0xe14d, Group = "help")]
 public sealed class OfflineDocsPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => OfflineDocsStrings.All;

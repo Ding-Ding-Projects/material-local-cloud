@@ -52,6 +52,9 @@ public sealed class SearchBox : Border
         return b;
     }
 
+    /// <summary>This field with the full regex builder beside it. Each owner keeps its own pattern, flags and sample.</summary>
+    public FrameworkElement WithBuilder(string owner) => LocalCloud.Desktop.Shell.ShellHooks.Context is { } c ? LocalCloud.Desktop.Features.RegexBuilderAttach.Wrap(this, owner, c) : this;
+
     public string Text { get => _text.Text; set => _text.Text = value; }
     public bool IsRegex => _regex.IsChecked == true;
     public TextBox Box => _text;

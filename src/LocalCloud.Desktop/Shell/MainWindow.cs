@@ -67,6 +67,7 @@ public sealed partial class MainWindow : Window
             ShowDialogAction = (card, closed, canClose) => ShowOverlay(card, closed, canClose),
             HideDialogAction = () => HideOverlay(true),
         };
+        ShellHooks.Context = _context;
         foreach (var info in _pages) Loc.Register(PageRegistry.Create(info, _context).Strings);
         _features.ShellChanged = () => Dispatcher.BeginInvoke(() => { BuildTitle(); BuildStatus(); });
         _features.Start(_context, Notify, OpenPage, Inspect);
@@ -97,7 +98,7 @@ public sealed partial class MainWindow : Window
         SizeChanged += (_, _) => { var compact = LogicalWidth < 1100; if (compact != _compactRail) { _compactRail = compact; BuildTitle(); BuildRail(); } };
         settings.Changed += key => { if (_ready && !key.StartsWith("workspace") && !key.StartsWith("onboarding") && !key.StartsWith("engine") && key != "onboarded" && key != "wording.loaded") Dispatcher.BeginInvoke(() => ApplySettings()); };
         Loc.Changed += () => Dispatcher.BeginInvoke(() => { RebuildAll(); PushDockTheme(); });
-        _engine.Changed += () => Dispatcher.BeginInvoke(() => { BuildTitle(); BuildFavourites(); BuildStatus(); foreach (var (p, _) in _instances.Values) p.Refresh(); });
+        _engine.Changed += () => Dispatcher.BeginInvoke(() => { NoteEngine(); BuildTitle(); BuildFavourites(); BuildStatus(); foreach (var (p, _) in _instances.Values) p.Refresh(); });
         Loaded += (_, _) => { _compactRail = LogicalWidth < 1100; BuildTitle(); BuildRail(); if (!_probe) _engine.Begin(); OpenInitialTabs(); _ready = true; };
         Closed += (_, _) => _engine.Dispose();
     }
@@ -113,6 +114,32 @@ public sealed partial class MainWindow : Window
     /// <summary>Celebrations started, counted even when a probe skips the drawing.</summary>
     internal static int Celebrations { get; private set; }
 
+    private EngineState _previousState = EngineState.Stopped;
+    private DateTime _startedAt = DateTime.Now;
+
+    /// <summary>
+    /// The engine starting is an install of sorts: a success celebrates and a failure stays until dismissed, with the exact
+    /// command and the engine's own message. With the takeover switched off, or in a probe, a notification says the same.
+    /// </summary>
+    private void NoteEngine()
+    {
+        var state = _engine.State;
+        if (state == _previousState) return;
+        var was = _previousState; _previousState = state;
+        if (state == EngineState.Starting) _startedAt = DateTime.Now;
+        var ok = was == EngineState.Starting && state == EngineState.Running;
+        var failed = was == EngineState.Starting && state == EngineState.Failed;
+        if (!(ok || failed)) return;
+        if (_probe || !Motion.Get("takeover").On || Motion.Reduced)
+        {
+            Notify(ok ? Loc.T("engine.started") : Loc.T("engine.startFailed", _engine.Error ?? ""), ok ? "good" : "bad");
+            return;
+        }
+        var command = $"{LocalCloud.Client.EngineProcess.FindExecutable() ?? "mlc-engine.exe"} --data \"{_engine.DataFolder}\" --port {_engine.Port} --iam {_engine.IamMode}";
+        UpdateTakeover.Show(_context, new InstallOutcome(ok, Loc.T("home.w.engine"), _engine.DataFolder, ok ? 0 : 1, DateTime.Now - _startedAt, command, _engine.Error ?? (ok ? "" : "no output")));
+        Sounds.Play(_settings, ok ? "success" : "invalid", _probe);
+    }
+
     private static byte[]? ReadSmall(string path)
     {
         try { var f = new FileInfo(path); return f.Length > Wording.MaxBytes ? null : File.ReadAllBytes(path); }
@@ -126,10 +153,15 @@ public sealed partial class MainWindow : Window
         AppLanguage lang = _settings.GetString("lang", "en") switch { "yue" => AppLanguage.Cantonese, "both" => AppLanguage.Both, _ => AppLanguage.English };
         Motion.UserReduced = _settings.GetBool("motion.reduced", false);
         Motion.Master = _settings.GetBool("motion.master", true);
-        Motion.Load(_settings);
+        MotionStore.Load(_settings);
         Motion.Speed = _settings.GetDouble("motion.speed", 1);
         Wording.Suspended = _settings.GetBool("school", false);
         Tokens.Apply(Application.Current.Resources, _settings.GetString("theme", "light"), _settings.GetString("accent", Tokens.DefaultAccent), _settings.GetBool("contrast", false));
+        // Appearance settings sit over the theme: colour overrides, the two typefaces and the density.
+        var look = LocalCloud.Desktop.Features.AppearanceModel.FromSettings(_settings);
+        LocalCloud.Desktop.Pages.Appearance.AppearancePage.ApplyOverrides(look);
+        Tokens.SetLook(look.SansFont, look.MonoFont, look.Density);
+        FontFamily = Tokens.Sans;
         PushDockTheme();
         Loc.Configure(lang, _settings.GetInt("funny", 0), _settings.GetBool("emoji", true));
         if (first) return;
@@ -301,7 +333,7 @@ public sealed partial class MainWindow : Window
         middle.ColumnDefinitions.Add(_inspectorColumn);
         Grid.SetColumn(_workspaceHost, 1); Grid.SetColumn(_inspectorHost, 2);
         middle.Children.Add(_railHost); middle.Children.Add(_workspaceHost); middle.Children.Add(_inspectorHost);
-        AutomationProperties.SetAutomationId(_titleHost, "chrome.title"); AutomationProperties.SetAutomationId(_favHost, "chrome.favourites"); AutomationProperties.SetAutomationId(_statusHost, "chrome.status");
+        AutomationProperties.SetAutomationId(_railHost, "chrome.rail"); AutomationProperties.SetAutomationId(_titleHost, "chrome.title"); AutomationProperties.SetAutomationId(_favHost, "chrome.favourites"); AutomationProperties.SetAutomationId(_statusHost, "chrome.status");
         Ui.Paint(_railHost, Border.BackgroundProperty, "S1");
         Ui.Paint(_favHost, Border.BackgroundProperty, "S1");
         Ui.Paint(_railHost, Border.BorderBrushProperty, "Ln"); _railHost.BorderThickness = new Thickness(0, 0, 1, 0);
@@ -488,7 +520,7 @@ public sealed partial class MainWindow : Window
         };
         Render();
         var head = Ui.Heading(title); head.Margin = new Thickness(4, 0, 0, 10);
-        var card = Ui.Card(new StackPanel { Children = { head, search, new Border { Height = 8 }, Ui.Scroll(results) } }, "S2", 20);
+        var card = Ui.Card(new StackPanel { Children = { head, search.WithBuilder(title), new Border { Height = 8 }, Ui.Scroll(results) } }, "S2", 20);
         card.Width = 560; card.MaxHeight = 560; card.CornerRadius = Tokens.Lg;
         ShowOverlay(card);
         search.Box.Focus();

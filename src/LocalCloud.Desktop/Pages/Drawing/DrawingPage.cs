@@ -12,7 +12,7 @@ using LocalCloud.Desktop.Theme.Controls;
 
 namespace LocalCloud.Desktop.Pages.Drawing;
 
-[Page("drawing", 84, "dr.title", Icon = 0xe14d, Group = "system")]
+[Page("drawing", 84, "dr.title", Icon = 0xe14d, Group = "tools")]
 public sealed class DrawingPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => DrawingStrings.All;

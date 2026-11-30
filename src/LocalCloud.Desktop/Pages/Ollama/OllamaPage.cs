@@ -6,7 +6,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Ollama;
 
-[Page("ollama", 80, "ol.title", Icon = 0xe14d, Group = "system")]
+[Page("ollama", 80, "ol.title", Icon = 0xe14d, Group = "tools")]
 public sealed class OllamaPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => OllamaStrings.All;

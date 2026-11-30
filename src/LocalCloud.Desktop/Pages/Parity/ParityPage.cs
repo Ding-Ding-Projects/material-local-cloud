@@ -21,7 +21,7 @@ internal static class ParityStrings
     };
 }
 
-[Page("parity", 80, "par.title", Icon = 0xf0c5, Group = "system")]
+[Page("parity", 80, "par.title", Icon = 0xf0c5, Group = "help")]
 public sealed class ParityPage : PageBase
 {
     private sealed record Row(string Id, string Name, string State, string Gap, string Check);

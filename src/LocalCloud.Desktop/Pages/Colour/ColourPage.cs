@@ -8,7 +8,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Colour;
 
-[Page("colour", 71, "col.title", Icon = 0xe40a, Group = "system")]
+[Page("colour", 71, "col.title", Icon = 0xe40a, Group = "tools")]
 public sealed class ColourPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => ColourStrings.All;
@@ -65,6 +65,13 @@ public sealed class ColourPage : PageBase
         return Ui.PageFrame(Loc.T("col.title"), Loc.T("col.help"), body);
     }
 
+    /// <summary>Black or white, whichever reads better on the swatch colour.</summary>
+    private static System.Windows.Media.Brush Readable(Rgba c)
+    {
+        var back = System.Windows.Media.Color.FromRgb((byte)c.R, (byte)c.G, (byte)c.B);
+        return Tokens.Contrast(back, System.Windows.Media.Colors.Black) >= Tokens.Contrast(back, System.Windows.Media.Colors.White) ? System.Windows.Media.Brushes.Black : System.Windows.Media.Brushes.White;
+    }
+
     private void SetFromSliders() { _colour = new Rgba(_sliders[0].Value, _sliders[1].Value, _sliders[2].Value, _sliders[3].Value / 100).Clamp(); Sync(true); }
 
     private void Sync(bool updateInput)
@@ -104,7 +111,7 @@ public sealed class ColourPage : PageBase
         foreach (var c in ColourModel.Palette(_colour, (string)_kind.SelectedItem))
         {
             var colour = c; var hex = c.Hex();
-            var b = new Button { Width = 80, Height = 48, Margin = new Thickness(0, 0, 8, 8), Background = Brush(c), ToolTip = hex, Content = new TextBlock { Text = hex, FontSize = 10, FontFamily = Tokens.Mono, Foreground = Brushes.Black, Background = new SolidColorBrush(Color.FromArgb(160, 255, 255, 255)), Tag = "literal" } };
+            var b = new Button { Width = 80, Height = 48, Margin = new Thickness(0, 0, 8, 8), Background = Brush(c), ToolTip = hex, Content = new TextBlock { Text = hex, FontSize = 10, FontFamily = Tokens.Mono, Foreground = Readable(c), Background = new SolidColorBrush(Color.FromArgb(160, 255, 255, 255)), Tag = "literal" } };
             AutomationProperties.SetName(b, Loc.T("col.use") + " " + hex);
             b.Click += (_, _) => { _colour = colour; Sync(true); };
             row.Children.Add(b);
@@ -121,7 +128,7 @@ public sealed class ColourPage : PageBase
         foreach (var hex in list)
         {
             var h = hex; if (!ColourModel.TryParse(h, out var c)) continue;
-            var b = new Button { Width = 90, Height = 40, Margin = new Thickness(0, 0, 8, 8), Background = Brush(c), ToolTip = h, Content = new TextBlock { Text = h, FontSize = 10, FontFamily = Tokens.Mono, Foreground = Brushes.Black, Background = new SolidColorBrush(Color.FromArgb(160, 255, 255, 255)), Tag = "literal" } };
+            var b = new Button { Width = 90, Height = 40, Margin = new Thickness(0, 0, 8, 8), Background = Brush(c), ToolTip = h, Content = new TextBlock { Text = h, FontSize = 10, FontFamily = Tokens.Mono, Foreground = Readable(c), Background = new SolidColorBrush(Color.FromArgb(160, 255, 255, 255)), Tag = "literal" } };
             AutomationProperties.SetName(b, Loc.T("col.use") + " " + h);
             b.Click += (_, _) => { _colour = c; Sync(true); };
             b.ContextMenu = new ContextMenu { Items = { MenuItem(Loc.T("col.remove"), () => { Context.Settings.Set(SavedKey, Context.Settings.GetList(SavedKey).Where(x => x != h).ToList()); RefreshSaved(); }) } };

@@ -1,653 +1,905 @@
 [
- {
-  "id": "job-experience-document-label",
-  "name": "Job experience document label",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "language",
-  "name": "Language",
-  "state": "partial",
-  "gap": "English, Cantonese and bilingual modes work in the shell and every page; the funny variants exist for only a few strings.",
-  "check": "probe: pages in three language modes, no clipped text"
- },
- {
-  "id": "funny-emoji",
-  "name": "Funny emoji",
-  "state": "partial",
-  "gap": "The funny level and emoji switch are stored and applied, but few strings have playful variants and emoji are not yet shown in dialogs.",
-  "check": "settings persist; no dedicated check"
- },
- {
-  "id": "personal-vocabulary",
-  "name": "Personal vocabulary",
-  "state": "partial",
-  "gap": "Phrase replacement inside every displayed string, sealed local storage, upload, clear and school-mode suspension are built and checked; the real file at its full size was not tried.",
-  "check": "tests/LocalCloud.Desktop.Checks (validation, whole word, longest first, suspend, clear) and probe wording seam over every page; both watched failing under mutation"
- },
- {
-  "id": "vocabulary-drop-apply",
-  "name": "Vocabulary drop apply",
-  "state": "partial",
-  "gap": "Drop on the window and over the web layer is wired; the drop path was not exercised by a real drag in a capture, and the celebration was not captured.",
-  "check": "none yet"
- },
- {
-  "id": "school-mode",
-  "name": "School mode",
-  "state": "partial",
-  "gap": "The unlock ladder is wired to lock prompts, not to the School mode off prompt; funny-level and language rows in the shell's Settings page are not hidden (shell page). Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "SchoolChecks.cs (28)"
- },
- {
-  "id": "narration",
-  "name": "Narration",
-  "state": "partial",
-  "gap": "Speech is never played in checks; real speech was not heard on the headless desktop. Pitch depends on the installed voice. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "SoundChecks.cs (admission, bounded queue, language, markup)"
- },
- {
-  "id": "action-sound-effects",
-  "name": "Action sound effects",
-  "state": "partial",
-  "gap": "Playback is never exercised in checks (silent mode); volume scaling is checked on the WAV bytes. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "SoundChecks.cs (28 with narrator)"
- },
- {
-  "id": "scheduled-settings",
-  "name": "Scheduled settings",
-  "state": "partial",
-  "gap": "Only local sources exist.",
-  "check": "ScheduleChecks.cs (22)"
- },
- {
-  "id": "display-name",
-  "name": "Display name",
-  "state": "partial",
-  "gap": "Other pages' prose is not templated through the chosen name; the title bar text and window title follow it. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "ScheduleChecks.cs"
- },
- {
-  "id": "adhd-modes",
-  "name": "Adhd modes",
-  "state": "partial",
-  "gap": "Focus dims by finding the workspace in the shell layout; if the layout changes the dim bands are skipped and nothing is hidden. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "AdhdChecks.cs (16), capture adhd-all-modes-on"
- },
- {
-  "id": "dim-sum",
-  "name": "Dim sum",
-  "state": "partial",
-  "gap": "No catalogue cache; the picture fetch is per surprise and off by default. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "DimSumChecks.cs (14)"
- },
- {
-  "id": "dim-sum-photo-source",
-  "name": "Dim sum photo source",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "material-design",
-  "name": "Material design",
-  "state": "partial",
-  "gap": "Colour, shape and type tokens come from the design boards; the web fonts are not vendored, so system fallbacks are used.",
-  "check": "probe captures only"
- },
- {
-  "id": "workflow-navigation",
-  "name": "Workflow navigation",
-  "state": "partial",
-  "gap": "Rail, palette, catalogue and breadcrumbs-free navigation exist; breadcrumbs and favourites are not built.",
-  "check": "none yet"
- },
- {
-  "id": "motion",
-  "name": "Motion",
-  "state": "partial",
-  "gap": "A motion service with reduced-motion handling, page entry and list stagger exists; most element kinds have no animation yet and graphics with a cause are not drawn.",
-  "check": "probe: every motion kind has a mapping and honours reduced motion"
- },
- {
-  "id": "live-charts",
-  "name": "Live charts",
-  "state": "partial",
-  "gap": "Home draws a live request chart from the engine; no other live chart exists.",
-  "check": "none yet"
- },
- {
-  "id": "update-coming-soon",
-  "name": "Update coming soon",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "appearance-editor",
-  "name": "Appearance editor",
-  "state": "partial",
-  "gap": "Per-element colours with contrast report, theme/accent/density, import/export built and tested. Fonts and density saved but not applied by the shell; overrides need a shell call after theme apply. No named themes.",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- appearance"
- },
- {
-  "id": "color-picker",
-  "name": "Color picker",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "logo-customization",
-  "name": "Logo customization",
-  "state": "partial",
-  "gap": "Presets, safe picture reading (signature, header, bomb, CRC, animated refused), framing, report, PNG sizes and icon, staged activation with rollback built and tested. Shell does not yet consume the activated logo; probe result recorded in the commit. Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- logo"
- },
- {
-  "id": "overlay-panels",
-  "name": "Overlay panels",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "collapse-filters",
-  "name": "Collapse filters",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "accessibility-sizing",
-  "name": "Accessibility sizing",
-  "state": "partial",
-  "gap": "No letter spacing (the text block has no such property); the filter recolours theme tokens, not pictures. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "AccessibilityChecks.cs (17), capture accessibility"
- },
- {
-  "id": "functional-ui",
-  "name": "Functional ui",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "onboarding-wizard",
-  "name": "Onboarding wizard",
-  "state": "partial",
-  "gap": "Five real steps: data folder, port and permission mode, start engine, signed test call, finish; sample data is not available.",
-  "check": "none yet"
- },
- {
-  "id": "extension-support",
-  "name": "Extension support",
-  "state": "partial",
-  "gap": "No signing or publisher trust; the permission review is the only gate. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "ExtensionChecks.cs (25), includes a real PowerShell extension"
- },
- {
-  "id": "tabs",
-  "name": "Tabs",
-  "state": "partial",
-  "gap": "Tabs open, close, reopen, focus and persist; tab groups, search and tab text close buttons beyond the dock layer are not built.",
-  "check": "probe: pages open as tabs"
- },
- {
-  "id": "regex-search",
-  "name": "Regex search",
-  "state": "partial",
-  "gap": "Attaches via RegexBuilderAttach.Wrap; not yet on every SearchBox until the Shell feature seam lands. Folder search and replacement-token editor have logic but no panel. Explanations English only. Layout probe clean on hidden desktop (all languages, themes, 2 sizes).",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- regex"
- },
- {
-  "id": "command-palette",
-  "name": "Command palette",
-  "state": "partial",
-  "gap": "Resource teleport lists services; per-resource entries need providers from the service pages (PaletteRegistry.AddProvider). Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "PaletteChecks.cs (19)"
- },
- {
-  "id": "context-menus",
-  "name": "Context menus",
-  "state": "partial",
-  "gap": "The menu popup is a separate window, so it is verified by registry and ancestry checks, not a capture. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "PaletteChecks.cs"
- },
- {
-  "id": "menu-shortcuts",
-  "name": "Menu shortcuts",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "rich-controls",
-  "name": "Rich controls",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "guided-forms",
-  "name": "Guided forms",
-  "state": "partial",
-  "gap": "The helper is demonstrated on one example form; other pages' forms need to adopt it. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "ProgressFormsChecks.cs"
- },
- {
-  "id": "info-icon-guidance",
-  "name": "Info icon guidance",
-  "state": "partial",
-  "gap": "Only this branch's own pages use the info icon helper; other pages need to adopt it. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "PaletteChecks.cs, probe layout report"
- },
- {
-  "id": "settings-explanations",
-  "name": "Settings explanations",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "settings-quick-add",
-  "name": "Settings quick add",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "data-folder-choice",
-  "name": "Data folder choice",
-  "state": "partial",
-  "gap": "The chosen folder is recorded but not used at launch yet.",
-  "check": "HistoryChecks.cs"
- },
- {
-  "id": "blank-editors",
-  "name": "Blank editors",
-  "state": "partial",
-  "gap": "Presets are wired into scheduled settings and quiet hours only. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "ProgressFormsChecks.cs (22)"
- },
- {
-  "id": "super-confirmation",
-  "name": "Super confirmation",
-  "state": "partial",
-  "gap": "The state machine (two keys, full slider, cancel, Escape, lost window, failure) is built and checked. The anchored drawing, key-turn graphics, SuperConfirmation.ShowAsync and use on destructive actions are not built.",
-  "check": "tests/LocalCloud.Desktop.Checks; mutation (action runs with one key) goes red"
- },
- {
-  "id": "element-locks",
-  "name": "Element locks",
-  "state": "partial",
-  "gap": "No appearance editor exists in this app, so individual appearance values are not lockable; credentials are sealed with Windows DPAPI in the profile, not the Credential Manager. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "LockChecks.cs (56 with ladder, tickets, QR)"
- },
- {
-  "id": "support-tickets",
-  "name": "Support tickets",
-  "state": "partial",
-  "gap": "Opening the folder in Explorer was not exercised on the headless desktop. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "LockChecks.cs, capture support-desk"
- },
- {
-  "id": "unlock-ladder",
-  "name": "Unlock ladder",
-  "state": "partial",
-  "gap": "Dim sum rung uses eight local dish names, no photos. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "LockChecks.cs, capture ladder-dim-sum"
- },
- {
-  "id": "authenticator",
-  "name": "Authenticator",
-  "state": "partial",
-  "gap": "Live camera scan is written but could not be exercised without a camera; its rules and decoder are checked. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "AuthenticatorChecks.cs (29)"
- },
- {
-  "id": "qr-pairing",
-  "name": "Qr pairing",
-  "state": "partial",
-  "gap": "Live camera scanning has not been exercised.",
-  "check": "AuthenticatorChecks.cs, LockChecks.cs"
- },
- {
-  "id": "honest-monetization",
-  "name": "Honest monetization",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "first-account-owner",
-  "name": "First account owner",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "local-history",
-  "name": "Local history",
-  "state": "partial",
-  "gap": "Optional push to a remote is not built. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "HistoryChecks.cs (43 with folders)"
- },
- {
-  "id": "exports",
-  "name": "Exports",
-  "state": "partial",
-  "gap": "Settings can be exported in memory only; no export formats are built.",
-  "check": "none yet"
- },
- {
-  "id": "bulk-actions",
-  "name": "Bulk actions",
-  "state": "partial",
-  "gap": "BulkRunner and selection modes tested; no UI summary dialog or wiring into ResourceTable yet.",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- exports"
- },
- {
-  "id": "changelog",
-  "name": "Changelog",
-  "state": "partial",
-  "gap": "Git-history reader, filters, Markdown export built and tested; no build step bundles a generated changelog yet Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- changelog"
- },
- {
-  "id": "offline-docs",
-  "name": "Offline docs",
-  "state": "partial",
-  "gap": "Native Markdown reader, search and article links built; probe clean. Docs are not yet copied beside the installed app and features are not linked to their article.",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- markdown"
- },
- {
-  "id": "rendered-provider-text",
-  "name": "Rendered provider text",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "notifications",
-  "name": "Notifications",
-  "state": "partial",
-  "gap": "Shell messages do not reach the history yet.",
-  "check": "tests/LocalCloud.Features.B/NotificationChecks.cs (20)"
- },
- {
-  "id": "dockview-workspace",
-  "name": "Dockview workspace",
-  "state": "partial",
-  "gap": "The dock host hosts native pages and restores layouts; drag layouts are not exercised in a capture yet.",
-  "check": "workspace probe from the earlier lane"
- },
- {
-  "id": "rich-text-editor",
-  "name": "Rich text editor",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "file-converter",
-  "name": "File converter",
-  "state": "partial",
-  "gap": "Honest adapter registry with 19 bundled conversions, queue, cancel, never overwrites. Others listed disabled with reasons. Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- converter"
- },
- {
-  "id": "base64-tools",
-  "name": "Base64 tools",
-  "state": "partial",
-  "gap": "Not yet captured on a hidden desktop; file tab dialogs untested in UI.",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- base64"
- },
- {
-  "id": "quicktype-studio",
-  "name": "Quicktype studio",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "virtual-disk-manager",
-  "name": "Virtual disk manager",
-  "state": "partial",
-  "gap": "Header inspection and real VHD/VHDX creation verified by test; ISO/VHD parsing; super-confirmed delete built. Attach/detach through the elevation prompt not exercised (consent is the person's). No resize/convert/differencing Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- disks"
- },
- {
-  "id": "minecraft-server-manager",
-  "name": "Minecraft server manager",
-  "state": "partial",
-  "gap": "A real server file has not been run.",
-  "check": "MinecraftChecks.cs (33)"
- },
- {
-  "id": "minecraft-world-generator",
-  "name": "Minecraft world generator",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "ollama-suite",
-  "name": "Ollama suite",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "external-editor",
-  "name": "External editor",
-  "state": "partial",
-  "gap": "Detection, no-shell launch, watch-and-return built and tested with a real program. No other page hands text off yet Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- editor"
- },
- {
-  "id": "download-handoff",
-  "name": "Download handoff",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "forge-publishing",
-  "name": "Forge publishing",
-  "state": "partial",
-  "gap": "Real sign-in and publishing have not been exercised.",
-  "check": "ForgeChecks.cs (22, fake runner)"
- },
- {
-  "id": "progress-recovery",
-  "name": "Progress recovery",
-  "state": "partial",
-  "gap": "The dock is a bottom bar; optional slow phases are modelled for the verify operation only. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "ProgressFormsChecks.cs"
- },
- {
-  "id": "drawesome-drawing",
-  "name": "Drawesome drawing",
-  "state": "partial",
-  "gap": "Seven pens with width behaviour, partial eraser, Shift lock, shortcuts, shape-changing toolbar, SVG and PNG 1-3x export, persistence built and tested. Undo history not saved across restart; no pressure; not joined to history/export catalogue/element locks Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- drawing"
- },
- {
-  "id": "completeness-parity",
-  "name": "Completeness parity",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "front-provenance",
-  "name": "Front provenance",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "product-evidence",
-  "name": "Product evidence",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "screen-recording",
-  "name": "Screen recording",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "design-reference-parity",
-  "name": "Design reference parity",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "layout-clipping-matrix",
-  "name": "Layout clipping matrix",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "vendored-fonts",
-  "name": "Vendored fonts",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "vocabulary-unlock-boundary",
-  "name": "Vocabulary unlock boundary",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "status-hub",
-  "name": "Status hub",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "discord-status-bridge",
-  "name": "Discord status bridge",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "panic-webhooks",
-  "name": "Panic webhooks",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "tidbyt-displays",
-  "name": "Tidbyt displays",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "interactive-setup",
-  "name": "Interactive setup",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "bundled-dependencies",
-  "name": "Bundled dependencies",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "squirrel-installer",
-  "name": "Squirrel installer",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "auto-updates",
-  "name": "Auto updates",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "app-icon",
-  "name": "App icon",
-  "state": "partial",
-  "gap": "A placeholder icon is not wired; an original icon is not made yet.",
-  "check": "none"
- },
- {
-  "id": "dim-sum-code-names",
-  "name": "Dim sum code names",
-  "state": "unbuilt",
-  "gap": "Not built in the desktop app yet.",
-  "check": ""
- },
- {
-  "id": "table-exports",
-  "name": "table-exports",
-  "state": "partial",
-  "gap": "Exporter, Export button and Table exports page built and tested. Not yet wired into the service ResourceTables (Theme is not edited here). PDF is ASCII only. No hidden-desktop capture yet.",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- exports"
- },
- {
-  "id": "json-types",
-  "name": "json-types",
-  "state": "partial",
-  "gap": "Own inference and nine targets plus tree editor built and tested. No date/enum/union detection. No hidden-desktop capture yet.",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- quicktype"
- },
- {
-  "id": "colour-picker",
-  "name": "colour-picker",
-  "state": "partial",
-  "gap": "Sliders and text input, nine notations, contrast, palettes, saved colours built and tested; probe clean. No colour wheel, eyedropper or colour-blindness simulation.",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- colour"
- },
- {
-  "id": "motion-editor",
-  "name": "motion-editor",
-  "state": "partial",
-  "gap": "Per-kind editor, profiles, import/export, persistence built and tested; probe clean. Shell must call MotionStore.Load at start; Scale not consumed by Motion service; no custom bezier.",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- motion"
- },
- {
-  "id": "ollama-manager",
-  "name": "ollama-manager",
-  "state": "partial",
-  "gap": "Loopback-only client, list/show/unload/delete/pull/chat built and tested against a fake and a redirecting loopback server. Not run against a real Ollama (none installed here); no create-from-Modelfile Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- ollama"
- },
- {
-  "id": "updates-ui",
-  "name": "updates-ui",
-  "state": "partial",
-  "gap": "Feed reader, update-coming-soon (off by default, api.github.com only), success and failure takeovers built and tested. Takeovers shown only by preview buttons until the shell calls UpdateTakeover.Show with a real result; no per-stage progress; no sounds. Updates page probed clean on hidden desktop.",
-  "check": "dotnet run --project tests/LocalCloud.Features.A -- updates"
- },
- {
-  "id": "guided-tour",
-  "name": "guided-tour",
-  "state": "partial",
-  "gap": "Ten stops; none for pages owned by other branches. Own checks pass; the merged layout probe and a check in the installed app are open.",
-  "check": "TourChecks.cs (9), capture tour-search-step"
- }
+  {
+    "id": "job-experience-document-label",
+    "name": "Job experience document label",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "language",
+    "name": "Language",
+    "state": "partial",
+    "gap": "English, Cantonese and bilingual modes work in the shell and every page; the funny variants exist for only a few strings.",
+    "check": "probe: pages in three language modes, no clipped text"
+  },
+  {
+    "id": "funny-emoji",
+    "name": "Funny emoji",
+    "state": "partial",
+    "gap": "The funny level and emoji switch are stored and applied, but few strings have playful variants and emoji are not yet shown in dialogs.",
+    "check": "settings persist; no dedicated check"
+  },
+  {
+    "id": "personal-vocabulary",
+    "name": "Personal vocabulary",
+    "state": "partial",
+    "gap": "Replacement runs through an index of whole words and phrases, so a file of 5,000 entries applies in well under half a second and never times out; sealed local storage, upload, drop, clear and school mode are checked.",
+    "check": "tests/LocalCloud.Desktop.Checks (validation, whole word, longest first, 5,000 entries, symbol keys, suspend, clear); probe --probe-wording auto (a synthetic file rewrites every English word; no visible non-literal text keeps one)"
+  },
+  {
+    "id": "vocabulary-drop-apply",
+    "name": "Vocabulary drop apply",
+    "state": "partial",
+    "gap": "A file dropped on the window and over the web layer is applied everywhere (titles, tab strip, close buttons), plays one success sound and one celebration, a refused file plays one refusal sound and changes nothing, school mode pauses it and the saved copy survives a restart. The drops are driven through the same handlers a drag reaches, not by a real mouse drag, and the celebration drawing itself is not captured.",
+    "check": "probe --probe-wording auto and --probe-dock --probe-wording auto"
+  },
+  {
+    "id": "school-mode",
+    "name": "School mode",
+    "state": "partial",
+    "gap": "The unlock ladder is wired to lock prompts, not to the School mode off prompt; funny-level and language rows in the shell's Settings page are not hidden (shell page). Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "SchoolChecks.cs (28)"
+  },
+  {
+    "id": "narration",
+    "name": "Narration",
+    "state": "partial",
+    "gap": "Speech is never played in checks; real speech was not heard on the headless desktop. Pitch depends on the installed voice. Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "SoundChecks.cs (admission, bounded queue, language, markup)"
+  },
+  {
+    "id": "action-sound-effects",
+    "name": "Action sound effects",
+    "state": "partial",
+    "gap": "Playback is never exercised in checks (silent mode); volume scaling is checked on the WAV bytes. Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "SoundChecks.cs (28 with narrator)"
+  },
+  {
+    "id": "scheduled-settings",
+    "name": "Scheduled settings",
+    "state": "partial",
+    "gap": "Only local sources exist.",
+    "check": "ScheduleChecks.cs (22)"
+  },
+  {
+    "id": "display-name",
+    "name": "Display name",
+    "state": "partial",
+    "gap": "Other pages' prose is not templated through the chosen name; the title bar text and window title follow it. Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "ScheduleChecks.cs"
+  },
+  {
+    "id": "adhd-modes",
+    "name": "Adhd modes",
+    "state": "partial",
+    "gap": "Focus dims by finding the workspace in the shell layout; if the layout changes the dim bands are skipped and nothing is hidden. Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "AdhdChecks.cs (16), capture adhd-all-modes-on"
+  },
+  {
+    "id": "dim-sum",
+    "name": "Dim sum",
+    "state": "partial",
+    "gap": "No catalogue cache; the picture fetch is per surprise and off by default. Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "DimSumChecks.cs (14)"
+  },
+  {
+    "id": "dim-sum-photo-source",
+    "name": "Dim sum photo source",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "material-design",
+    "name": "Material design",
+    "state": "partial",
+    "gap": "Colour, shape and type tokens come from the design boards; the web fonts are not vendored, so system fallbacks are used.",
+    "check": "probe captures only"
+  },
+  {
+    "id": "workflow-navigation",
+    "name": "Workflow navigation",
+    "state": "partial",
+    "gap": "Navigation groups (Tools, Customise, Help) fold and unfold and are saved, favourites, breadcrumbs, the palette and the catalogue exist, and no destination name appears twice.",
+    "check": "probe: no duplicate navigation entry or page title in any language; favourites not cut or overlapping"
+  },
+  {
+    "id": "motion",
+    "name": "Motion",
+    "state": "partial",
+    "gap": "Twenty-three motion kinds are mapped to the surfaces that play them (cards, menus, the Services menu cascade, split panel, inspector sheet, toasts, message bars, tooltips, switch thumbs, charts, table rows, tabs, progress, live pulses, hover, press, focus, engine graphic, region map and the engine takeover); saved per-kind settings load at start and reduced motion or the master switch stops everything, including drawn motion while the window is minimised. Not every surface was captured in motion.",
+    "check": "probe: every motion kind has a surface and honours reduced motion; probe: drawing stops while minimised"
+  },
+  {
+    "id": "live-charts",
+    "name": "Live charts",
+    "state": "partial",
+    "gap": "Home draws calls per second from the engine with a draw-in and eased updates, plus the engine graphic with a packet per real call. No other live chart exists.",
+    "check": "probe with a real engine: Home waking, running and stopping; calls today equals the real calls made"
+  },
+  {
+    "id": "update-coming-soon",
+    "name": "Update coming soon",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "appearance-editor",
+    "name": "Appearance editor",
+    "state": "partial",
+    "gap": "Per-element colours with contrast report, theme/accent/density, import/export built and tested. Fonts and density saved but not applied by the shell; overrides need a shell call after theme apply. No named themes.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- appearance"
+  },
+  {
+    "id": "color-picker",
+    "name": "Color picker",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "logo-customization",
+    "name": "Logo customization",
+    "state": "partial",
+    "gap": "Presets, safe picture reading (signature, header, bomb, CRC, animated refused), framing, report, PNG sizes and icon, staged activation with rollback built and tested. Shell does not yet consume the activated logo; probe result recorded in the commit. Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- logo"
+  },
+  {
+    "id": "overlay-panels",
+    "name": "Overlay panels",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "collapse-filters",
+    "name": "Collapse filters",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "accessibility-sizing",
+    "name": "Accessibility sizing",
+    "state": "partial",
+    "gap": "Controls carry accessible names; the probe checks text and control overlap, cut text in the chrome, contrast of 4.5:1 and the 960x720 minimum in three languages and two themes, and the dock probe adds a 125 percent display scale. 150 and 200 percent need a larger screen than the hidden desktop and were not run.",
+    "check": "probe: overlap, cut text, contrast, names; probe --probe-dock"
+  },
+  {
+    "id": "functional-ui",
+    "name": "Functional ui",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "onboarding-wizard",
+    "name": "Onboarding wizard",
+    "state": "partial",
+    "gap": "Five real steps: data folder, port and permission mode, start engine, signed test call, finish; sample data is not available.",
+    "check": "none yet"
+  },
+  {
+    "id": "extension-support",
+    "name": "Extension support",
+    "state": "partial",
+    "gap": "No signing or publisher trust; the permission review is the only gate. Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "ExtensionChecks.cs (25), includes a real PowerShell extension"
+  },
+  {
+    "id": "tabs",
+    "name": "Tabs",
+    "state": "partial",
+    "gap": "Tabs open, close, reopen, focus and persist; tab groups, search and tab text close buttons beyond the dock layer are not built.",
+    "check": "probe: pages open as tabs"
+  },
+  {
+    "id": "regex-search",
+    "name": "Regex search",
+    "state": "partial",
+    "gap": "Attaches via RegexBuilderAttach.Wrap; not yet on every SearchBox until the Shell feature seam lands. Folder search and replacement-token editor have logic but no panel. Explanations English only. Layout probe clean on hidden desktop (all languages, themes, 2 sizes).",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- regex"
+  },
+  {
+    "id": "command-palette",
+    "name": "Command palette",
+    "state": "partial",
+    "gap": "Resource teleport lists services; per-resource entries need providers from the service pages (PaletteRegistry.AddProvider). Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "PaletteChecks.cs (19)"
+  },
+  {
+    "id": "context-menus",
+    "name": "Context menus",
+    "state": "partial",
+    "gap": "The menu popup is a separate window, so it is verified by registry and ancestry checks, not a capture. Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "PaletteChecks.cs"
+  },
+  {
+    "id": "menu-shortcuts",
+    "name": "Menu shortcuts",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "rich-controls",
+    "name": "Rich controls",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "guided-forms",
+    "name": "Guided forms",
+    "state": "partial",
+    "gap": "The helper is demonstrated on one example form; other pages' forms need to adopt it. Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "ProgressFormsChecks.cs"
+  },
+  {
+    "id": "info-icon-guidance",
+    "name": "Info icon guidance",
+    "state": "partial",
+    "gap": "Only this branch's own pages use the info icon helper; other pages need to adopt it. Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "PaletteChecks.cs, probe layout report"
+  },
+  {
+    "id": "settings-explanations",
+    "name": "Settings explanations",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "settings-quick-add",
+    "name": "Settings quick add",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "data-folder-choice",
+    "name": "Data folder choice",
+    "state": "partial",
+    "gap": "The chosen folder is recorded but not used at launch yet.",
+    "check": "HistoryChecks.cs"
+  },
+  {
+    "id": "blank-editors",
+    "name": "Blank editors",
+    "state": "partial",
+    "gap": "Presets are wired into scheduled settings and quiet hours only. Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "ProgressFormsChecks.cs (22)"
+  },
+  {
+    "id": "super-confirmation",
+    "name": "Super confirmation",
+    "state": "partial",
+    "gap": "The state machine (two keys, full slider, cancel, Escape, lost window, failure) is built and checked. The anchored drawing, key-turn graphics, SuperConfirmation.ShowAsync and use on destructive actions are not built.",
+    "check": "tests/LocalCloud.Desktop.Checks; mutation (action runs with one key) goes red"
+  },
+  {
+    "id": "element-locks",
+    "name": "Element locks",
+    "state": "partial",
+    "gap": "No appearance editor exists in this app, so individual appearance values are not lockable; credentials are sealed with Windows DPAPI in the profile, not the Credential Manager. Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "LockChecks.cs (56 with ladder, tickets, QR)"
+  },
+  {
+    "id": "support-tickets",
+    "name": "Support tickets",
+    "state": "partial",
+    "gap": "Opening the folder in Explorer was not exercised on the headless desktop. Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "LockChecks.cs, capture support-desk"
+  },
+  {
+    "id": "unlock-ladder",
+    "name": "Unlock ladder",
+    "state": "partial",
+    "gap": "Dim sum rung uses eight local dish names, no photos. Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "LockChecks.cs, capture ladder-dim-sum"
+  },
+  {
+    "id": "authenticator",
+    "name": "Authenticator",
+    "state": "partial",
+    "gap": "Live camera scan is written but could not be exercised without a camera; its rules and decoder are checked. Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "AuthenticatorChecks.cs (29)"
+  },
+  {
+    "id": "qr-pairing",
+    "name": "Qr pairing",
+    "state": "partial",
+    "gap": "Live camera scanning has not been exercised.",
+    "check": "AuthenticatorChecks.cs, LockChecks.cs"
+  },
+  {
+    "id": "honest-monetization",
+    "name": "Honest monetization",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "first-account-owner",
+    "name": "First account owner",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "local-history",
+    "name": "Local history",
+    "state": "partial",
+    "gap": "Optional push to a remote is not built. Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "HistoryChecks.cs (43 with folders)"
+  },
+  {
+    "id": "exports",
+    "name": "Exports",
+    "state": "partial",
+    "gap": "Settings can be exported in memory only; no export formats are built.",
+    "check": "none yet"
+  },
+  {
+    "id": "bulk-actions",
+    "name": "Bulk actions",
+    "state": "partial",
+    "gap": "BulkRunner and selection modes tested; no UI summary dialog or wiring into ResourceTable yet.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- exports"
+  },
+  {
+    "id": "changelog",
+    "name": "Changelog",
+    "state": "partial",
+    "gap": "Git-history reader, filters, Markdown export built and tested; no build step bundles a generated changelog yet Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- changelog"
+  },
+  {
+    "id": "offline-docs",
+    "name": "Offline docs",
+    "state": "partial",
+    "gap": "Native Markdown reader, search and article links built; probe clean. Docs are not yet copied beside the installed app and features are not linked to their article.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- markdown"
+  },
+  {
+    "id": "rendered-provider-text",
+    "name": "Rendered provider text",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "notifications",
+    "name": "Notifications",
+    "state": "partial",
+    "gap": "Shell messages do not reach the history yet.",
+    "check": "tests/LocalCloud.Features.B/NotificationChecks.cs (20)"
+  },
+  {
+    "id": "dockview-workspace",
+    "name": "Dockview workspace",
+    "state": "partial",
+    "gap": "The dock host places native pages over the web tab strip; the probe checks that exactly the active pane is shown clear of the tabs, the tab labels and reading order, and the time a pane takes to follow a tab. Drag layouts are not exercised in a capture here.",
+    "check": "probe --probe-dock (workspace probe from the earlier lane also kept)"
+  },
+  {
+    "id": "rich-text-editor",
+    "name": "Rich text editor",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "file-converter",
+    "name": "File converter",
+    "state": "partial",
+    "gap": "Honest adapter registry with 19 bundled conversions, queue, cancel, never overwrites. Others listed disabled with reasons. Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- converter"
+  },
+  {
+    "id": "base64-tools",
+    "name": "Base64 tools",
+    "state": "partial",
+    "gap": "Not yet captured on a hidden desktop; file tab dialogs untested in UI.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- base64"
+  },
+  {
+    "id": "quicktype-studio",
+    "name": "Quicktype studio",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "virtual-disk-manager",
+    "name": "Virtual disk manager",
+    "state": "partial",
+    "gap": "Header inspection and real VHD/VHDX creation verified by test; ISO/VHD parsing; super-confirmed delete built. Attach/detach through the elevation prompt not exercised (consent is the person's). No resize/convert/differencing Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- disks"
+  },
+  {
+    "id": "minecraft-server-manager",
+    "name": "Minecraft server manager",
+    "state": "partial",
+    "gap": "A real server file has not been run.",
+    "check": "MinecraftChecks.cs (33)"
+  },
+  {
+    "id": "minecraft-world-generator",
+    "name": "Minecraft world generator",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "ollama-suite",
+    "name": "Ollama suite",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "external-editor",
+    "name": "External editor",
+    "state": "partial",
+    "gap": "Detection, no-shell launch, watch-and-return built and tested with a real program. No other page hands text off yet Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- editor"
+  },
+  {
+    "id": "download-handoff",
+    "name": "Download handoff",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "forge-publishing",
+    "name": "Forge publishing",
+    "state": "partial",
+    "gap": "Real sign-in and publishing have not been exercised.",
+    "check": "ForgeChecks.cs (22, fake runner)"
+  },
+  {
+    "id": "progress-recovery",
+    "name": "Progress recovery",
+    "state": "partial",
+    "gap": "The dock is a bottom bar; optional slow phases are modelled for the verify operation only. Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "ProgressFormsChecks.cs"
+  },
+  {
+    "id": "drawesome-drawing",
+    "name": "Drawesome drawing",
+    "state": "partial",
+    "gap": "Seven pens with width behaviour, partial eraser, Shift lock, shortcuts, shape-changing toolbar, SVG and PNG 1-3x export, persistence built and tested. Undo history not saved across restart; no pressure; not joined to history/export catalogue/element locks Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- drawing"
+  },
+  {
+    "id": "completeness-parity",
+    "name": "Completeness parity",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "front-provenance",
+    "name": "Front provenance",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "product-evidence",
+    "name": "Product evidence",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "screen-recording",
+    "name": "Screen recording",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "design-reference-parity",
+    "name": "Design reference parity",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "layout-clipping-matrix",
+    "name": "Layout clipping matrix",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "vendored-fonts",
+    "name": "Vendored fonts",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "vocabulary-unlock-boundary",
+    "name": "Vocabulary unlock boundary",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "status-hub",
+    "name": "Status hub",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "discord-status-bridge",
+    "name": "Discord status bridge",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "panic-webhooks",
+    "name": "Panic webhooks",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "tidbyt-displays",
+    "name": "Tidbyt displays",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "interactive-setup",
+    "name": "Interactive setup",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "bundled-dependencies",
+    "name": "Bundled dependencies",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "squirrel-installer",
+    "name": "Squirrel installer",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "auto-updates",
+    "name": "Auto updates",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "app-icon",
+    "name": "App icon",
+    "state": "partial",
+    "gap": "A placeholder icon is not wired; an original icon is not made yet.",
+    "check": "none"
+  },
+  {
+    "id": "dim-sum-code-names",
+    "name": "Dim sum code names",
+    "state": "unbuilt",
+    "gap": "Not built in the desktop app yet.",
+    "check": ""
+  },
+  {
+    "id": "regex-builder",
+    "name": "regex-builder",
+    "state": "partial",
+    "gap": "Attaches via RegexBuilderAttach.Wrap; not yet on every SearchBox until the Shell feature seam lands. Folder search and replacement-token editor have logic but no panel. Explanations English only. Layout probe clean on hidden desktop (all languages, themes, 2 sizes).",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- regex"
+  },
+  {
+    "id": "base64",
+    "name": "base64",
+    "state": "partial",
+    "gap": "Not yet captured on a hidden desktop; file tab dialogs untested in UI.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- base64"
+  },
+  {
+    "id": "table-exports",
+    "name": "table-exports",
+    "state": "partial",
+    "gap": "Exporter, Export button and Table exports page built and tested. Not yet wired into the service ResourceTables (Theme is not edited here). PDF is ASCII only. No hidden-desktop capture yet.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- exports"
+  },
+  {
+    "id": "json-types",
+    "name": "json-types",
+    "state": "partial",
+    "gap": "Own inference and nine targets plus tree editor built and tested. No date/enum/union detection. No hidden-desktop capture yet.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- quicktype"
+  },
+  {
+    "id": "colour-picker",
+    "name": "colour-picker",
+    "state": "partial",
+    "gap": "Sliders and text input, nine notations, contrast, palettes, saved colours built and tested; probe clean. No colour wheel, eyedropper or colour-blindness simulation.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- colour"
+  },
+  {
+    "id": "motion-editor",
+    "name": "motion-editor",
+    "state": "partial",
+    "gap": "Per-kind editor, profiles, import/export, persistence built and tested; probe clean. Shell must call MotionStore.Load at start; Scale not consumed by Motion service; no custom bezier.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- motion"
+  },
+  {
+    "id": "ollama-manager",
+    "name": "ollama-manager",
+    "state": "partial",
+    "gap": "Loopback-only client, list/show/unload/delete/pull/chat built and tested against a fake and a redirecting loopback server. Not run against a real Ollama (none installed here); no create-from-Modelfile Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- ollama"
+  },
+  {
+    "id": "updates-ui",
+    "name": "updates-ui",
+    "state": "partial",
+    "gap": "Feed reader, update-coming-soon (off by default, api.github.com only), success and failure takeovers built and tested. Takeovers shown only by preview buttons until the shell calls UpdateTakeover.Show with a real result; no per-stage progress; no sounds. Updates page probed clean on hidden desktop.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- updates"
+  },
+  {
+    "id": "virtual-disks",
+    "name": "virtual-disks",
+    "state": "partial",
+    "gap": "Header inspection and real VHD/VHDX creation verified by test; ISO/VHD parsing; super-confirmed delete built. Attach/detach through the elevation prompt not exercised (consent is the person's). No resize/convert/differencing Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- disks"
+  },
+  {
+    "id": "drawing",
+    "name": "drawing",
+    "state": "partial",
+    "gap": "Seven pens with width behaviour, partial eraser, Shift lock, shortcuts, shape-changing toolbar, SVG and PNG 1-3x export, persistence built and tested. Undo history not saved across restart; no pressure; not joined to history/export catalogue/element locks Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- drawing"
+  },
+  {
+    "id": "logo-studio",
+    "name": "logo-studio",
+    "state": "partial",
+    "gap": "Presets, safe picture reading (signature, header, bomb, CRC, animated refused), framing, report, PNG sizes and icon, staged activation with rollback built and tested. Shell does not yet consume the activated logo; probe result recorded in the commit. Layout probe clean on a hidden desktop (all languages, themes, two sizes).",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- logo"
+  },
+  {
+    "id": "design-folder",
+    "name": "Design folder in the repository",
+    "state": "partial",
+    "gap": "The design boards and frames are committed under design/; not every board has an implementation capture beside it.",
+    "check": ""
+  },
+  {
+    "id": "public-huishot-gallery",
+    "name": "Public screenshot gallery",
+    "state": "unbuilt",
+    "gap": "Not built.",
+    "check": ""
+  },
+  {
+    "id": "landing-site",
+    "name": "Landing page",
+    "state": "unbuilt",
+    "gap": "Not built in this lane.",
+    "check": ""
+  },
+  {
+    "id": "installer-download-button",
+    "name": "Installer download button",
+    "state": "unbuilt",
+    "gap": "No installer is released yet.",
+    "check": ""
+  },
+  {
+    "id": "feature-articles",
+    "name": "Feature articles",
+    "state": "partial",
+    "gap": "Feature documentation exists under docs/features and is bundled with the app; articles for the site are not built.",
+    "check": ""
+  },
+  {
+    "id": "shared-link-embed",
+    "name": "Shared link embed",
+    "state": "unbuilt",
+    "gap": "Not built.",
+    "check": ""
+  },
+  {
+    "id": "homepage-link",
+    "name": "About homepage link",
+    "state": "unbuilt",
+    "gap": "No site is deployed yet.",
+    "check": ""
+  },
+  {
+    "id": "build-entrypoints",
+    "name": "Build entrypoints",
+    "state": "unbuilt",
+    "gap": "The repository has download-dependencies.bat and the project builds with dotnet build; build.bat and build-installer.bat are not built yet.",
+    "check": ""
+  },
+  {
+    "id": "fresh-build-run-command",
+    "name": "One command from a fresh machine",
+    "state": "unbuilt",
+    "gap": "Not built.",
+    "check": ""
+  },
+  {
+    "id": "dependency-fetcher",
+    "name": "Dependency fetcher",
+    "state": "partial",
+    "gap": "download-dependencies.bat and build/dependencies.json exist; verified acquisition on a fresh host was not run.",
+    "check": ""
+  },
+  {
+    "id": "self-signing",
+    "name": "Project-owned signing",
+    "state": "unbuilt",
+    "gap": "Not built; installers are unsigned.",
+    "check": ""
+  },
+  {
+    "id": "release-workflow",
+    "name": "Release workflow",
+    "state": "unbuilt",
+    "gap": "Not built in this lane.",
+    "check": ""
+  },
+  {
+    "id": "release-timing",
+    "name": "Release timing note",
+    "state": "unbuilt",
+    "gap": "Not built.",
+    "check": ""
+  },
+  {
+    "id": "release-line-counts",
+    "name": "Release line counts",
+    "state": "unbuilt",
+    "gap": "Not built.",
+    "check": ""
+  },
+  {
+    "id": "ci-bootstrap",
+    "name": "Build host bootstrap",
+    "state": "unbuilt",
+    "gap": "Not built.",
+    "check": ""
+  },
+  {
+    "id": "runner-selection",
+    "name": "Build host selection",
+    "state": "unbuilt",
+    "gap": "Not built.",
+    "check": ""
+  },
+  {
+    "id": "encrypted-public-builder",
+    "name": "Encrypted public build",
+    "state": "unbuilt",
+    "gap": "Not built.",
+    "check": ""
+  },
+  {
+    "id": "tabbed-readme",
+    "name": "Tabbed README",
+    "state": "unbuilt",
+    "gap": "Not built.",
+    "check": ""
+  },
+  {
+    "id": "human-time-estimate",
+    "name": "Human time estimate",
+    "state": "unbuilt",
+    "gap": "Not built.",
+    "check": ""
+  },
+  {
+    "id": "sanitized-instruction-copy",
+    "name": "Sanitized instruction copy",
+    "state": "partial",
+    "gap": "AGENTS.md carries the sanitized discipline block; a leak scan runs before each commit through scripts/scan-public.mjs.",
+    "check": "scripts/scan-public.mjs"
+  },
+  {
+    "id": "agents-md-vocabulary-block",
+    "name": "Agent instruction block",
+    "state": "built",
+    "gap": "The block is present and identical to the canonical wording.",
+    "check": "scripts/scan-public.mjs"
+  },
+  {
+    "id": "vocabulary-hash-lock",
+    "name": "Dictionary lock",
+    "state": "partial",
+    "gap": "scripts/check-vocabulary.mjs runs before a dew; its lock lives beside the private source.",
+    "check": "scripts/check-vocabulary.mjs"
+  },
+  {
+    "id": "roadmap-checklist",
+    "name": "Roadmap checklist",
+    "state": "partial",
+    "gap": "ROADMAP.md exists and is updated each task; items are ticked only when finished.",
+    "check": ""
+  },
+  {
+    "id": "feature-docs",
+    "name": "Feature documentation",
+    "state": "partial",
+    "gap": "docs/features and docs/contributing exist and ship beside the app; every category does not yet have an index.",
+    "check": ""
+  },
+  {
+    "id": "postman-collections",
+    "name": "Postman collections",
+    "state": "unbuilt",
+    "gap": "The engine has an HTTP API; no collection is written yet.",
+    "check": ""
+  },
+  {
+    "id": "handoff-record",
+    "name": "Handoff record",
+    "state": "built",
+    "gap": "HANDOFF.md is kept current in each task.",
+    "check": ""
+  },
+  {
+    "id": "closeout-prompt",
+    "name": "Closeout prompt",
+    "state": "built",
+    "gap": "CLOSEOUT_PROMPT.md is kept current in each task.",
+    "check": ""
+  },
+  {
+    "id": "discussion-records",
+    "name": "Discussion records",
+    "state": "unbuilt",
+    "gap": "Not built in this lane.",
+    "check": ""
+  },
+  {
+    "id": "project-board",
+    "name": "Project board",
+    "state": "unbuilt",
+    "gap": "Not built in this lane.",
+    "check": ""
+  },
+  {
+    "id": "project-profile",
+    "name": "Project profile",
+    "state": "unbuilt",
+    "gap": "Not built in this lane.",
+    "check": ""
+  },
+  {
+    "id": "readme-prompt-banner",
+    "name": "README banner",
+    "state": "unbuilt",
+    "gap": "Not applicable to this repository until a prompt edition exists.",
+    "check": ""
+  },
+  {
+    "id": "guided-tour",
+    "name": "guided-tour",
+    "state": "partial",
+    "gap": "Ten stops; none for pages owned by other branches. Own checks pass; the merged layout probe and a check in the installed app are open.",
+    "check": "TourChecks.cs (9), capture tour-search-step"
+  }
 ]

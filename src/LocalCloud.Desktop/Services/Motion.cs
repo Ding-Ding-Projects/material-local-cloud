@@ -73,22 +73,6 @@ public static class Motion
     public static MotionKind Get(string id) => Kinds[id];
     public static IEnumerable<MotionKind> All => Kinds.Values;
 
-    /// <summary>Loads each kind's saved settings. Keys are <c>motion.kind.&lt;id&gt;.on|ms|ease|delay|stagger|distance</c>.</summary>
-    public static void Load(Settings s)
-    {
-        foreach (var k in Kinds.Values)
-        {
-            var d = Create(k.Id);
-            var p = "motion.kind." + k.Id + ".";
-            k.On = s.GetBool(p + "on", true);
-            k.DurationMs = s.GetInt(p + "ms", d.DurationMs);
-            k.Easing = s.GetString(p + "ease", "standard");
-            k.DelayMs = s.GetInt(p + "delay", 0);
-            k.StaggerMs = s.GetInt(p + "stagger", d.StaggerMs);
-            k.Distance = s.GetDouble(p + "distance", d.Distance);
-        }
-    }
-
     public static IEasingFunction Ease(string name) => name switch
     {
         "emphasized" => new CubicEase { EasingMode = EasingMode.EaseOut },

@@ -10,7 +10,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Appearance;
 
-[Page("appearance", 82, "ap.title", Icon = 0xe40a, Group = "system")]
+[Page("appearance", 82, "ap.title", Icon = 0xe40a, Group = "customise")]
 public sealed class AppearancePage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => AppearanceStrings.All;

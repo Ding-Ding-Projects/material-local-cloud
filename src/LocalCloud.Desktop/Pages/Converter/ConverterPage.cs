@@ -7,7 +7,7 @@ using LocalCloud.Desktop.Theme;
 
 namespace LocalCloud.Desktop.Pages.Converter;
 
-[Page("converter", 78, "cv.title", Icon = 0xe14d, Group = "system")]
+[Page("converter", 78, "cv.title", Icon = 0xe14d, Group = "tools")]
 public sealed class ConverterPage : PageBase
 {
     public override IReadOnlyDictionary<string, Str> Strings => ConverterStrings.All;

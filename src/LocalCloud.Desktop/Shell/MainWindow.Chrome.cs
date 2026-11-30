@@ -8,6 +8,7 @@ using LocalCloud.Desktop.Features;
 using LocalCloud.Desktop.Pages;
 using LocalCloud.Desktop.Services;
 using LocalCloud.Desktop.Theme;
+using LocalCloud.Desktop.Theme.Controls;
 
 namespace LocalCloud.Desktop.Shell;
 
@@ -50,6 +51,8 @@ public sealed partial class MainWindow
 
         var mark = new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(8), VerticalAlignment = VerticalAlignment.Center, Child = Ui.Icon(0xf15c, 18, "OnAccent") };
         Ui.Paint(mark, Border.BackgroundProperty, "Accent");
+        // A logo made in the logo studio replaces the built-in mark.
+        if (CustomLogo() is { } logo) { mark.Background = null; mark.Child = new System.Windows.Controls.Image { Source = logo, Width = 28, Height = 28 }; AutomationProperties.SetName(mark, Loc.T("app.name")); }
         var name = Ui.Text(Loc.T("app.name"), 14, "GbTx", FontWeights.SemiBold, wrap: false); name.Margin = new Thickness(10, 0, 14, 0); if (_compactRail) name.Visibility = Visibility.Collapsed;
         Put(Ui.Row(mark, name), 0, hit: false);
 
@@ -105,6 +108,19 @@ public sealed partial class MainWindow
         AutomationProperties.SetName(b, item.Tooltip ?? item.Text);
         b.Click += (_, _) => item.Click?.Invoke();
         return b;
+    }
+
+    private System.Windows.Media.Imaging.BitmapImage? CustomLogo()
+    {
+        var file = System.IO.Path.Combine(_settings.Folder, "logo", "logo-32.png");
+        if (!System.IO.File.Exists(file)) return null;
+        try
+        {
+            var image = new System.Windows.Media.Imaging.BitmapImage();
+            image.BeginInit(); image.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad; image.UriSource = new Uri(file); image.EndInit(); image.Freeze();
+            return image;
+        }
+        catch (Exception e) when (e is System.IO.IOException or NotSupportedException or UriFormatException or InvalidOperationException) { return null; }
     }
 
     private Button BellButton() => Ui.BarIcon(0xe7f5, Loc.T("notif.title") + (_notifications.Count > 0 ? $" ({_notifications.Count})" : ""), ShowNotifications);
@@ -202,7 +218,7 @@ public sealed partial class MainWindow
         }
         search.Changed += Render;
         Render();
-        var head = new StackPanel { Children = { search, new Border { Height = 4 }, list } };
+        var head = new StackPanel { Children = { search.WithBuilder("services"), new Border { Height = 4 }, list } };
         popup = Popups.Show(anchor, head, 380, maxHeight: 640);
         search.Box.Focus();
     }
@@ -223,7 +239,8 @@ public sealed partial class MainWindow
             var region = r;
             menu.Item(region, region == _engine.Region ? 0x2713 : null, () =>
             {
-                _settings.Set("region", region); _engine.ApplyRegion(); BuildTitle(); BuildStatus();
+                var before = _engine.Region; _settings.Set("region", region); _engine.ApplyRegion(); BuildTitle(); BuildStatus();
+                if (!_probe && before != region && Content is Grid rootGrid) RegionMap.Show(rootGrid, before, region);
                 Notify(Loc.T("region.changed", region), "good");
             }, literal: true);
         }
@@ -304,10 +321,10 @@ public sealed partial class MainWindow
         shell.RowDefinitions.Add(new RowDefinition());
         shell.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-        var head = new Grid { Margin = new Thickness(collapsed ? 0 : 16, 8, 6, 4), Height = 40 };
+        var head = new Grid { Margin = new Thickness(collapsed ? 0 : 16, 8, 6, 4), MinHeight = 40 };
         head.ColumnDefinitions.Add(new ColumnDefinition()); head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var title = active is null ? "" : TitleOf(active);
-        if (!collapsed) head.Children.Add(Ui.Text(title, Tokens.Type.Title, "Tx", FontWeights.Bold, wrap: false));
+        if (!collapsed) head.Children.Add(Ui.Text(title, Tokens.Type.Title, "Tx", FontWeights.Bold, wrap: true));
         var burger = Ui.IconButton(0xe5cb, Loc.T("nav.collapse"), () => { _railCollapsed = !_railCollapsed; BuildRail(); });
         if (collapsed) burger.HorizontalAlignment = HorizontalAlignment.Center;
         Grid.SetColumn(burger, collapsed ? 0 : 1); head.Children.Add(burger);
@@ -321,7 +338,7 @@ public sealed partial class MainWindow
             if (icon is { } c) content.Children.Add(Ui.Icon(c, 20, selected ? "Tx" : "Dim"));
             if (!collapsed)
             {
-                var l = Ui.Text(label, Tokens.Type.Body, selected ? "OnSel" : "Tx", selected ? FontWeights.Medium : FontWeights.Normal, wrap: false); l.Margin = new Thickness(icon is null ? 8 : 10, 0, 0, 0);
+                var l = Ui.Text(label, Tokens.Type.Body, selected ? "OnSel" : "Tx", selected ? FontWeights.Medium : FontWeights.Normal, wrap: true); l.Margin = new Thickness(icon is null ? 8 : 10, 2, 4, 2);
                 Grid.SetColumn(l, 1); content.Children.Add(l);
                 if (trail is not null) { var t = Ui.Text(trail, Tokens.Type.Caption, "Mut", wrap: false); Grid.SetColumn(t, 2); content.Children.Add(t); }
             }
@@ -354,8 +371,25 @@ public sealed partial class MainWindow
         {
             foreach (var group in _pages.GroupBy(p => p.Meta.Group))
             {
-                if (!collapsed) { var h = Ui.Text(Loc.T("group." + group.Key), Tokens.Type.Label, "Tx", FontWeights.Bold, wrap: false); h.Margin = new Thickness(12, 12, 0, 4); panel.Children.Add(h); }
+                var closed = !collapsed && _settings.GetBool("rail.closed." + group.Key, false);
+                if (!collapsed)
+                {
+                    // A group header folds its entries away; the choice is saved. The group with the open page never folds shut.
+                    var key = group.Key;
+                    var groupTitle = Loc.T("group." + key);
+                    var h = new ToggleButton { Style = (Style)FindResource("Row"), IsChecked = false, Padding = new Thickness(12, 0, 8, 0), MinHeight = 30, Margin = new Thickness(0, 8, 0, 2) };
+                    var row = new Grid();
+                    row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                    row.Children.Add(Ui.Text(groupTitle, Tokens.Type.Label, "Tx", FontWeights.Bold, wrap: false));
+                    var chevron = Ui.Icon(closed ? 0xe5cc : 0xe5cf, 18, "Dim"); Grid.SetColumn(chevron, 1); row.Children.Add(chevron);
+                    h.Content = row;
+                    AutomationProperties.SetName(h, Loc.T("nav.groupToggle", groupTitle)); AutomationProperties.SetItemStatus(h, closed ? "collapsed" : "expanded");
+                    h.Click += (_, _) => { _settings.Set("rail.closed." + key, !closed); BuildRail(); };
+                    panel.Children.Add(h);
+                }
                 else panel.Children.Add(new Border { Height = 10 });
+                var holdsActive = group.Any(p => p.Meta.Id == _workspace.ActiveId);
+                if (closed && !holdsActive) continue;
                 foreach (var info in group)
                 {
                     var id = info.Meta.Id;
@@ -369,7 +403,6 @@ public sealed partial class MainWindow
         var foot = new StackPanel { Margin = new Thickness(8, 4, 8, 10) };
         foot.Children.Add(Ui.Paint(new Border { Height = 1, Margin = new Thickness(4, 0, 4, 6) }, Border.BackgroundProperty, "Ln"));
         foot.Children.Add(Entry(Loc.T("tabs.new"), 0xe145, false, null, ShowCatalog));
-        foot.Children.Add(Entry(Loc.T("nav.docs"), 0xe873, false, null, () => OpenPage("parity")));
         Grid.SetRow(foot, 2); shell.Children.Add(foot);
         _railHost.Child = shell;
     }
