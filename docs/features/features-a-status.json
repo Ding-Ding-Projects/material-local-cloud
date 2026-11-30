@@ -52,5 +52,11 @@
     "state": "partial",
     "gap": "Native Markdown reader, search and article links built; probe clean. Docs are not yet copied beside the installed app and features are not linked to their article.",
     "check": "dotnet run --project tests/LocalCloud.Features.A -- markdown"
+  },
+  {
+    "id": "file-converter",
+    "state": "partial",
+    "gap": "Honest adapter registry with 19 bundled conversions, queue, cancel, never overwrites. Others listed disabled with reasons. Not yet probed on hidden desktop.",
+    "check": "dotnet run --project tests/LocalCloud.Features.A -- converter"
   }
 ]
