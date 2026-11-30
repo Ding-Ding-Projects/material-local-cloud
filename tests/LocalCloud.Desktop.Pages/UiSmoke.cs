@@ -182,7 +182,7 @@ internal sealed class Stage
 
     // ---- scenario helpers -----------------------------------------------------------------------------------
 
-    public string L(string key) => Loc.T(key);
+    public string L(string key, params object[] args) => Loc.T(key, args);
 
     public void Wait(int ms = 700) => Pump(ms);
 
@@ -220,7 +220,7 @@ internal sealed class Stage
     /// <summary>Sets the text of the visible text box with this accessible name.</summary>
     public bool Type(string name, string text, bool must = true)
     {
-        var box = Visible<TextBox>().FirstOrDefault(b => AutomationProperties.GetName(b).Contains(name, StringComparison.Ordinal));
+        var box = Visible<TextBox>().FirstOrDefault(b => AutomationProperties.GetName(b) == name) ?? Visible<TextBox>().FirstOrDefault(b => AutomationProperties.GetName(b).Contains(name, StringComparison.Ordinal));
         if (box is null) { if (must) _findings.Add($"{Id} {Tag}: no text box named '{name}'"); return false; }
         box.Text = text; Pump(150);
         return true;

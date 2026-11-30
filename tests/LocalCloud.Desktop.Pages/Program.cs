@@ -30,7 +30,7 @@ foreach (var (name, run) in suites)
     if (filter.Length > 0 && filter != name) continue;
     Console.WriteLine("--- " + name);
     try { await run(engine); }
-    catch (Exception e) { T.Check(name + " suite ran to the end", false, e.GetType().Name + ": " + e.Message); }
+    catch (Exception e) { T.Check(name + " suite ran to the end", false, e.GetType().Name + ": " + e.Message + " @ " + e.StackTrace?.Split((char)10).FirstOrDefault(l => l.Contains("PageChecks"))); }
 }
 
 Console.WriteLine($"{T.Passed} passed, {T.Failures} failed");

@@ -1,4 +1,7 @@
+using System.Text.RegularExpressions;
+using LocalCloud.Desktop.Pages;
 using LocalCloud.Desktop.Pages.Kit;
+using LocalCloud.Desktop.Services;
 
 namespace LocalCloud.Desktop.PageChecks;
 
@@ -26,6 +29,38 @@ internal static class KitChecks
         T.Check("an oversized policy is an error", PolicyCheck.Validate(good.Replace("*", new string('a', 11000))).Any(i => i.Key == "pol.size"));
         T.Check("bytes are shown in units", K.Bytes(512) == "512 B" && K.Bytes(2048) == "2.0 KB" && K.Bytes(5L * 1024 * 1024 * 1024) == "5.0 GB");
         T.Check("pretty and compact JSON round trip", K.Compact(K.Pretty("{\"a\":1}")) == "{\"a\":1}");
+        Strings();
         return Task.CompletedTask;
+    }
+
+    /// <summary>Every key a page asks for is registered, in both languages, and the two languages differ unless the text is a product word.</summary>
+    private static readonly string[] Mine = ["Kit", "Sqs", "DynamoDb", "Kms", "Iam", "Logs", "S3", "Topology", "Simulator"];
+
+    private static void Strings()
+    {
+        var folder = AppContext.BaseDirectory;
+        while (folder is not null && !Directory.Exists(Path.Combine(folder, "src", "LocalCloud.Desktop", "Pages"))) folder = Path.GetDirectoryName(folder);
+        if (folder is null) { T.Check("the page sources were found", false); return; }
+        var own = new HashSet<string>(StringComparer.Ordinal);
+        Loc.Register(LocalCloud.Desktop.Theme.Controls.ControlStrings.All);
+        // Pages build WPF objects when they are created, so their string tables are read by reflection instead.
+        foreach (var type in typeof(PageBase).Assembly.GetTypes().Where(t => t.Name.EndsWith("Strings", StringComparison.Ordinal) && t.Namespace?.StartsWith("LocalCloud.Desktop.Pages", StringComparison.Ordinal) == true))
+        {
+            if (type.GetProperty("All", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)?.GetValue(null) is not IReadOnlyDictionary<string, Str> table) continue;
+            Loc.Register(table);
+            if (type.Name != "KitStrings") foreach (var key in table.Keys) own.Add(key);
+        }
+        var missing = new List<string>();
+        var pattern = new Regex(@"Loc\.T\(([^""\)]*)""([^""]+)""(?:[^""\)]*""([^""]+)"")?");
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(folder, "src", "LocalCloud.Desktop", "Pages"), "*.cs", SearchOption.AllDirectories))
+        {
+            if (file.EndsWith("Strings.cs", StringComparison.Ordinal) || !Mine.Any(m => file.Contains(Path.DirectorySeparatorChar + m + Path.DirectorySeparatorChar, StringComparison.Ordinal))) continue;
+            foreach (Match m in pattern.Matches(File.ReadAllText(file)))
+                foreach (var g in new[] { m.Groups[2].Value, m.Groups[3].Value })
+                    if (Regex.IsMatch(g, @"^[a-z]{2,9}\.[A-Za-z]") && !Loc.Has(g) && !g.StartsWith("crumb.", StringComparison.Ordinal)) missing.Add(Path.GetFileName(file) + ": " + g);
+        }
+        T.Check("every key a page asks for is registered", missing.Count == 0, string.Join("; ", missing.Distinct().Take(8)));
+        var same = own.Where(k => Loc.Has(k)).Where(k => { Loc.Configure(Language.English, 0, true); var en = Loc.T(k); Loc.Configure(Language.Cantonese, 0, true); var yue = Loc.T(k); Loc.Configure(Language.English, 0, true); return yue.Length == 0 || yue == en && en.Any(char.IsLetter) && en.Length > 14; }).ToList();
+        T.Check("long strings have their own Cantonese text", same.Count == 0, string.Join(", ", same.Take(8)));
     }
 }

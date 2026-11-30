@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+using LocalCloud.Desktop.Pages.DynamoDb;
 using LocalCloud.Desktop.Pages.Sqs;
 
 namespace LocalCloud.Desktop.PageChecks;
@@ -8,6 +10,7 @@ internal static class Seed
     public static async Task RunAsync(EngineRun run)
     {
         await SqsAsync(run);
+        await DynamoAsync(run);
     }
 
     private static async Task SqsAsync(EngineRun run)
@@ -18,5 +21,21 @@ internal static class Seed
         var orders = await ops.CreateAsync("orders", new Dictionary<string, string> { ["VisibilityTimeout"] = "45", ["RedrivePolicy"] = SqsOps.RedrivePolicy(dlqArn, 5) }, [("team", "billing"), ("env", "dev")]);
         await ops.CreateAsync("render-jobs.fifo", new Dictionary<string, string> { ["ContentBasedDeduplication"] = "true" });
         for (var i = 1; i <= 6; i++) await ops.SendAsync(orders, "{\"order\":" + i + ",\"total\":" + (i * 12.5).ToString(System.Globalization.CultureInfo.InvariantCulture) + "}");
+    }
+
+    private static async Task DynamoAsync(EngineRun run)
+    {
+        var ops = new DynamoDbOps(run.Root);
+        await ops.CreateAsync(new TableSpec("orders", "customer", "S", "placed", "S", "PAY_PER_REQUEST", 0, 0, false, "NEW_AND_OLD_IMAGES", [new IndexSpec("by-state", true, "state", "S", "placed", "S", "ALL")]), [("team", "shop")]);
+        await ops.CreateAsync(new TableSpec("sessions", "token", "S", null, "S", "PROVISIONED", 5, 5, true, null, []));
+        string[] states = ["paid", "shipped", "refunded"];
+        for (var c = 1; c <= 3; c++)
+            for (var d = 1; d <= 12; d++)
+                await ops.PutAsync("orders", new JsonObject
+                {
+                    ["customer"] = new JsonObject { ["S"] = "cust-000" + c }, ["placed"] = new JsonObject { ["S"] = $"2026-11-{d:00}T09:11" }, ["state"] = new JsonObject { ["S"] = states[d % 3] },
+                    ["total"] = new JsonObject { ["N"] = (d * 12.5).ToString(System.Globalization.CultureInfo.InvariantCulture) },
+                    ["lines"] = new JsonObject { ["L"] = new JsonArray(new JsonObject { ["M"] = new JsonObject { ["sku"] = new JsonObject { ["S"] = "TEA-014" }, ["qty"] = new JsonObject { ["N"] = "2" } } }) },
+                });
     }
 }
