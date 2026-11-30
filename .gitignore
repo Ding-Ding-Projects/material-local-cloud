@@ -1,0 +1,9 @@
+**/bin/
+**/obj/
+out/
+.tools/
+.agent/
+*.user
+*.suo
+.vs/
+node_modules/
