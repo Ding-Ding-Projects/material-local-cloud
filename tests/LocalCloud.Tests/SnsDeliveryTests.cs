@@ -97,7 +97,7 @@ public sealed class SnsDeliveryTests : SnsTestBase
         Assert.Equal("aws:sns", (string?)records[0]!["EventSource"]);
         Assert.Equal("hi", (string?)records[0]!["Sns"]!["Message"]);
         Assert.Equal("s", (string?)records[0]!["Sns"]!["Subject"]);
-        Assert.Contains("not found", row.Error, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("not authorized", row.Error);
     }
 
     [Fact]
