@@ -86,7 +86,7 @@ public sealed class SnsDeliveryTests : SnsTestBase
     }
 
     [Fact]
-    public async Task A_function_subscription_is_stored_and_its_delivery_fails_clearly_while_no_function_service_exists()
+    public async Task A_subscription_to_a_missing_function_is_stored_and_its_delivery_fails_clearly()
     {
         var topic = await TopicAsync("fn");
         await Sns().SubscribeAsync(new SubscribeRequest { TopicArn = topic, Protocol = "lambda", Endpoint = $"arn:aws:lambda:us-east-1:{Account}:function:f" });
@@ -97,7 +97,7 @@ public sealed class SnsDeliveryTests : SnsTestBase
         Assert.Equal("aws:sns", (string?)records[0]!["EventSource"]);
         Assert.Equal("hi", (string?)records[0]!["Sns"]!["Message"]);
         Assert.Equal("s", (string?)records[0]!["Sns"]!["Subject"]);
-        Assert.Contains("No local service", row.Error);
+        Assert.Contains("not found", row.Error, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
