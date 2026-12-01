@@ -8,6 +8,7 @@ destinations, concurrency, queue and table stream sources run on real Node 22 an
   Windows user can read. Run only code you trust.
 - Ending every process when the engine is killed has not been proved separately from the runtime's own exit.
 - Deliberate-failure proof exists for the runtime token only.
+- The Node runtime check fails now and then (two of three repeats on 2026-11-30). The cause is not known.
 - The operation list is wider than the tested set. The parallelisation factor above 1 is refused.
 - The installer does not yet carry the language runtimes; a missing runtime is reported clearly.
 
